@@ -19,9 +19,8 @@ type PackSeed = {
   active: boolean;
 };
 
-// Pack prices are the store's launch prices. The two placeholder
-// rows (Level Up Pass, First-Time Offer) ship INACTIVE — set their
-// real price in /admin/packages and activate them when ready.
+// Pack prices are the store's launch prices, matching the reference
+// site's tiers for Level Up Pass and First-Time Offer.
 const PACKS: PackSeed[] = [
   {
     slug: "25-diamonds",
@@ -132,28 +131,147 @@ const PACKS: PackSeed[] = [
     active: true,
   },
   {
-    slug: "level-up-pass",
-    name: "Level Up Pass",
-    description: "Free Fire Level Up Pass — লেভেল বাড়ার সাথে সাথে পুরস্কার।",
+    slug: "level-up-pass-6",
+    name: "Level Up Pass — 6 Level",
+    description:
+      "৬ লেভেলের Level Up Pass — ১২০টি ডায়মন্ড + ৩টি টিকিট। শুধু Bangladesh সার্ভারের আইডিতে প্রযোজ্য।",
     category: "PASS",
-    diamonds: null,
-    price: 0,
+    diamonds: 120,
+    price: 38,
     oldPrice: null,
     badge: null,
-    sortOrder: 10,
-    active: false, // placeholder: set the real price in admin, then activate
+    sortOrder: 18,
+    active: true,
   },
   {
-    slug: "first-time-offer",
-    name: "First-Time Offer",
-    description: "প্রথমবারের অর্ডারে বিশেষ অফার — নতুন কাস্টমারদের জন্য।",
-    category: "OFFER",
-    diamonds: null,
-    price: 0,
+    slug: "level-up-pass-10",
+    name: "Level Up Pass — 10 Level",
+    description:
+      "১০ লেভেলের Level Up Pass — ২০০টি ডায়মন্ড + ৩টি টিকিট। শুধু Bangladesh সার্ভারের আইডিতে প্রযোজ্য।",
+    category: "PASS",
+    diamonds: 200,
+    price: 65,
     oldPrice: null,
     badge: null,
-    sortOrder: 11,
-    active: false, // placeholder: set the real price in admin, then activate
+    sortOrder: 19,
+    active: true,
+  },
+  {
+    slug: "level-up-pass-15",
+    name: "Level Up Pass — 15 Level",
+    description:
+      "১৫ লেভেলের Level Up Pass — ২০০টি ডায়মন্ড + ৩টি টিকিট। শুধু Bangladesh সার্ভারের আইডিতে প্রযোজ্য।",
+    category: "PASS",
+    diamonds: 200,
+    price: 70,
+    oldPrice: null,
+    badge: null,
+    sortOrder: 20,
+    active: true,
+  },
+  {
+    slug: "level-up-pass-20",
+    name: "Level Up Pass — 20 Level",
+    description:
+      "২০ লেভেলের Level Up Pass — ২০০টি ডায়মন্ড + ৩টি টিকিট। শুধু Bangladesh সার্ভারের আইডিতে প্রযোজ্য।",
+    category: "PASS",
+    diamonds: 200,
+    price: 70,
+    oldPrice: null,
+    badge: null,
+    sortOrder: 21,
+    active: true,
+  },
+  {
+    slug: "level-up-pass-25",
+    name: "Level Up Pass — 25 Level",
+    description:
+      "২৫ লেভেলের Level Up Pass — ২০০টি ডায়মন্ড + ৩টি টিকিট। শুধু Bangladesh সার্ভারের আইডিতে প্রযোজ্য।",
+    category: "PASS",
+    diamonds: 200,
+    price: 70,
+    oldPrice: null,
+    badge: null,
+    sortOrder: 22,
+    active: true,
+  },
+  {
+    slug: "level-up-pass-30",
+    name: "Level Up Pass — 30 Level",
+    description:
+      "৩০ লেভেলের Level Up Pass — ৩৫০টি ডায়মন্ড + ৫টি টিকিট। শুধু Bangladesh সার্ভারের আইডিতে প্রযোজ্য।",
+    category: "PASS",
+    diamonds: 350,
+    price: 105,
+    oldPrice: null,
+    badge: null,
+    sortOrder: 23,
+    active: true,
+  },
+  {
+    slug: "first-time-offer-3050-diamonds",
+    name: "First-Time Offer — 3050 Diamond",
+    description:
+      "প্রথমবারের অর্ডারে বিশেষ অফার — ৩০৫০টি ডায়মন্ড। একটি UID দিয়ে মাত্র একবার নেওয়া যাবে।",
+    category: "OFFER",
+    diamonds: 3050,
+    price: 1099,
+    oldPrice: null,
+    badge: null,
+    sortOrder: 24,
+    active: true,
+  },
+  {
+    slug: "first-time-offer-5500-diamonds",
+    name: "First-Time Offer — 5500 Diamond",
+    description:
+      "প্রথমবারের অর্ডারে বিশেষ অফার — ৫৫০০টি ডায়মন্ড। একটি UID দিয়ে মাত্র একবার নেওয়া যাবে।",
+    category: "OFFER",
+    diamonds: 5500,
+    price: 2099,
+    oldPrice: null,
+    badge: null,
+    sortOrder: 25,
+    active: true,
+  },
+  {
+    slug: "first-time-offer-10500-diamonds",
+    name: "First-Time Offer — 10500 Diamond",
+    description:
+      "প্রথমবারের অর্ডারে বিশেষ অফার — ১০৫০০টি ডায়মন্ড। একটি UID দিয়ে মাত্র একবার নেওয়া যাবে।",
+    category: "OFFER",
+    diamonds: 10500,
+    price: 3099,
+    oldPrice: null,
+    badge: null,
+    sortOrder: 26,
+    active: true,
+  },
+  {
+    slug: "first-time-offer-15000-diamonds",
+    name: "First-Time Offer — 15000 Diamond",
+    description:
+      "প্রথমবারের অর্ডারে বিশেষ অফার — ১৫০০০টি ডায়মন্ড। একটি UID দিয়ে মাত্র একবার নেওয়া যাবে।",
+    category: "OFFER",
+    diamonds: 15000,
+    price: 5500,
+    oldPrice: null,
+    badge: "জনপ্রিয়",
+    sortOrder: 27,
+    active: true,
+  },
+  {
+    slug: "first-time-offer-25000-diamonds",
+    name: "First-Time Offer — 25000 Diamond",
+    description:
+      "প্রথমবারের অর্ডারে বিশেষ অফার — ২৫০০০টি ডায়মন্ড। একটি UID দিয়ে মাত্র একবার নেওয়া যাবে।",
+    category: "OFFER",
+    diamonds: 25000,
+    price: 11000,
+    oldPrice: null,
+    badge: null,
+    sortOrder: 28,
+    active: true,
   },
   {
     slug: "ff-like-200",
