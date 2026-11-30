@@ -1,120 +1,168 @@
 import Link from "next/link";
-import { getSettings, PAYMENT_METHODS } from "@/lib/settings";
+import { getSettings } from "@/lib/settings";
 
+/**
+ * Footer — dark navy (#0A142F), like the reference. The reference
+ * keeps its whole Contact & Support block in the footer (not as a
+ * separate homepage section): the three channel buttons, then the
+ * STAY CONNECTED / OUR MOBILE APP / SUPPORT CENTER panels, then the
+ * info-page links and copyright. Telegram Group and Telegram Channel
+ * both point at the same Telegram URL, exactly as on the reference
+ * (it has only one Telegram link in its settings).
+ */
 export default async function Footer() {
   const settings = await getSettings();
+  const telegramHref = settings.telegramUrl || "/page/contact-us";
+  const telegramExternal = Boolean(settings.telegramUrl);
 
   return (
-    <footer className="border-t border-white/10 bg-[#090807]">
-      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 md:grid-cols-3">
-        <div>
-          <p className="text-lg font-black text-white">
-            {settings.storeName}
-            <span className="text-orange-500">.</span>{" "}
-            <span className="text-xs font-semibold uppercase tracking-[0.22em] text-orange-400/90">
-              {settings.storeTagline}
-            </span>
-          </p>
-          <p className="mt-2 text-sm leading-relaxed text-stone-400">
-            {settings.footerAbout}
-          </p>
-          <p className="mt-3 text-xs text-stone-500">{settings.domain}</p>
+    <footer className="bg-[#0A142F] text-slate-300">
+      {/* ---------- Contact & Support ---------- */}
+      <section className="mx-auto max-w-6xl px-4 pt-10">
+        <h2 className="text-xl font-black text-white">Contact &amp; Support</h2>
+        <p className="mt-1 text-sm text-slate-400">
+          Pick a channel — we will reply as fast as we can
+        </p>
+        <div className="mt-4 flex flex-wrap gap-3">
+          <a
+            href={telegramHref}
+            {...(telegramExternal
+              ? { target: "_blank", rel: "noreferrer" }
+              : {})}
+            className="rounded-full bg-[#3f87d6] px-5 py-2.5 text-sm font-bold text-white shadow transition hover:brightness-110"
+          >
+            ✈ Telegram Group
+          </a>
+          <a
+            href={telegramHref}
+            {...(telegramExternal
+              ? { target: "_blank", rel: "noreferrer" }
+              : {})}
+            className="rounded-full bg-[#5aa1dc] px-5 py-2.5 text-sm font-bold text-white shadow transition hover:brightness-110"
+          >
+            📣 Telegram Channel
+          </a>
+          {settings.contactEmail && (
+            <a
+              href={`mailto:${settings.contactEmail}`}
+              className="rounded-full bg-white/10 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-white/20"
+            >
+              ✉️ Email
+            </a>
+          )}
         </div>
+      </section>
 
+      {/* ---------- Three panels ---------- */}
+      <section className="mx-auto grid max-w-6xl gap-6 px-4 py-8 md:grid-cols-3">
         <div>
-          <p className="text-sm font-bold uppercase tracking-wider text-stone-300">
-            দরকারি লিংক
+          <h3 className="text-sm font-black uppercase tracking-wider text-white">
+            Stay Connected
+          </h3>
+          <p className="mt-3 text-sm leading-relaxed text-slate-400">
+            Having any problem? Contact us in the Telegram Group and get a
+            quick solution.
           </p>
-          <ul className="mt-3 space-y-2 text-sm text-stone-400">
-            <li>
-              <Link href="/track" className="hover:text-orange-400">
-                অর্ডার ট্র্যাক করুন
-              </Link>
-            </li>
-            <li>
-              <Link href="/orders" className="hover:text-orange-400">
-                আমার অর্ডার
-              </Link>
-            </li>
-            <li>
-              <Link href="/add-funds" className="hover:text-orange-400">
-                অ্যাড ফান্ড
-              </Link>
-            </li>
-            <li>
-              <Link href="/page/tutorials" className="hover:text-orange-400">
-                কীভাবে অর্ডার করবেন
-              </Link>
-            </li>
-            <li>
-              <Link href="/page/contact-us" className="hover:text-orange-400">
-                যোগাযোগ
-              </Link>
-            </li>
-            <li>
-              <Link href="/page/terms-and-conditions" className="hover:text-orange-400">
-                শর্তাবলি
-              </Link>
-            </li>
-            <li>
-              <Link href="/page/return-and-refund-policy" className="hover:text-orange-400">
-                রিফান্ড নীতি
-              </Link>
-            </li>
-          </ul>
-        </div>
-
-        <div>
-          <p className="text-sm font-bold uppercase tracking-wider text-stone-300">
-            পেমেন্ট
-          </p>
-          <div className="mt-3 flex flex-wrap gap-2">
-            {PAYMENT_METHODS.map((m) => (
-              <span
-                key={m.key}
-                className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs font-bold text-stone-200"
-              >
-                {m.label}
-              </span>
-            ))}
-          </div>
-          <p className="mt-3 text-sm text-stone-400">
-            পেমেন্ট করুন bKash, Nagad অথবা Rocket-এ — ট্রানজাকশন আইডি দিয়ে
-            অর্ডার করুন।
-          </p>
-          <p className="mt-3 rounded-xl border border-white/10 bg-white/5 p-3 text-xs leading-relaxed text-stone-400">
-            📱 মোবাইলে অ্যাপের মতো ব্যবহার করতে ব্রাউজারের মেনু (⋮) থেকে
-            “Add to Home screen” চাপুন — হোম স্ক্রিনে On Fire আইকন যোগ হবে।
-          </p>
-          {settings.telegramUrl && (
-            <p className="mt-2 text-sm">
+          <div className="mt-3 flex gap-3 text-sm">
+            {settings.telegramUrl && (
               <a
                 href={settings.telegramUrl}
                 target="_blank"
                 rel="noreferrer"
                 className="font-semibold text-sky-400 hover:underline"
               >
-                Telegram সাপোর্ট →
+                Telegram →
               </a>
-            </p>
-          )}
-          {settings.facebookUrl && (
-            <p className="mt-2 text-sm">
+            )}
+            {settings.contactEmail && (
               <a
-                href={settings.facebookUrl}
-                target="_blank"
-                rel="noreferrer"
+                href={`mailto:${settings.contactEmail}`}
                 className="font-semibold text-sky-400 hover:underline"
               >
-                Facebook পেজ →
+                Email →
               </a>
-            </p>
-          )}
+            )}
+          </div>
         </div>
-      </div>
-      <div className="border-t border-white/5 py-4 text-center text-xs text-stone-500">
-        © {new Date().getFullYear()} {settings.storeName} · {settings.domain} · সর্বস্বত্ব
-        সংরক্ষিত
+
+        <div>
+          <h3 className="text-sm font-black uppercase tracking-wider text-white">
+            Our Mobile App
+          </h3>
+          <p className="mt-3 text-sm font-bold text-slate-200">
+            Get it on — Install App
+          </p>
+          <p className="mt-1 text-sm leading-relaxed text-slate-400">
+            Open your browser menu (⋮) and tap “Add to Home screen”.
+          </p>
+        </div>
+
+        <div>
+          <h3 className="text-sm font-black uppercase tracking-wider text-white">
+            Support Center
+          </h3>
+          <ul className="mt-3 space-y-2 text-sm">
+            {settings.supportHours && (
+              <li className="flex items-center justify-between gap-2">
+                <span className="text-slate-400">{settings.supportHours}</span>
+                <span className="text-slate-400">Telegram Support</span>
+              </li>
+            )}
+            {settings.contactEmail && (
+              <li className="flex items-center justify-between gap-2">
+                <span className="text-slate-400">Email</span>
+                <a
+                  href={`mailto:${settings.contactEmail}`}
+                  className="break-all font-semibold text-sky-400 hover:underline"
+                >
+                  {settings.contactEmail}
+                </a>
+              </li>
+            )}
+            {settings.telegramUrl && (
+              <li>
+                <a
+                  href={settings.telegramUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="font-semibold text-sky-400 hover:underline"
+                >
+                  Telegram Support →
+                </a>
+              </li>
+            )}
+          </ul>
+        </div>
+      </section>
+
+      {/* ---------- Bottom links + copyright ---------- */}
+      <div className="border-t border-white/10">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-4 text-sm">
+          <nav className="flex flex-wrap gap-x-5 gap-y-2">
+            <Link href="/page/tutorials" className="hover:text-white">
+              Tutorial
+            </Link>
+            <Link href="/page/contact-us" className="hover:text-white">
+              Contact Us
+            </Link>
+            <Link
+              href="/page/terms-and-conditions"
+              className="hover:text-white"
+            >
+              Terms And Conditions
+            </Link>
+            <Link
+              href="/page/return-and-refund-policy"
+              className="hover:text-white"
+            >
+              Return And Refund Policy
+            </Link>
+          </nav>
+          <p className="text-xs text-slate-500">
+            © {new Date().getFullYear()} {settings.storeName} | All Rights
+            Reserved
+          </p>
+        </div>
       </div>
     </footer>
   );

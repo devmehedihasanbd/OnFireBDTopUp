@@ -63,14 +63,14 @@ export default function BannerImagePicker({
         name="image"
         defaultValue={defaultValue}
         placeholder="ছবির URL দিন, অথবা নিচে থেকে আপলোড করুন — খালি রাখলে আগুন-থিমের ডিজাইন দেখাবে"
-        className="mt-1 w-full rounded-lg border border-white/15 bg-stone-950 px-3 py-2 text-white focus:border-orange-500 focus:outline-none"
+        className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 focus:border-brand-500 focus:outline-none"
       />
       <div className="mt-2 flex flex-wrap items-center gap-3">
         <button
           type="button"
           disabled={busy}
           onClick={() => fileRef.current?.click()}
-          className="rounded-full border border-white/15 px-4 py-2 text-sm font-bold text-stone-300 hover:bg-white/5 disabled:opacity-50"
+          className="rounded-full border border-slate-300 px-4 py-2 text-sm font-bold text-slate-600 hover:bg-slate-50 disabled:opacity-50"
         >
           {busy ? "ছবি তৈরি হচ্ছে…" : "ছবি আপলোড করুন"}
         </button>
@@ -83,7 +83,7 @@ export default function BannerImagePicker({
           />
         )}
       </div>
-      {message && <p className="mt-2 text-sm text-orange-300">{message}</p>}
+      {message && <p className="mt-2 text-sm text-brand-400">{message}</p>}
       <input
         ref={fileRef}
         type="file"

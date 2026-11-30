@@ -41,7 +41,12 @@ export interface StoreSettings {
   contactEmail: string;
   telegramUrl: string;
   facebookUrl: string;
+  /** Support hours shown in Contact & Support, e.g. "9AM - 12 PM". */
+  supportHours: string;
   footerAbout: string;
+  /** Flash-sale end time (ISO datetime, e.g. 2026-12-05T23:59:00+06:00).
+   *  Empty = no flash sale — the FLASH SALE section stays hidden. */
+  flashSaleEndsAt: string;
   /** Payment numbers — empty until the owner fills them in admin. */
   paymentBkashNumber: string;
   paymentNagadNumber: string;
@@ -63,15 +68,22 @@ export const DEFAULT_SETTINGS: StoreSettings = {
   noticeItems: [
     "অর্ডার করা যায় ২৪ ঘণ্টা — কোনো সমস্যা হলে সাপোর্টে মেসেজ করুন।",
   ],
-  contactPhone: "",
-  contactEmail: "",
-  telegramUrl: "",
+  /* Contact — the owner's own public contact details, as shown on his
+   *  first store (chortopup.net). */
+  contactPhone: "+8801981921521",
+  contactEmail: "chortopup@gmail.com",
+  telegramUrl: "https://t.me/chortopup1",
   facebookUrl: "",
+  supportHours: "9AM - 12 PM",
   footerAbout:
     "On Fire — বাংলাদেশের গেমারদের জন্য দ্রুত ও নিরাপদ Free Fire ডায়মন্ড টপ-আপ। শুধু আপনার UID দিন, পাসওয়ার্ড কখনো লাগবে না।",
-  paymentBkashNumber: "",
-  paymentNagadNumber: "",
-  paymentRocketNumber: "",
+  flashSaleEndsAt: "",
+  /* Payment numbers — the owner's own numbers, published by his
+   * first store's public payment-methods endpoint (bKash auto-pay
+   * and Nagad share the same number). */
+  paymentBkashNumber: "01353633069",
+  paymentNagadNumber: "01353633069",
+  paymentRocketNumber: "01934736166",
   paymentBkashActive: true,
   paymentNagadActive: true,
   paymentRocketActive: true,
@@ -164,7 +176,9 @@ export async function getSettings(): Promise<StoreSettings> {
     contactEmail: str(map, "contact_email", d.contactEmail),
     telegramUrl: str(map, "telegram_url", d.telegramUrl),
     facebookUrl: str(map, "facebook_url", d.facebookUrl),
+    supportHours: str(map, "support_hours", d.supportHours),
     footerAbout: str(map, "footer_about", d.footerAbout),
+    flashSaleEndsAt: str(map, "flash_sale_ends_at", d.flashSaleEndsAt),
     paymentBkashNumber: str(map, "payment_bkash_number", d.paymentBkashNumber),
     paymentNagadNumber: str(map, "payment_nagad_number", d.paymentNagadNumber),
     paymentRocketNumber: str(map, "payment_rocket_number", d.paymentRocketNumber),

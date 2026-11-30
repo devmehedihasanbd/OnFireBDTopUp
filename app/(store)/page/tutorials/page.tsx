@@ -41,8 +41,8 @@ const STEPS = [
 export default function TutorialsPage() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-10">
-      <h1 className="text-2xl font-black text-white">কীভাবে অর্ডার করবেন</h1>
-      <p className="mt-1 text-sm text-stone-400">
+      <h1 className="text-2xl font-black text-slate-900">কীভাবে অর্ডার করবেন</h1>
+      <p className="mt-1 text-sm text-slate-500">
         প্রথমবার অর্ডার করছেন? নিচের ৭টি ধাপ অনুসরণ করুন — পুরো কাজটি ২–৩
         মিনিটের।
       </p>
@@ -51,25 +51,25 @@ export default function TutorialsPage() {
         {STEPS.map((s) => (
           <div
             key={s.title}
-            className="rounded-2xl border border-white/10 bg-stone-900/60 p-5"
+            className="rounded-2xl border border-slate-200 bg-white p-5"
           >
-            <h2 className="font-bold text-white">{s.title}</h2>
-            <p className="mt-1 text-sm leading-relaxed text-stone-300">{s.text}</p>
+            <h2 className="font-bold text-slate-900">{s.title}</h2>
+            <p className="mt-1 text-sm leading-relaxed text-slate-600">{s.text}</p>
           </div>
         ))}
       </div>
 
-      <div className="mt-6 rounded-2xl border border-orange-500/25 bg-orange-500/10 p-5">
-        <h2 className="font-bold text-white">মনে রাখবেন</h2>
-        <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-stone-300">
+      <div className="mt-6 rounded-2xl border border-brand-500/25 bg-brand-500/10 p-5">
+        <h2 className="font-bold text-slate-900">মনে রাখবেন</h2>
+        <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-slate-600">
           <li>আমরা কখনো আপনার গেমের পাসওয়ার্ড চাইবো না — শুধু UID দরকার।</li>
           <li>AI Premium Pack-এর জন্য UID লাগে না — অ্যাকসেস আপনার ইমেইলে পাঠানো হয়।</li>
           <li>পেমেন্ট শুধু সাইটে দেখানো নম্বরেই করবেন।</li>
           <li>ট্রানজাকশন আইডি ছাড়া অর্ডার যাচাই করা যায় না।</li>
         </ul>
         <Link
-          href="/#packs"
-          className="mt-4 inline-block rounded-full bg-orange-500 px-5 py-2.5 text-sm font-bold text-white hover:bg-orange-600"
+          href="/#topup"
+          className="mt-4 inline-block rounded-full bg-brand-500 px-5 py-2.5 text-sm font-bold text-white hover:bg-brand-600"
         >
           প্যাক দেখুন →
         </Link>

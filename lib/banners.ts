@@ -13,7 +13,7 @@ export interface BannerSlide {
   image: string;
   title: string;
   subtitle: string;
-  /** Optional CTA target ("/#packs", "/topup/..." or full URL). */
+  /** Optional CTA target ("/#topup", "/topup/..." or full URL). */
   link: string;
 }
 
@@ -25,7 +25,7 @@ export const DEFAULT_BANNERS: BannerSlide[] = [
     title: "On Fire-এ স্বাগতম",
     subtitle:
       "Free Fire ডায়মন্ড টপ-আপ — শুধু UID দিন, পাসওয়ার্ড কখনো লাগবে না।",
-    link: "#packs",
+    link: "#topup",
   },
   {
     id: "default-level-up",

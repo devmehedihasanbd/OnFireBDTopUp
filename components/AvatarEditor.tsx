@@ -87,20 +87,20 @@ export default function AvatarEditor({
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-4 rounded-2xl border border-white/10 bg-stone-900/60 p-5">
-      <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full ring-2 ring-orange-500/60">
+    <div className="flex flex-wrap items-center gap-4 rounded-2xl border border-slate-200 bg-white p-5">
+      <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full ring-2 ring-brand-500/60">
         {avatar ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={avatar} alt={name} className="h-full w-full object-cover" />
         ) : (
-          <span className="flex h-full w-full items-center justify-center bg-gradient-to-br from-amber-400 via-orange-500 to-orange-700 text-3xl font-black text-white">
+          <span className="flex h-full w-full items-center justify-center bg-gradient-to-br from-amber-400 via-brand-500 to-brand-700 text-3xl font-black text-slate-900">
             {initial}
           </span>
         )}
       </div>
       <div className="min-w-0 flex-1">
-        <p className="font-bold text-white">প্রোফাইল ছবি</p>
-        <p className="mt-0.5 text-sm text-stone-400">
+        <p className="font-bold text-slate-900">প্রোফাইল ছবি</p>
+        <p className="mt-0.5 text-sm text-slate-500">
           ছবি দিলে হেডারে আপনার ছবি দেখাবে; না দিলে নামের প্রথম অক্ষর দেখাবে।
         </p>
         <div className="mt-3 flex flex-wrap gap-2">
@@ -108,7 +108,7 @@ export default function AvatarEditor({
             type="button"
             disabled={busy}
             onClick={() => fileRef.current?.click()}
-            className="rounded-full bg-orange-500 px-4 py-2 text-sm font-bold text-white hover:bg-orange-600 disabled:opacity-50"
+            className="rounded-full bg-brand-500 px-4 py-2 text-sm font-bold text-white hover:bg-brand-600 disabled:opacity-50"
           >
             {busy ? "সংরক্ষণ হচ্ছে…" : avatar ? "ছবি বদলান" : "ছবি যোগ করুন"}
           </button>
@@ -117,13 +117,13 @@ export default function AvatarEditor({
               type="button"
               disabled={busy}
               onClick={onRemove}
-              className="rounded-full border border-white/15 px-4 py-2 text-sm font-bold text-stone-300 hover:bg-white/5 disabled:opacity-50"
+              className="rounded-full border border-slate-300 px-4 py-2 text-sm font-bold text-slate-600 hover:bg-slate-50 disabled:opacity-50"
             >
               ছবি সরান
             </button>
           )}
         </div>
-        {message && <p className="mt-2 text-sm text-orange-300">{message}</p>}
+        {message && <p className="mt-2 text-sm text-brand-400">{message}</p>}
       </div>
       <input
         ref={fileRef}

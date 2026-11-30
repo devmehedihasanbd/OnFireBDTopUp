@@ -32,20 +32,20 @@ export default async function AdminCustomersPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-black text-white">Customers</h1>
-      <p className="mt-1 text-sm text-stone-400">
+      <h1 className="text-2xl font-black text-slate-900">Customers</h1>
+      <p className="mt-1 text-sm text-slate-500">
         মোট {customers.length} জন কাস্টমার (অ্যাকাউন্টধারী + গেস্ট অর্ডার থেকে
         তৈরি)।
       </p>
       {customers.length === 0 ? (
-        <p className="mt-6 rounded-2xl border border-dashed border-white/15 bg-stone-900/40 p-6 text-center text-sm text-stone-400">
+        <p className="mt-6 rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-6 text-center text-sm text-slate-500">
           এখনো কোনো কাস্টমার নেই।
         </p>
       ) : (
-        <div className="mt-6 overflow-x-auto rounded-2xl border border-white/10">
+        <div className="mt-6 overflow-x-auto rounded-2xl border border-slate-200">
           <table className="w-full text-left text-sm">
             <thead>
-              <tr className="border-b border-white/10 bg-stone-900 text-stone-400">
+              <tr className="border-b border-slate-200 bg-slate-100 text-slate-500">
                 <th className="px-4 py-3">নাম</th>
                 <th className="px-4 py-3">ফোন</th>
                 <th className="px-4 py-3">অর্ডার</th>
@@ -54,11 +54,11 @@ export default async function AdminCustomersPage() {
             </thead>
             <tbody>
               {customers.map((c) => (
-                <tr key={c.id} className="border-b border-white/5 last:border-0">
-                  <td className="px-4 py-3 font-bold text-white">{c.name}</td>
-                  <td className="px-4 py-3 font-mono text-stone-300">{c.phone}</td>
-                  <td className="px-4 py-3 text-stone-300">{c._count.orders}</td>
-                  <td className="px-4 py-3 text-stone-400">{formatDateTime(c.createdAt)}</td>
+                <tr key={c.id} className="border-b border-slate-200 last:border-0">
+                  <td className="px-4 py-3 font-bold text-slate-900">{c.name}</td>
+                  <td className="px-4 py-3 font-mono text-slate-600">{c.phone}</td>
+                  <td className="px-4 py-3 text-slate-600">{c._count.orders}</td>
+                  <td className="px-4 py-3 text-slate-500">{formatDateTime(c.createdAt)}</td>
                 </tr>
               ))}
             </tbody>

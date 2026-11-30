@@ -50,11 +50,11 @@ export default async function MyOrdersPage() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-10">
-      <h1 className="text-2xl font-black text-white">আমার অর্ডার</h1>
+      <h1 className="text-2xl font-black text-slate-900">আমার অর্ডার</h1>
       {orders.length === 0 ? (
-        <p className="mt-6 rounded-2xl border border-dashed border-white/15 bg-stone-900/40 p-6 text-center text-sm text-stone-400">
+        <p className="mt-6 rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-6 text-center text-sm text-slate-500">
           এখনো কোনো অর্ডার নেই।{" "}
-          <Link href="/#packs" className="font-bold text-orange-400 hover:underline">
+          <Link href="/#topup" className="font-bold text-brand-500 hover:underline">
             প্রথম অর্ডার করুন →
           </Link>
         </p>
@@ -63,35 +63,35 @@ export default async function MyOrdersPage() {
           {orders.map((o) => (
             <li
               key={o.id}
-              className="rounded-2xl border border-white/10 bg-stone-900/60 p-4"
+              className="rounded-2xl border border-slate-200 bg-white p-4"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <Link
                   href={`/track?order=${o.orderNumber}`}
-                  className="font-mono font-bold text-white hover:text-orange-400"
+                  className="font-mono font-bold text-slate-900 hover:text-brand-500"
                 >
                   {o.orderNumber}
                 </Link>
                 <span
                   className={`rounded-full px-3 py-1 text-xs font-bold ${
                     o.status === "COMPLETED"
-                      ? "bg-emerald-500/15 text-emerald-300"
+                      ? "bg-emerald-500/15 text-emerald-600"
                       : o.status === "CANCELLED"
-                        ? "bg-red-500/15 text-red-300"
-                        : "bg-amber-500/15 text-amber-300"
+                        ? "bg-red-500/15 text-red-600"
+                        : "bg-amber-500/15 text-amber-600"
                   }`}
                 >
                   {ORDER_STATUS_LABELS[o.status] ?? o.status}
                 </span>
               </div>
-              <p className="mt-2 text-sm text-stone-300">
+              <p className="mt-2 text-sm text-slate-600">
                 {o.packageName}
                 {o.quantity > 1 ? ` × ${o.quantity}` : ""} ·{" "}
                 {o.deliveryEmail ? `ইমেইল ${o.deliveryEmail}` : `UID ${o.playerUid}`}
               </p>
               <p className="mt-1 text-sm">
-                <span className="font-bold text-orange-400">{formatTaka(o.price)}</span>
-                <span className="text-stone-500"> · {formatDateTime(o.createdAt)}</span>
+                <span className="font-bold text-brand-500">{formatTaka(o.price)}</span>
+                <span className="text-slate-400"> · {formatDateTime(o.createdAt)}</span>
               </p>
             </li>
           ))}

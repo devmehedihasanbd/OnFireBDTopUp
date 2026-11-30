@@ -32,6 +32,21 @@ export function formatDateTime(d: Date | string): string {
   });
 }
 
+/** Relative time for the Latest Orders list, like the reference
+ *  ("just now", "5 min ago"). */
+export function formatRelativeTime(d: Date | string): string {
+  const date = typeof d === "string" ? new Date(d) : d;
+  const diffMs = Date.now() - date.getTime();
+  if (diffMs < 60_000) return "just now";
+  const mins = Math.floor(diffMs / 60_000);
+  if (mins < 60) return `${mins} min ago`;
+  const hours = Math.floor(mins / 60);
+  if (hours < 24) return `${hours} hour${hours > 1 ? "s" : ""} ago`;
+  const days = Math.floor(hours / 24);
+  if (days < 30) return `${days} day${days > 1 ? "s" : ""} ago`;
+  return formatDateTime(date);
+}
+
 export const ORDER_STATUS_LABELS: Record<string, string> = {
   PENDING: "অপেক্ষমাণ",
   COMPLETED: "সম্পন্ন",

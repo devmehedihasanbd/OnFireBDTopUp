@@ -4,19 +4,28 @@
   --font-sans: var(--font-hind-siliguri), "Hind Siliguri", ui-sans-serif,
     system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
     sans-serif;
+  --font-display: var(--font-plus-jakarta-sans), "Plus Jakarta Sans",
+    var(--font-hind-siliguri), "Hind Siliguri", ui-sans-serif, system-ui,
+    sans-serif;
+  /* Section titles (OFFER, Free Fire, FLASH SALE) — Bree Serif, like
+   * the reference. */
+  --font-title: var(--font-bree-serif), "Bree Serif", Georgia, serif;
 
-  /* On Fire brand: ember orange on near-black */
-  --color-ember-50: #fff7ed;
-  --color-ember-100: #ffedd5;
-  --color-ember-200: #fed7aa;
-  --color-ember-300: #fdba74;
-  --color-ember-400: #fb923c;
-  --color-ember-500: #f97316;
-  --color-ember-600: #ea580c;
-  --color-ember-700: #c2410c;
-  --color-coal-800: #1c1917;
-  --color-coal-900: #0c0a09;
-  --color-coal-950: #090807;
+  /* On Fire brand — light theme, violet accent (matches the
+   * reference site's palette: #763aec primary, #6429d6 deep,
+   * page background #f8fafc). */
+  --color-brand-50: #f5f1ff;
+  --color-brand-100: #ede9fe;
+  --color-brand-200: #ddd6fe;
+  --color-brand-300: #c4b5fd;
+  --color-brand-400: #8b5cf6;
+  --color-brand-500: #763aec;
+  --color-brand-600: #6429d6;
+  --color-brand-700: #3b1fb0;
+
+  /* Page background (reference: #f8fafc) and ink. */
+  --color-page: #f8fafc;
+  --color-ink: #0f172a;
 }
 
 html {
@@ -25,6 +34,8 @@ html {
 
 body {
   font-family: var(--font-sans);
+  background-color: var(--color-page);
+  color: var(--color-ink);
   /* never allow sideways scrolling / rubber-banding on mobile */
   overflow-x: clip;
 }
@@ -64,18 +75,18 @@ label {
   animation: hero-copy-in 0.7s ease-out both;
 }
 
-/* ember glow pulse for the flame mark */
-@keyframes ember-glow {
+/* violet glow pulse for the flame mark */
+@keyframes brand-glow {
   0%,
   100% {
-    box-shadow: 0 0 0 0 rgba(249, 115, 22, 0.45);
+    box-shadow: 0 0 0 0 rgba(118, 58, 236, 0.35);
   }
   50% {
-    box-shadow: 0 0 24px 4px rgba(249, 115, 22, 0.35);
+    box-shadow: 0 0 24px 4px rgba(118, 58, 236, 0.28);
   }
 }
-.animate-ember-glow {
-  animation: ember-glow 2.6s ease-in-out infinite;
+.animate-brand-glow {
+  animation: brand-glow 2.6s ease-in-out infinite;
 }
 
 /* gentle float for decorative elements */
@@ -92,28 +103,16 @@ label {
   animation: float-soft 6s ease-in-out infinite;
 }
 
-/* notice ticker — TV-news style, always sliding left, seamless loop.
- * The track holds two copies of the notices; translating -50% loops it. */
-@keyframes notice-ticker {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-50%);
-  }
-}
-.animate-notice-ticker {
-  animation: notice-ticker 30s linear infinite;
-}
+/* notice ticker keyframes removed — the notice is a static card
+ * (the reference's marquee rule is overridden to `animation: none`
+ * by its own later stylesheet, so the live reference notice is
+ * static too). */
 
 @media (prefers-reduced-motion: reduce) {
   .animate-hero-copy,
-  .animate-ember-glow,
+  .animate-brand-glow,
   .animate-float-soft {
     animation: none;
-  }
-  .animate-notice-ticker {
-    animation-play-state: paused;
   }
   html {
     scroll-behavior: auto;

@@ -101,6 +101,165 @@ export const FALLBACK_PACKAGES: Pack[] = [
     sortOrder: 4,
     active: true,
   },
+  /* --- Missing denominations from the reference UID page (added
+   *  2026-11-30) — exact prices from the owner's first store. --- */
+  {
+    id: "fallback-50-diamonds",
+    slug: "50-diamonds",
+    name: "50 Diamonds",
+    description: "৫০টি Free Fire ডায়মন্ড — আপনার UID-তে সরাসরি পাঠানো হবে।",
+    category: "DIAMOND",
+    diamonds: 50,
+    price: 36,
+    oldPrice: null,
+    badge: null,
+    sortOrder: 29,
+    active: true,
+  },
+  {
+    id: "fallback-115-diamonds",
+    slug: "115-diamonds",
+    name: "115 Diamonds",
+    description: "১১৫টি Free Fire ডায়মন্ড — আপনার UID-তে সরাসরি পাঠানো হবে।",
+    category: "DIAMOND",
+    diamonds: 115,
+    price: 79,
+    oldPrice: null,
+    badge: null,
+    sortOrder: 30,
+    active: true,
+  },
+  {
+    id: "fallback-240-diamonds",
+    slug: "240-diamonds",
+    name: "240 Diamonds",
+    description: "২৪০টি Free Fire ডায়মন্ড — আপনার UID-তে সরাসরি পাঠানো হবে।",
+    category: "DIAMOND",
+    diamonds: 240,
+    price: 148,
+    oldPrice: null,
+    badge: null,
+    sortOrder: 31,
+    active: true,
+  },
+  {
+    id: "fallback-355-diamonds",
+    slug: "355-diamonds",
+    name: "355 Diamonds",
+    description: "৩৫৫টি Free Fire ডায়মন্ড — আপনার UID-তে সরাসরি পাঠানো হবে।",
+    category: "DIAMOND",
+    diamonds: 355,
+    price: 210,
+    oldPrice: null,
+    badge: null,
+    sortOrder: 32,
+    active: true,
+  },
+  {
+    id: "fallback-505-diamonds",
+    slug: "505-diamonds",
+    name: "505 Diamonds",
+    description: "৫০৫টি Free Fire ডায়মন্ড — আপনার UID-তে সরাসরি পাঠানো হবে।",
+    category: "DIAMOND",
+    diamonds: 505,
+    price: 290,
+    oldPrice: null,
+    badge: null,
+    sortOrder: 33,
+    active: true,
+  },
+  {
+    id: "fallback-610-diamonds",
+    slug: "610-diamonds",
+    name: "610 Diamonds",
+    description: "৬১০টি Free Fire ডায়মন্ড — আপনার UID-তে সরাসরি পাঠানো হবে।",
+    category: "DIAMOND",
+    diamonds: 610,
+    price: 360,
+    oldPrice: null,
+    badge: null,
+    sortOrder: 34,
+    active: true,
+  },
+  {
+    id: "fallback-1090-diamonds",
+    slug: "1090-diamonds",
+    name: "1090 Diamonds",
+    description: "১০৯০টি Free Fire ডায়মন্ড — আপনার UID-তে সরাসরি পাঠানো হবে।",
+    category: "DIAMOND",
+    diamonds: 1090,
+    price: 610,
+    oldPrice: null,
+    badge: null,
+    sortOrder: 35,
+    active: true,
+  },
+  {
+    id: "fallback-2530-diamonds",
+    slug: "2530-diamonds",
+    name: "2530 Diamonds",
+    description: "২৫৩০টি Free Fire ডায়মন্ড — আপনার UID-তে সরাসরি পাঠানো হবে।",
+    category: "DIAMOND",
+    diamonds: 2530,
+    price: 1410,
+    oldPrice: null,
+    badge: null,
+    sortOrder: 36,
+    active: true,
+  },
+  {
+    id: "fallback-weekly-membership",
+    slug: "weekly-membership",
+    name: "Weekly Membership",
+    description: "৭ দিনের Weekly মেম্বারশিপ — প্রতিদিন ডায়মন্ড ও পুরস্কার।",
+    category: "WEEKLY",
+    diamonds: null,
+    price: 150,
+    oldPrice: null,
+    badge: null,
+    sortOrder: 37,
+    active: true,
+  },
+  /* --- Weekly & Monthly page packs (live crawl 2026-11-30) --- */
+  {
+    id: "fallback-1x-weekly",
+    slug: "1x-weekly",
+    name: "1x Weekly",
+    description: "১টি Weekly মেম্বারশিপ — ৭ দিনের সুবিধা।",
+    category: "WEEKLY",
+    diamonds: null,
+    price: 145,
+    oldPrice: null,
+    badge: null,
+    sortOrder: 38,
+    active: true,
+  },
+  {
+    id: "fallback-2x-monthly",
+    slug: "2x-monthly",
+    name: "2x Monthly",
+    description: "দুইটি Monthly মেম্বারশিপ একসাথে — ৬০ দিনের সুবিধা।",
+    category: "MONTHLY",
+    diamonds: null,
+    price: 1440,
+    oldPrice: null,
+    badge: null,
+    sortOrder: 39,
+    active: true,
+  },
+  {
+    id: "fallback-2x-weekly-2x-monthly",
+    slug: "2x-weekly-2x-monthly",
+    name: "2x Weekly + 2x Monthly",
+    description: "দুইটি Weekly + দুইটি Monthly মেম্বারশিপ একসাথে — সেরা কম্বো।",
+    category: "MONTHLY",
+    diamonds: null,
+    price: 1700,
+    oldPrice: null,
+    badge: null,
+    sortOrder: 40,
+    active: true,
+  },
   {
     id: "fallback-weekly-lite",
     slug: "weekly-lite",
@@ -469,4 +628,153 @@ export async function getAllPackages(): Promise<Pack[]> {
 export async function getComingSoonPackages(): Promise<Pack[]> {
   const all = await getAllPackages();
   return all.filter((p) => !p.active);
+}
+
+/* ------------------------------------------------------------------ */
+/*  Category top-up pages — one page per category, like the reference  */
+/*  (chortopup.net/topup/*). The homepage tiles and OFFER cards link   */
+/*  here; each page lists its packs with a package selector, and the   */
+/*  existing OrderForm handles the rest (UID, payment, submit).        */
+/* ------------------------------------------------------------------ */
+
+export interface CategoryPageDef {
+  /** Heading shown on the page (reference wording). */
+  title: string;
+  /** Short description under the heading. */
+  description: string;
+  /** Categories whose packs belong on this page (in display order). */
+  categories: PackCategory[];
+  /** When set, only these pack slugs are listed (for single-pack and
+   *  best-deals pages). */
+  slugs?: string[];
+  /** Extra packs listed on this page in addition to its categories
+   *  (e.g. the UID page also lists Weekly ৳150 + Monthly ৳730). */
+  extraSlugs?: string[];
+  /** Packs of these categories that are NOT listed here (e.g. the
+   *  Weekly & Monthly page does not list Weekly Lite or the UID
+   *  page's Weekly/Monthly packs). */
+  excludeSlugs?: string[];
+  /** "best" = diamond packs sorted by lowest price per diamond. */
+  bestDeals?: boolean;
+  /** Tile image used on the homepage / as the page header image. */
+  image: string;
+}
+
+/* Tile/offer photos are the owner's own assets, served from his first
+ * site's live URLs — the GitHub snapshot push cannot carry binary
+ * (JPEG) files, so the photos load from chortopup.net for now. Local
+ * copies of the same files are kept in public/images/tiles/ and
+ * public/images/offers/ as backup; switch these back to local paths
+ * once a binary-capable push route exists. */
+export const CATEGORY_PAGES: Record<string, CategoryPageDef> = {
+  "uid-top-up": {
+    title: "UID TOP UP",
+    description:
+      "Free Fire ডায়মন্ড টপ-আপ — শুধু UID দিন, পাসওয়ার্ড লাগবে না।",
+    categories: ["DIAMOND"],
+    /* The reference UID page also lists Weekly ৳150 + Monthly ৳730
+     * after the diamond packs. */
+    extraSlugs: ["weekly-membership", "monthly-membership"],
+    image: "https://chortopup.net/uploads/media/205/01KAHCAZ6CHGQH9EC5XFE7B43X.jpg",
+  },
+  "level-up-pass": {
+    title: "Level Up Pass",
+    description:
+      "Level Up Pass — লেভেল অনুযায়ী ডায়মন্ড + টিকিট। শুধু Bangladesh সার্ভারের আইডিতে প্রযোজ্য।",
+    categories: ["PASS"],
+    image: "https://chortopup.net/uploads/media/214/01KAKH821GRDVX344F83M4ECMH.jpg",
+  },
+  "weekly-monthly": {
+    title: "Weekly & Monthly",
+    description:
+      "Weekly ও Monthly মেম্বারশিপ — প্রতিদিন ডায়মন্ড ও পুরস্কার।",
+    categories: ["WEEKLY", "MONTHLY"],
+    /* The reference page does not list Weekly Lite (own page) or the
+     * UID page's Weekly ৳150 / Monthly ৳730 packs. */
+    excludeSlugs: ["weekly-lite", "weekly-membership", "monthly-membership"],
+    image: "https://chortopup.net/uploads/media/215/01KAKH9WE34SBZEMCRGEGV3BCB.jpg",
+  },
+  "weekly-lite": {
+    title: "Weekly Lite",
+    description: "৭ দিনের Weekly Lite মেম্বারশিপ — প্রতিদিন ডায়মন্ড ও পুরস্কার।",
+    categories: ["WEEKLY"],
+    slugs: ["weekly-lite"],
+    image: "https://chortopup.net/uploads/media/216/01KAKHBXM7T9S3MKXPFMTJ6RGZ.jpg",
+  },
+  "ff-like": {
+    title: "FF Like",
+    description:
+      "FF Like আপনার Free Fire প্রোফাইলে যাবে — এটি ডায়মন্ড নয়, শুধু প্রোফাইল লাইক।",
+    categories: ["LIKE"],
+    image: "https://chortopup.net/uploads/media/218/01KAKHJ9CTQ7YKP868KDQ23YMP.jpg",
+  },
+  "first-time-offer": {
+    title: "First Time Offer",
+    description:
+      "প্রথমবারের অর্ডারে বিশেষ অফার — একটি UID দিয়ে মাত্র একবার নেওয়া যাবে।",
+    categories: ["OFFER"],
+    image: "https://chortopup.net/uploads/media/237/first-time-offer.jpg",
+  },
+  "ai-premium-pack": {
+    title: "AI Premium Pack",
+    description:
+      "২০টি AI টুলের ৩০ দিনের অ্যাকসেস — পেমেন্টের পর অ্যাকসেস আপনার ইমেইলে পাঠানো হবে।",
+    categories: ["AI"],
+    image: "/images/offers/ai-premium-placeholder.svg",
+  },
+  "best-deals": {
+    title: "Best Deals",
+    description:
+      "প্রতি ডায়মন্ডে সবচেয়ে কম দামের প্যাকগুলো — সেরা ডিলগুলো এক জায়গায়।",
+    categories: ["DIAMOND"],
+    bestDeals: true,
+    image: "https://chortopup.net/uploads/media/235/beast-deal-20261019.jpg",
+  },
+};
+
+/** Packs for a category page, in display order (price ascending for
+ *  diamond packs, sortOrder otherwise). */
+export function packsForCategoryPage(
+  def: CategoryPageDef,
+  allPacks: Pack[]
+): Pack[] {
+  let packs = allPacks.filter((p) => def.categories.includes(p.category));
+  if (def.slugs) {
+    packs = packs.filter((p) => def.slugs!.includes(p.slug));
+  }
+  if (def.extraSlugs) {
+    for (const extra of allPacks.filter((p) =>
+      def.extraSlugs!.includes(p.slug)
+    )) {
+      if (!packs.some((p) => p.slug === extra.slug)) packs.push(extra);
+    }
+  }
+  if (def.excludeSlugs) {
+    packs = packs.filter((p) => !def.excludeSlugs!.includes(p.slug));
+  }
+  if (def.bestDeals) {
+    packs = packs
+      .filter((p) => p.diamonds && p.diamonds > 0)
+      .sort((a, b) => a.price / (a.diamonds ?? 1) - b.price / (b.diamonds ?? 1));
+  } else if (def.categories.includes("DIAMOND")) {
+    // Diamond packs first (ascending), then memberships after them —
+    // the reference UID page lists Weekly/Monthly after the diamonds.
+    packs = [...packs].sort(
+      (a, b) =>
+        (a.diamonds === null ? 1 : 0) - (b.diamonds === null ? 1 : 0) ||
+        (a.diamonds ?? 0) - (b.diamonds ?? 0) ||
+        a.price - b.price
+    );
+  } else {
+    packs = [...packs].sort((a, b) => a.price - b.price);
+  }
+  return packs;
+}
+
+/** Diamond packs with a real discount (oldPrice set) — the flash sale.
+ *  Empty when no sale is configured (never invented). */
+export function flashSalePacks(allPacks: Pack[]): Pack[] {
+  return allPacks
+    .filter((p) => p.active && p.oldPrice !== null && p.oldPrice > p.price)
+    .sort((a, b) => b.oldPrice! - b.price - (a.oldPrice! - a.price));
 }

@@ -9,14 +9,14 @@ export const metadata: Metadata = {
 export default function TermsPage() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-10">
-      <h1 className="text-2xl font-black text-white">শর্তাবলি</h1>
-      <p className="mt-1 text-sm text-stone-400">
+      <h1 className="text-2xl font-black text-slate-900">শর্তাবলি</h1>
+      <p className="mt-1 text-sm text-slate-500">
         On Fire (onfirebdtopup.com) ব্যবহারের আগে নিচের শর্তগুলো পড়ে নিন।
       </p>
 
-      <div className="mt-6 space-y-5 text-sm leading-relaxed text-stone-300">
+      <div className="mt-6 space-y-5 text-sm leading-relaxed text-slate-600">
         <section>
-          <h2 className="font-bold text-white">১. সেবা</h2>
+          <h2 className="font-bold text-slate-900">১. সেবা</h2>
           <p className="mt-1">
             On Fire Free Fire গেমের ডায়মন্ড, Weekly ও Monthly মেম্বারশিপ এবং
             Level Up Pass-এর মতো ডিজিটাল পণ্য বিক্রি করে। পণ্য সরাসরি আপনার
@@ -25,14 +25,14 @@ export default function TermsPage() {
           </p>
         </section>
         <section>
-          <h2 className="font-bold text-white">২. সঠিক UID</h2>
+          <h2 className="font-bold text-slate-900">২. সঠিক UID</h2>
           <p className="mt-1">
             অর্ডারের সময় সঠিক Free Fire UID দেওয়ার দায়িত্ব আপনার। ভুল UID-তে
             ডায়মন্ড পাঠানো হলে তা ফেরত বা অন্য অ্যাকাউন্টে সরানো যায় না।
           </p>
         </section>
         <section>
-          <h2 className="font-bold text-white">৩. পেমেন্ট</h2>
+          <h2 className="font-bold text-slate-900">৩. পেমেন্ট</h2>
           <p className="mt-1">
             পেমেন্ট করতে হয় bKash, Nagad অথবা Rocket-এ, সাইটে দেখানো নম্বরে।
             পেমেন্টের পর সঠিক ট্রানজাকশন আইডি জমা দিতে হবে। ভুল বা মিথ্যা
@@ -40,19 +40,19 @@ export default function TermsPage() {
           </p>
         </section>
         <section>
-          <h2 className="font-bold text-white">৪. ডেলিভারি সময়</h2>
+          <h2 className="font-bold text-slate-900">৪. ডেলিভারি সময়</h2>
           <p className="mt-1">
             পেমেন্ট যাচাই শেষে সাধারণত ১–১০ মিনিটের মধ্যে ডেলিভারি সম্পন্ন
             হয়। যান্ত্রিক ত্রুটি বা যাচাইয়ে বিলম্ব হলে সময় কিছুটা বেশি
             লাগতে পারে, তবে তা ২৪ ঘণ্টার বেশি নয়। স্ট্যাটাস{" "}
-            <a href="/track" className="font-bold text-orange-400 hover:underline">
+            <a href="/track" className="font-bold text-brand-500 hover:underline">
               ট্র্যাক পাতায়
             </a>{" "}
             দেখা যায়।
           </p>
         </section>
         <section>
-          <h2 className="font-bold text-white">৫. অ্যাকাউন্টের নিরাপত্তা</h2>
+          <h2 className="font-bold text-slate-900">৫. অ্যাকাউন্টের নিরাপত্তা</h2>
           <p className="mt-1">
             আপনার অ্যাকাউন্টের পাসওয়ার্ড কাউকে দেবেন না। সন্দেহজনক কোনো
             মেসেজে সাড়া দেওয়ার আগে যোগাযোগ পাতায় দেওয়া অফিসিয়াল মাধ্যমেই
@@ -60,7 +60,7 @@ export default function TermsPage() {
           </p>
         </section>
         <section>
-          <h2 className="font-bold text-white">৬. ওয়ালেট</h2>
+          <h2 className="font-bold text-slate-900">৬. ওয়ালেট</h2>
           <p className="mt-1">
             অ্যাড ফান্ডের মাধ্যমে ওয়ালেটে যোগ করা টাকা দিয়ে সাইটের যেকোনো
             পণ্য অর্ডার করা যায়, তবে ওয়ালেটের টাকা উত্তোলন (ক্যাশ-আউট) করা
@@ -69,7 +69,7 @@ export default function TermsPage() {
           </p>
         </section>
         <section>
-          <h2 className="font-bold text-white">৭. পরিবর্তন</h2>
+          <h2 className="font-bold text-slate-900">৭. পরিবর্তন</h2>
           <p className="mt-1">
             প্যাকের দাম ও এই শর্তাবলি যেকোনো সময় পরিবর্তন হতে পারে। পরিবর্তন
             হলে এই পাতাতেই আপডেট করা হবে।

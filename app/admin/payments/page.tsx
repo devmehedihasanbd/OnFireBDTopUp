@@ -49,15 +49,15 @@ export default async function AdminPaymentsPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-black text-white">Payments</h1>
-      <p className="mt-1 text-sm text-stone-400">
+      <h1 className="text-2xl font-black text-slate-900">Payments</h1>
+      <p className="mt-1 text-sm text-slate-500">
         bKash, Nagad ও Rocket নম্বর এখানে বসান — অর্ডার ও অ্যাড ফান্ড পাতায়
         এই নম্বরগুলোই দেখাবে। নম্বর খালি থাকলে কাস্টমার "শীঘ্রই আসছে" দেখবে।
       </p>
 
       <form
         action={savePaymentSettings}
-        className="mt-6 space-y-4 rounded-2xl border border-white/10 bg-stone-900/60 p-5"
+        className="mt-6 space-y-4 rounded-2xl border border-slate-200 bg-white p-5"
       >
         {PAYMENT_METHODS.map((m) => {
           const numKey = NUMBER_KEYS[m.key];
@@ -77,26 +77,26 @@ export default async function AdminPaymentsPage() {
           return (
             <div key={m.key} className="flex flex-wrap items-end gap-3">
               <span
-                className="rounded-full px-3 py-1 text-xs font-black text-white"
+                className="rounded-full px-3 py-1 text-xs font-black text-slate-900"
                 style={{ backgroundColor: m.color }}
               >
                 {m.label}
               </span>
               <label className="min-w-52 flex-1 text-sm">
-                <span className="text-stone-400">Send Money নম্বর</span>
+                <span className="text-slate-500">Send Money নম্বর</span>
                 <input
                   name={numKey}
                   defaultValue={number}
                   placeholder="01XXXXXXXXX"
-                  className="mt-1 w-full rounded-lg border border-white/15 bg-stone-950 px-3 py-2 font-mono text-white focus:border-orange-500 focus:outline-none"
+                  className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-slate-900 focus:border-brand-500 focus:outline-none"
                 />
               </label>
-              <label className="flex items-center gap-2 pb-2 text-sm text-stone-300">
+              <label className="flex items-center gap-2 pb-2 text-sm text-slate-600">
                 <input
                   type="checkbox"
                   name={actKey}
                   defaultChecked={active}
-                  className="h-4 w-4 accent-orange-500"
+                  className="h-4 w-4 accent-brand-500"
                 />
                 চালু
               </label>
@@ -105,31 +105,31 @@ export default async function AdminPaymentsPage() {
         })}
         <button
           type="submit"
-          className="rounded-full bg-orange-500 px-5 py-2 text-sm font-bold text-white hover:bg-orange-600"
+          className="rounded-full bg-brand-500 px-5 py-2 text-sm font-bold text-white hover:bg-brand-600"
         >
           সংরক্ষণ করুন
         </button>
       </form>
 
-      <h2 className="mt-8 text-lg font-bold text-white">
+      <h2 className="mt-8 text-lg font-bold text-slate-900">
         অপেক্ষমাণ অ্যাড ফান্ড অনুরোধ ({pendingTx.length})
       </h2>
       {pendingTx.length === 0 ? (
-        <p className="mt-3 rounded-2xl border border-dashed border-white/15 bg-stone-900/40 p-6 text-center text-sm text-stone-400">
+        <p className="mt-3 rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-6 text-center text-sm text-slate-500">
           কোনো অপেক্ষমাণ অনুরোধ নেই।
         </p>
       ) : (
         <ul className="mt-3 space-y-3">
           {pendingTx.map((t) => (
-            <li key={t.id} className="rounded-2xl border border-white/10 bg-stone-900/60 p-4">
+            <li key={t.id} className="rounded-2xl border border-slate-200 bg-white p-4">
               <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-                <span className="font-bold text-white">
+                <span className="font-bold text-slate-900">
                   {t.customer.name} · <span className="font-mono">{t.customer.phone}</span>
                 </span>
-                <span className="font-black text-orange-400">{formatTaka(t.amount)}</span>
+                <span className="font-black text-brand-500">{formatTaka(t.amount)}</span>
               </div>
-              <p className="mt-1 text-sm text-stone-400">
-                {t.paymentMethod} · TrxID: <span className="font-mono text-white">{t.transactionId}</span>
+              <p className="mt-1 text-sm text-slate-500">
+                {t.paymentMethod} · TrxID: <span className="font-mono text-slate-900">{t.transactionId}</span>
                 {" · "}
                 {formatDateTime(t.createdAt)}
               </p>

@@ -81,34 +81,34 @@ export default function TrackForm() {
           value={orderNumber}
           onChange={(e) => setOrderNumber(e.target.value.toUpperCase())}
           placeholder="যেমন: OF-ABCDEFGH"
-          className="w-full rounded-xl border border-white/15 bg-stone-900 px-4 py-3 font-mono text-white placeholder:text-stone-500 focus:border-orange-500 focus:outline-none"
+          className="w-full rounded-xl border border-slate-300 bg-slate-100 px-4 py-3 font-mono text-slate-900 placeholder:text-slate-400 focus:border-brand-500 focus:outline-none"
         />
         <button
           type="submit"
           disabled={loading}
-          className="shrink-0 rounded-xl bg-orange-500 px-5 py-3 text-sm font-bold text-white hover:bg-orange-600 disabled:opacity-50"
+          className="shrink-0 rounded-xl bg-brand-500 px-5 py-3 text-sm font-bold text-white hover:bg-brand-600 disabled:opacity-50"
         >
           {loading ? "খুঁজছি…" : "খুঁজুন"}
         </button>
       </form>
 
       {error && (
-        <p className="mt-4 rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-300">
+        <p className="mt-4 rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-600">
           {error}
         </p>
       )}
 
       {order && (
-        <div className="mt-6 rounded-2xl border border-white/10 bg-stone-900/60 p-5">
+        <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="font-mono text-lg font-black text-white">{order.orderNumber}</p>
+            <p className="font-mono text-lg font-black text-slate-900">{order.orderNumber}</p>
             <span
               className={`rounded-full px-3 py-1 text-xs font-bold ${
                 order.status === "COMPLETED"
-                  ? "bg-emerald-500/15 text-emerald-300"
+                  ? "bg-emerald-500/15 text-emerald-600"
                   : order.status === "CANCELLED"
-                    ? "bg-red-500/15 text-red-300"
-                    : "bg-amber-500/15 text-amber-300"
+                    ? "bg-red-500/15 text-red-600"
+                    : "bg-amber-500/15 text-amber-600"
               }`}
             >
               {ORDER_STATUS_LABELS[order.status] ?? order.status}
@@ -116,41 +116,41 @@ export default function TrackForm() {
           </div>
           <dl className="mt-4 space-y-2 text-sm">
             <div className="flex justify-between gap-3">
-              <dt className="text-stone-400">প্যাক</dt>
-              <dd className="font-bold text-white">
+              <dt className="text-slate-500">প্যাক</dt>
+              <dd className="font-bold text-slate-900">
                 {order.packageName}
                 {order.quantity && order.quantity > 1 ? ` × ${order.quantity}` : ""}
               </dd>
             </div>
             <div className="flex justify-between gap-3">
-              <dt className="text-stone-400">দাম</dt>
-              <dd className="font-bold text-orange-400">{formatTaka(order.price)}</dd>
+              <dt className="text-slate-500">দাম</dt>
+              <dd className="font-bold text-brand-500">{formatTaka(order.price)}</dd>
             </div>
             {order.deliveryEmail ? (
               <div className="flex justify-between gap-3">
-                <dt className="text-stone-400">ইমেইল</dt>
-                <dd className="font-mono text-white break-all">{order.deliveryEmail}</dd>
+                <dt className="text-slate-500">ইমেইল</dt>
+                <dd className="font-mono text-slate-900 break-all">{order.deliveryEmail}</dd>
               </div>
             ) : (
               <div className="flex justify-between gap-3">
-                <dt className="text-stone-400">Free Fire UID</dt>
-                <dd className="font-mono text-white">{order.playerUid}</dd>
+                <dt className="text-slate-500">Free Fire UID</dt>
+                <dd className="font-mono text-slate-900">{order.playerUid}</dd>
               </div>
             )}
             <div className="flex justify-between gap-3">
-              <dt className="text-stone-400">পেমেন্ট</dt>
-              <dd className="text-white">
+              <dt className="text-slate-500">পেমেন্ট</dt>
+              <dd className="text-slate-900">
                 {METHOD_LABELS[order.paymentMethod] ?? order.paymentMethod} ·{" "}
                 {PAYMENT_STATUS_LABELS[order.paymentStatus] ?? order.paymentStatus}
               </dd>
             </div>
             <div className="flex justify-between gap-3">
-              <dt className="text-stone-400">অর্ডারের সময়</dt>
-              <dd className="text-white">{formatDateTime(order.createdAt)}</dd>
+              <dt className="text-slate-500">অর্ডারের সময়</dt>
+              <dd className="text-slate-900">{formatDateTime(order.createdAt)}</dd>
             </div>
           </dl>
           {order.status === "PENDING" && (
-            <p className="mt-4 rounded-xl bg-amber-500/10 p-3 text-sm text-amber-200">
+            <p className="mt-4 rounded-xl bg-amber-500/10 p-3 text-sm text-amber-700">
               {order.paymentMethod === "WALLET"
                 ? "ওয়ালেট থেকে পেমেন্ট সম্পন্ন হয়েছে — ডেলিভারি প্রস্তুত হচ্ছে।"
                 : order.package.category === "AI"
@@ -161,7 +161,7 @@ export default function TrackForm() {
             </p>
           )}
           {order.status === "COMPLETED" && (
-            <p className="mt-4 rounded-xl bg-emerald-500/10 p-3 text-sm text-emerald-200">
+            <p className="mt-4 rounded-xl bg-emerald-500/10 p-3 text-sm text-emerald-700">
               {order.package.category === "AI"
                 ? "অ্যাকসেস আপনার ইমেইলে পাঠানো হয়েছে — ইনবক্স (আর স্প্যাম ফোল্ডারটাও) চেক করে দেখুন।"
                 : order.package.category === "LIKE"
@@ -170,7 +170,7 @@ export default function TrackForm() {
             </p>
           )}
           {order.status === "CANCELLED" && (
-            <p className="mt-4 rounded-xl bg-red-500/10 p-3 text-sm text-red-200">
+            <p className="mt-4 rounded-xl bg-red-500/10 p-3 text-sm text-red-700">
               অর্ডারটি বাতিল হয়েছে। কেন বাতিল হয়েছে জানতে অর্ডার নম্বরসহ
               সাপোর্টে যোগাযোগ করুন।
             </p>

@@ -10,6 +10,15 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  images: {
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "chortopup.net",
+        pathname: "/uploads/media/**",
+      },
+    ],
+  },
 };
 
 export default nextConfig;

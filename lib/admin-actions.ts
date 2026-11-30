@@ -84,6 +84,8 @@ export async function saveSettings(form: FormData) {
     "contact_email",
     "telegram_url",
     "facebook_url",
+    "support_hours",
+    "flash_sale_ends_at",
     "footer_about",
   ] as const;
   try {

@@ -67,21 +67,21 @@ export default function AuthForm({
     <form onSubmit={submit} className="space-y-4">
       {!isLogin && (
         <div>
-          <label htmlFor="name" className="mb-1 block text-sm font-bold text-stone-200">
-            আপনার নাম <span className="text-orange-400">*</span>
+          <label htmlFor="name" className="mb-1 block text-sm font-bold text-slate-800">
+            আপনার নাম <span className="text-brand-500">*</span>
           </label>
           <input
             id="name"
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="যেমন: মেহেদী হাসান"
-            className="w-full rounded-xl border border-white/15 bg-stone-900 px-4 py-3 text-white placeholder:text-stone-500 focus:border-orange-500 focus:outline-none"
+            className="w-full rounded-xl border border-slate-300 bg-slate-100 px-4 py-3 text-slate-900 placeholder:text-slate-400 focus:border-brand-500 focus:outline-none"
           />
         </div>
       )}
       <div>
-        <label htmlFor="phone" className="mb-1 block text-sm font-bold text-stone-200">
-          মোবাইল নম্বর <span className="text-orange-400">*</span>
+        <label htmlFor="phone" className="mb-1 block text-sm font-bold text-slate-800">
+          মোবাইল নম্বর <span className="text-brand-500">*</span>
         </label>
         <input
           id="phone"
@@ -89,12 +89,12 @@ export default function AuthForm({
           value={phone}
           onChange={(e) => setPhone(e.target.value.replace(/[^\d]/g, ""))}
           placeholder="01XXXXXXXXX"
-          className="w-full rounded-xl border border-white/15 bg-stone-900 px-4 py-3 text-white placeholder:text-stone-500 focus:border-orange-500 focus:outline-none"
+          className="w-full rounded-xl border border-slate-300 bg-slate-100 px-4 py-3 text-slate-900 placeholder:text-slate-400 focus:border-brand-500 focus:outline-none"
         />
       </div>
       <div>
-        <label htmlFor="password" className="mb-1 block text-sm font-bold text-stone-200">
-          পাসওয়ার্ড <span className="text-orange-400">*</span>
+        <label htmlFor="password" className="mb-1 block text-sm font-bold text-slate-800">
+          পাসওয়ার্ড <span className="text-brand-500">*</span>
         </label>
         <input
           id="password"
@@ -102,12 +102,12 @@ export default function AuthForm({
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           placeholder={isLogin ? "আপনার পাসওয়ার্ড" : "কমপক্ষে ৬ অক্ষর"}
-          className="w-full rounded-xl border border-white/15 bg-stone-900 px-4 py-3 text-white placeholder:text-stone-500 focus:border-orange-500 focus:outline-none"
+          className="w-full rounded-xl border border-slate-300 bg-slate-100 px-4 py-3 text-slate-900 placeholder:text-slate-400 focus:border-brand-500 focus:outline-none"
         />
       </div>
 
       {error && (
-        <p className="rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-300">
+        <p className="rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-600">
           {error}
         </p>
       )}
@@ -115,23 +115,23 @@ export default function AuthForm({
       <button
         type="submit"
         disabled={submitting}
-        className="w-full rounded-full bg-orange-500 py-3 text-sm font-bold text-white shadow-lg shadow-orange-500/25 hover:bg-orange-600 disabled:opacity-50"
+        className="w-full rounded-full bg-brand-500 py-3 text-sm font-bold text-white shadow-lg shadow-brand-500/25 hover:bg-brand-600 disabled:opacity-50"
       >
         {submitting ? "অপেক্ষা করুন…" : isLogin ? "লগইন করুন" : "অ্যাকাউন্ট তৈরি করুন"}
       </button>
 
-      <p className="text-center text-sm text-stone-400">
+      <p className="text-center text-sm text-slate-500">
         {isLogin ? (
           <>
             অ্যাকাউন্ট নেই?{" "}
-            <Link href="/register" className="font-bold text-orange-400 hover:underline">
+            <Link href="/register" className="font-bold text-brand-500 hover:underline">
               রেজিস্টার করুন
             </Link>
           </>
         ) : (
           <>
             অ্যাকাউন্ট আছে?{" "}
-            <Link href="/login" className="font-bold text-orange-400 hover:underline">
+            <Link href="/login" className="font-bold text-brand-500 hover:underline">
               লগইন করুন
             </Link>
           </>

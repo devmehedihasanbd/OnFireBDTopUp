@@ -10,12 +10,12 @@ export const metadata: Metadata = {
 export default function RegisterPage() {
   return (
     <div className="mx-auto max-w-md px-4 py-12">
-      <h1 className="text-2xl font-black text-white">অ্যাকাউন্ট তৈরি করুন</h1>
-      <p className="mt-1 text-sm text-stone-400">
+      <h1 className="text-2xl font-black text-slate-900">অ্যাকাউন্ট তৈরি করুন</h1>
+      <p className="mt-1 text-sm text-slate-500">
         নাম, মোবাইল নম্বর ও পাসওয়ার্ড দিয়ে অ্যাকাউন্ট খুলুন — আগের গেস্ট
         অর্ডারগুলো একই নম্বরে থাকলে সেগুলোও এখানে দেখা যাবে।
       </p>
-      <div className="mt-6 rounded-2xl border border-white/10 bg-stone-900/60 p-6">
+      <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-6">
         <AuthForm mode="register" />
       </div>
     </div>

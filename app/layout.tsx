@@ -1,11 +1,27 @@
 import type { Metadata, Viewport } from "next";
-import { Hind_Siliguri } from "next/font/google";
+import { Bree_Serif, Hind_Siliguri, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 
 const hindSiliguri = Hind_Siliguri({
   subsets: ["bengali", "latin"],
   weight: ["400", "500", "600", "700"],
   variable: "--font-hind-siliguri",
+  display: "swap",
+});
+
+const plusJakartaSans = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["700", "800"],
+  variable: "--font-plus-jakarta-sans",
+  display: "swap",
+});
+
+/* Section titles on the reference (OFFER, Free Fire, FLASH SALE) are
+ * set in Bree Serif. */
+const breeSerif = Bree_Serif({
+  subsets: ["latin"],
+  weight: ["400"],
+  variable: "--font-bree-serif",
   display: "swap",
 });
 
@@ -43,7 +59,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#0c0a09",
+  themeColor: "#763aec",
 };
 
 // NOTE: this root layout intentionally renders NO storefront chrome.
@@ -55,8 +71,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="bn" className={hindSiliguri.variable}>
-      <body className="bg-[#0c0a09] text-stone-100 antialiased">
+    <html lang="bn" className={`${hindSiliguri.variable} ${plusJakartaSans.variable} ${breeSerif.variable}`}>
+      <body className="bg-[#f8fafc] text-slate-900 antialiased">
         {children}
       </body>
     </html>

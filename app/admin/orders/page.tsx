@@ -70,7 +70,7 @@ export default async function AdminOrdersPage({
 
   return (
     <div>
-      <h1 className="text-2xl font-black text-white">Orders</h1>
+      <h1 className="text-2xl font-black text-slate-900">Orders</h1>
       <div className="mt-4 flex gap-2">
         {[
           { label: "সব", href: "/admin/orders" },
@@ -83,8 +83,8 @@ export default async function AdminOrdersPage({
             href={t.href}
             className={`rounded-full px-4 py-2 text-sm font-bold ${
               (t.href.includes("status=") ? t.href.endsWith(status ?? "") : !filter)
-                ? "bg-orange-500 text-white"
-                : "bg-white/5 text-stone-300 hover:bg-white/10"
+                ? "bg-brand-500 text-white"
+                : "bg-slate-50 text-slate-600 hover:bg-slate-100"
             }`}
           >
             {t.label}
@@ -93,32 +93,32 @@ export default async function AdminOrdersPage({
       </div>
 
       {orders.length === 0 ? (
-        <p className="mt-6 rounded-2xl border border-dashed border-white/15 bg-stone-900/40 p-6 text-center text-sm text-stone-400">
+        <p className="mt-6 rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-6 text-center text-sm text-slate-500">
           কোনো অর্ডার পাওয়া যায়নি।
         </p>
       ) : (
         <ul className="mt-6 space-y-3">
           {orders.map((o) => (
-            <li key={o.id} className="rounded-2xl border border-white/10 bg-stone-900/60 p-4">
+            <li key={o.id} className="rounded-2xl border border-slate-200 bg-white p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-mono font-bold text-white">{o.orderNumber}</span>
+                <span className="font-mono font-bold text-slate-900">{o.orderNumber}</span>
                 <span
                   className={`rounded-full px-3 py-1 text-xs font-bold ${
                     o.status === "COMPLETED"
-                      ? "bg-emerald-500/15 text-emerald-300"
+                      ? "bg-emerald-500/15 text-emerald-600"
                       : o.status === "CANCELLED"
-                        ? "bg-red-500/15 text-red-300"
-                        : "bg-amber-500/15 text-amber-300"
+                        ? "bg-red-500/15 text-red-600"
+                        : "bg-amber-500/15 text-amber-600"
                   }`}
                 >
                   {ORDER_STATUS_LABELS[o.status] ?? o.status}
                 </span>
               </div>
-              <div className="mt-2 grid gap-1 text-sm text-stone-300 sm:grid-cols-2">
+              <div className="mt-2 grid gap-1 text-sm text-slate-600 sm:grid-cols-2">
                 <p>
-                  প্যাক: <span className="font-bold text-white">{o.packageName}</span>
+                  প্যাক: <span className="font-bold text-slate-900">{o.packageName}</span>
                   {o.quantity > 1 ? ` × ${o.quantity}` : ""} ·{" "}
-                  <span className="font-bold text-orange-400">{formatTaka(o.price)}</span>
+                  <span className="font-bold text-brand-500">{formatTaka(o.price)}</span>
                 </p>
                 <p>
                   {o.deliveryEmail ? (
@@ -147,7 +147,7 @@ export default async function AdminOrdersPage({
                   )}
                 </p>
               </div>
-              <p className="mt-1 text-xs text-stone-500">{formatDateTime(o.createdAt)}</p>
+              <p className="mt-1 text-xs text-slate-400">{formatDateTime(o.createdAt)}</p>
 
               {o.status === "PENDING" && (
                 <div className="mt-3 flex flex-wrap gap-2">

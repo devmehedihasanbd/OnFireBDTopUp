@@ -7,7 +7,7 @@ import MobileNav from "@/components/MobileNav";
 /** Storefront chrome: header + footer around every public page. */
 export default function StoreLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex min-h-screen flex-col bg-[#0c0a09]">
+    <div className="flex min-h-screen flex-col bg-[#f8fafc]">
       <Header />
       <NoticeBar />
       <main className="flex-1 pb-20 md:pb-0">{children}</main>

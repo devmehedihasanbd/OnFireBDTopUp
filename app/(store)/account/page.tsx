@@ -42,8 +42,8 @@ export default async function AccountPage() {
     <div className="mx-auto max-w-3xl px-4 py-10">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-black text-white">আমার অ্যাকাউন্ট</h1>
-          <p className="mt-1 text-sm text-stone-400">
+          <h1 className="text-2xl font-black text-slate-900">আমার অ্যাকাউন্ট</h1>
+          <p className="mt-1 text-sm text-slate-500">
             {customer.name} · <span className="font-mono">{customer.phone}</span>
           </p>
         </div>
@@ -55,16 +55,16 @@ export default async function AccountPage() {
       </div>
 
       <div className="mt-6 grid gap-4 sm:grid-cols-3">
-        <div className="rounded-2xl border border-white/10 bg-stone-900/60 p-5">
-          <p className="text-sm text-stone-400">ওয়ালেট ব্যালান্স</p>
-          <p className="mt-1 text-3xl font-black text-orange-400">{formatTaka(balance)}</p>
+        <div className="rounded-2xl border border-slate-200 bg-white p-5">
+          <p className="text-sm text-slate-500">ওয়ালেট ব্যালান্স</p>
+          <p className="mt-1 text-3xl font-black text-brand-500">{formatTaka(balance)}</p>
         </div>
-        <div className="rounded-2xl border border-white/10 bg-stone-900/60 p-5">
-          <p className="text-sm text-stone-400">মোট অর্ডার</p>
-          <p className="mt-1 text-3xl font-black text-white">{orderCount}</p>
+        <div className="rounded-2xl border border-slate-200 bg-white p-5">
+          <p className="text-sm text-slate-500">মোট অর্ডার</p>
+          <p className="mt-1 text-3xl font-black text-slate-900">{orderCount}</p>
         </div>
-        <div className="rounded-2xl border border-white/10 bg-stone-900/60 p-5">
-          <p className="text-sm text-stone-400">সম্পন্ন অর্ডার</p>
+        <div className="rounded-2xl border border-slate-200 bg-white p-5">
+          <p className="text-sm text-slate-500">সম্পন্ন অর্ডার</p>
           <p className="mt-1 text-3xl font-black text-emerald-400">{completedCount}</p>
         </div>
       </div>
@@ -72,24 +72,24 @@ export default async function AccountPage() {
       <div className="mt-6 grid gap-3 sm:grid-cols-3">
         <Link
           href="/orders"
-          className="rounded-2xl border border-white/10 bg-stone-900/60 p-5 transition hover:border-orange-500/50"
+          className="rounded-2xl border border-slate-200 bg-white p-5 transition hover:border-brand-500/50"
         >
-          <p className="font-bold text-white">আমার অর্ডার →</p>
-          <p className="mt-1 text-sm text-stone-400">সব অর্ডারের স্ট্যাটাস দেখুন</p>
+          <p className="font-bold text-slate-900">আমার অর্ডার →</p>
+          <p className="mt-1 text-sm text-slate-500">সব অর্ডারের স্ট্যাটাস দেখুন</p>
         </Link>
         <Link
           href="/transactions"
-          className="rounded-2xl border border-white/10 bg-stone-900/60 p-5 transition hover:border-orange-500/50"
+          className="rounded-2xl border border-slate-200 bg-white p-5 transition hover:border-brand-500/50"
         >
-          <p className="font-bold text-white">ট্রানজাকশন →</p>
-          <p className="mt-1 text-sm text-stone-400">অ্যাড ফান্ডের হিসাব দেখুন</p>
+          <p className="font-bold text-slate-900">ট্রানজাকশন →</p>
+          <p className="mt-1 text-sm text-slate-500">অ্যাড ফান্ডের হিসাব দেখুন</p>
         </Link>
         <Link
           href="/add-funds"
-          className="rounded-2xl border border-white/10 bg-stone-900/60 p-5 transition hover:border-orange-500/50"
+          className="rounded-2xl border border-slate-200 bg-white p-5 transition hover:border-brand-500/50"
         >
-          <p className="font-bold text-white">অ্যাড ফান্ড →</p>
-          <p className="mt-1 text-sm text-stone-400">ওয়ালেটে টাকা যোগ করুন</p>
+          <p className="font-bold text-slate-900">অ্যাড ফান্ড →</p>
+          <p className="mt-1 text-sm text-slate-500">ওয়ালেটে টাকা যোগ করুন</p>
         </Link>
       </div>
     </div>

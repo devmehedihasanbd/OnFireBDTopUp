@@ -11,9 +11,9 @@ import { getCurrentCustomer } from "@/lib/customer-session";
 import { getDb } from "@/lib/db";
 
 const STATUS_LABELS: Record<string, { label: string; cls: string }> = {
-  PENDING: { label: "অপেক্ষমাণ", cls: "bg-amber-500/15 text-amber-300" },
-  COMPLETED: { label: "সম্পন্ন", cls: "bg-emerald-500/15 text-emerald-300" },
-  REJECTED: { label: "বাতিল", cls: "bg-red-500/15 text-red-300" },
+  PENDING: { label: "অপেক্ষমাণ", cls: "bg-amber-500/15 text-amber-600" },
+  COMPLETED: { label: "সম্পন্ন", cls: "bg-emerald-500/15 text-emerald-600" },
+  REJECTED: { label: "বাতিল", cls: "bg-red-500/15 text-red-600" },
 };
 
 const METHOD_LABELS: Record<string, string> = {
@@ -57,14 +57,14 @@ export default async function TransactionsPage() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-10">
-      <h1 className="text-2xl font-black text-white">আমার ট্রানজাকশন</h1>
-      <p className="mt-1 text-sm text-stone-400">
+      <h1 className="text-2xl font-black text-slate-900">আমার ট্রানজাকশন</h1>
+      <p className="mt-1 text-sm text-slate-500">
         অ্যাড ফান্ডের অনুরোধ, ওয়ালেট পেমেন্ট ও স্ট্যাটাস এখানে দেখা যাবে।
       </p>
       {txs.length === 0 ? (
-        <p className="mt-6 rounded-2xl border border-dashed border-white/15 bg-stone-900/40 p-6 text-center text-sm text-stone-400">
+        <p className="mt-6 rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-6 text-center text-sm text-slate-500">
           এখনো কোনো ট্রানজাকশন নেই।{" "}
-          <Link href="/add-funds" className="font-bold text-orange-400 hover:underline">
+          <Link href="/add-funds" className="font-bold text-brand-500 hover:underline">
             ফান্ড যোগ করুন →
           </Link>
         </p>
@@ -80,17 +80,17 @@ export default async function TransactionsPage() {
             return (
               <li
                 key={t.id}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/10 bg-stone-900/60 p-4"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200 bg-white p-4"
               >
                 <div>
                   <p
-                    className={`font-bold ${isWalletPayment ? "text-red-300" : "text-white"}`}
+                    className={`font-bold ${isWalletPayment ? "text-red-600" : "text-white"}`}
                   >
                     {isWalletPayment
                       ? `− ${formatTaka(Math.abs(t.amount))}`
                       : `+ ${formatTaka(t.amount)}`}
                   </p>
-                  <p className="text-sm text-stone-400">
+                  <p className="text-sm text-slate-500">
                     {isWalletPayment ? (
                       <>
                         ওয়ালেট পেমেন্ট · অর্ডার:{" "}
@@ -103,7 +103,7 @@ export default async function TransactionsPage() {
                       </>
                     )}
                   </p>
-                  <p className="text-xs text-stone-500">{formatDateTime(t.createdAt)}</p>
+                  <p className="text-xs text-slate-400">{formatDateTime(t.createdAt)}</p>
                 </div>
                 <span className={`rounded-full px-3 py-1 text-xs font-bold ${s.cls}`}>
                   {s.label}

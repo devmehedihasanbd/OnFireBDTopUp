@@ -172,21 +172,21 @@ export default function OrderForm({
     return (
       <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-6 text-center">
         <p className="text-3xl">🎉</p>
-        <h2 className="mt-2 text-xl font-black text-white">অর্ডার সফল হয়েছে!</h2>
-        <p className="mt-2 text-sm text-stone-300">
+        <h2 className="mt-2 text-xl font-black text-slate-900">অর্ডার সফল হয়েছে!</h2>
+        <p className="mt-2 text-sm text-slate-600">
           আপনার অর্ডার নম্বর:
         </p>
-        <p className="mt-1 font-mono text-2xl font-black tracking-wider text-orange-400">
+        <p className="mt-1 font-mono text-2xl font-black tracking-wider text-brand-500">
           {done.orderNumber}
         </p>
         <button
           type="button"
           onClick={copyOrderNumber}
-          className="mt-2 rounded-full border border-white/15 bg-white/5 px-4 py-1.5 text-xs font-bold text-white hover:bg-white/10"
+          className="mt-2 rounded-full border border-slate-300 bg-slate-50 px-4 py-1.5 text-xs font-bold text-slate-900 hover:bg-slate-100"
         >
           {copied ? "✓ কপি হয়েছে" : "অর্ডার নম্বর কপি করুন"}
         </button>
-        <p className="mt-3 text-sm leading-relaxed text-stone-400">
+        <p className="mt-3 text-sm leading-relaxed text-slate-500">
           {done.paidByWallet
             ? "ওয়ালেট থেকে পেমেন্ট সম্পন্ন হয়েছে — ডেলিভারি অপেক্ষমাণ। অর্ডার নম্বরটি সংরক্ষণ করে রাখুন।"
             : isAi
@@ -197,7 +197,7 @@ export default function OrderForm({
         </p>
         <Link
           href={`/track?order=${encodeURIComponent(done.orderNumber)}`}
-          className="mt-5 inline-block rounded-full bg-orange-500 px-6 py-3 text-sm font-bold text-white hover:bg-orange-600"
+          className="mt-5 inline-block rounded-full bg-brand-500 px-6 py-3 text-sm font-bold text-white hover:bg-brand-600"
         >
           অর্ডার ট্র্যাক করুন
         </Link>
@@ -208,7 +208,7 @@ export default function OrderForm({
   return (
     <form onSubmit={submit} className="space-y-5">
       {!paymentsReady && (
-        <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm leading-relaxed text-amber-200">
+        <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm leading-relaxed text-amber-700">
           পেমেন্ট নম্বর এখনো যোগ করা হয়নি — অর্ডারটি অপেক্ষমাণ থাকবে।
           পেমেন্টের জন্য{" "}
           <Link href="/page/contact-us" className="font-bold underline">
@@ -220,8 +220,8 @@ export default function OrderForm({
 
       {isAi ? (
         <div>
-          <label htmlFor="email" className="mb-1 block text-sm font-bold text-stone-200">
-            ইমেইল ঠিকানা <span className="text-orange-400">*</span>
+          <label htmlFor="email" className="mb-1 block text-sm font-bold text-slate-800">
+            ইমেইল ঠিকানা <span className="text-brand-500">*</span>
           </label>
           <input
             id="email"
@@ -230,17 +230,17 @@ export default function OrderForm({
             value={email}
             onChange={(e) => setEmail(e.target.value.trimStart())}
             placeholder="যেমন: you@example.com"
-            className="w-full rounded-xl border border-white/15 bg-stone-900 px-4 py-3 text-white placeholder:text-stone-500 focus:border-orange-500 focus:outline-none"
+            className="w-full rounded-xl border border-slate-300 bg-slate-100 px-4 py-3 text-slate-900 placeholder:text-slate-400 focus:border-brand-500 focus:outline-none"
           />
-          <p className="mt-1 text-xs text-stone-500">
+          <p className="mt-1 text-xs text-slate-400">
             AI টুলের অ্যাকসেস এই ইমেইলেই পাঠানো হবে — ঠিকানাটা ভালো করে
             মিলিয়ে নিন।
           </p>
         </div>
       ) : (
         <div>
-          <label htmlFor="uid" className="mb-1 block text-sm font-bold text-stone-200">
-            Free Fire UID <span className="text-orange-400">*</span>
+          <label htmlFor="uid" className="mb-1 block text-sm font-bold text-slate-800">
+            Free Fire UID <span className="text-brand-500">*</span>
           </label>
           <input
             id="uid"
@@ -248,9 +248,9 @@ export default function OrderForm({
             value={uid}
             onChange={(e) => setUid(e.target.value.replace(/\D/g, ""))}
             placeholder="যেমন: 1234567890"
-            className="w-full rounded-xl border border-white/15 bg-stone-900 px-4 py-3 text-white placeholder:text-stone-500 focus:border-orange-500 focus:outline-none"
+            className="w-full rounded-xl border border-slate-300 bg-slate-100 px-4 py-3 text-slate-900 placeholder:text-slate-400 focus:border-brand-500 focus:outline-none"
           />
-          <p className="mt-1 text-xs text-stone-500">
+          <p className="mt-1 text-xs text-slate-400">
             গেমের প্রোফাইলে আপনার নামের নিচে যে আইডি নম্বর থাকে, সেটাই UID।
             পাসওয়ার্ড কখনো দেবেন না।
           </p>
@@ -259,7 +259,7 @@ export default function OrderForm({
 
       {!isAi && (
         <div>
-          <label htmlFor="nickname" className="mb-1 block text-sm font-bold text-stone-200">
+          <label htmlFor="nickname" className="mb-1 block text-sm font-bold text-slate-800">
             গেমের নাম (Nickname)
           </label>
           <input
@@ -267,14 +267,14 @@ export default function OrderForm({
             value={nickname}
             onChange={(e) => setNickname(e.target.value)}
             placeholder="যেমন: OnFire_Gamer"
-            className="w-full rounded-xl border border-white/15 bg-stone-900 px-4 py-3 text-white placeholder:text-stone-500 focus:border-orange-500 focus:outline-none"
+            className="w-full rounded-xl border border-slate-300 bg-slate-100 px-4 py-3 text-slate-900 placeholder:text-slate-400 focus:border-brand-500 focus:outline-none"
           />
         </div>
       )}
 
       <div>
-        <label htmlFor="phone" className="mb-1 block text-sm font-bold text-stone-200">
-          মোবাইল নম্বর <span className="text-orange-400">*</span>
+        <label htmlFor="phone" className="mb-1 block text-sm font-bold text-slate-800">
+          মোবাইল নম্বর <span className="text-brand-500">*</span>
         </label>
         <input
           id="phone"
@@ -282,9 +282,9 @@ export default function OrderForm({
           value={phone}
           onChange={(e) => setPhone(e.target.value.replace(/[^\d]/g, ""))}
           placeholder="01XXXXXXXXX"
-          className="w-full rounded-xl border border-white/15 bg-stone-900 px-4 py-3 text-white placeholder:text-stone-500 focus:border-orange-500 focus:outline-none"
+          className="w-full rounded-xl border border-slate-300 bg-slate-100 px-4 py-3 text-slate-900 placeholder:text-slate-400 focus:border-brand-500 focus:outline-none"
         />
-        <p className="mt-1 text-xs text-stone-500">
+        <p className="mt-1 text-xs text-slate-400">
           অর্ডার সংক্রান্ত আপডেট এই নম্বরে জানানো হবে।
         </p>
       </div>
@@ -292,7 +292,7 @@ export default function OrderForm({
       <div>
         <label
           htmlFor="quantity"
-          className="mb-1 block text-sm font-bold text-stone-200"
+          className="mb-1 block text-sm font-bold text-slate-800"
         >
           পরিমাণ
         </label>
@@ -302,7 +302,7 @@ export default function OrderForm({
             aria-label="পরিমাণ কমান"
             disabled={quantity <= 1}
             onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-            className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/15 bg-stone-900 text-xl font-black text-white transition hover:border-orange-500 disabled:opacity-40"
+            className="flex h-11 w-11 items-center justify-center rounded-xl border border-slate-300 bg-slate-100 text-xl font-black text-slate-900 transition hover:border-brand-500 disabled:opacity-40"
           >
             −
           </button>
@@ -319,29 +319,29 @@ export default function OrderForm({
               const n = Number(e.target.value.replace(/\D/g, ""));
               if (n >= 1 && n <= 10) setQuantity(n);
             }}
-            className="h-11 w-16 rounded-xl border border-white/15 bg-stone-900 text-center text-lg font-black text-white focus:border-orange-500 focus:outline-none"
+            className="h-11 w-16 rounded-xl border border-slate-300 bg-slate-100 text-center text-lg font-black text-slate-900 focus:border-brand-500 focus:outline-none"
           />
           <button
             type="button"
             aria-label="পরিমাণ বাড়ান"
             disabled={quantity >= 10}
             onClick={() => setQuantity((q) => Math.min(10, q + 1))}
-            className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/15 bg-stone-900 text-xl font-black text-white transition hover:border-orange-500 disabled:opacity-40"
+            className="flex h-11 w-11 items-center justify-center rounded-xl border border-slate-300 bg-slate-100 text-xl font-black text-slate-900 transition hover:border-brand-500 disabled:opacity-40"
           >
             +
           </button>
-          <span className="text-sm text-stone-400">
-            মোট: <span className="font-bold text-orange-400">{formatTaka(total)}</span>
+          <span className="text-sm text-slate-500">
+            মোট: <span className="font-bold text-brand-500">{formatTaka(total)}</span>
           </span>
         </div>
-        <p className="mt-1 text-xs text-stone-500">
+        <p className="mt-1 text-xs text-slate-400">
           এক অর্ডারে সর্বোচ্চ ১০টি পর্যন্ত নেওয়া যায়।
         </p>
       </div>
 
       <div>
-        <p className="mb-2 text-sm font-bold text-stone-200">
-          পেমেন্ট করবেন যেভাবে <span className="text-orange-400">*</span>
+        <p className="mb-2 text-sm font-bold text-slate-800">
+          পেমেন্ট করবেন যেভাবে <span className="text-brand-500">*</span>
         </p>
         <div className="grid gap-2 sm:grid-cols-2">
           {/* Wallet payment — logged-in customers only, needs enough balance. */}
@@ -351,26 +351,26 @@ export default function OrderForm({
             onClick={() => setPayChoice("wallet")}
             className={`rounded-xl border p-3 text-left transition ${
               payChoice === "wallet"
-                ? "border-orange-500 bg-orange-500/10"
-                : "border-white/15 bg-stone-900 hover:border-white/30"
+                ? "border-brand-500 bg-brand-500/10"
+                : "border-slate-300 bg-slate-100 hover:border-slate-300"
             } ${!walletEnough ? "cursor-not-allowed opacity-60" : ""}`}
           >
-            <span className="text-sm font-black text-white">
+            <span className="text-sm font-black text-slate-900">
               👛 ওয়ালেট থেকে পেমেন্ট
             </span>
             {isLoggedIn ? (
               <>
-                <span className="mt-1 block text-sm font-bold text-orange-400">
+                <span className="mt-1 block text-sm font-bold text-brand-500">
                   ব্যালেন্স: {formatTaka(walletBalance)}
                 </span>
-                <span className="mt-0.5 block text-xs text-stone-500">
+                <span className="mt-0.5 block text-xs text-slate-400">
                   {walletBalance >= total
                     ? `পেমেন্টের পর বাকি থাকবে ${formatTaka(walletBalance - total)}`
                     : `ব্যালেন্স কম — ${formatTaka(total)} লাগবে`}
                 </span>
               </>
             ) : (
-              <span className="mt-1 block text-xs text-stone-400">
+              <span className="mt-1 block text-xs text-slate-500">
                 ব্যবহার করতে লগইন করুন
               </span>
             )}
@@ -381,38 +381,38 @@ export default function OrderForm({
             onClick={() => setPayChoice("instant")}
             className={`rounded-xl border p-3 text-left transition ${
               payChoice === "instant"
-                ? "border-orange-500 bg-orange-500/10"
-                : "border-white/15 bg-stone-900 hover:border-white/30"
+                ? "border-brand-500 bg-brand-500/10"
+                : "border-slate-300 bg-slate-100 hover:border-slate-300"
             }`}
           >
-            <span className="text-sm font-black text-white">
+            <span className="text-sm font-black text-slate-900">
               ⚡ ইনস্ট্যান্ট পেমেন্ট
             </span>
-            <span className="mt-1 block text-sm font-bold text-orange-400">
+            <span className="mt-1 block text-sm font-bold text-brand-500">
               {formatTaka(total)} সরাসরি পাঠান
             </span>
-            <span className="mt-0.5 block text-xs text-stone-500">
+            <span className="mt-0.5 block text-xs text-slate-400">
               bKash / Nagad / Rocket — Send Money করে TrxID দিন
             </span>
           </button>
         </div>
         {payChoice === "wallet" &&
           (walletEnough ? (
-            <p className="mt-2 rounded-lg bg-stone-900 p-3 text-sm text-stone-300">
+            <p className="mt-2 rounded-lg bg-slate-100 p-3 text-sm text-slate-600">
               ওয়ালেট থেকে{" "}
-              <span className="font-bold text-orange-400">{formatTaka(total)}</span>{" "}
+              <span className="font-bold text-brand-500">{formatTaka(total)}</span>{" "}
               কাটা হবে — পেমেন্টের পর ব্যালেন্স থাকবে{" "}
-              <span className="font-bold text-white">
+              <span className="font-bold text-slate-900">
                 {formatTaka(walletBalance - total)}
               </span>
               ।
             </p>
           ) : (
-            <p className="mt-2 rounded-lg bg-stone-900 p-3 text-sm text-stone-300">
+            <p className="mt-2 rounded-lg bg-slate-100 p-3 text-sm text-slate-600">
               ওয়ালেটে যথেষ্ট টাকা নেই —{" "}
               <Link
                 href="/add-funds"
-                className="font-bold text-orange-400 hover:underline"
+                className="font-bold text-brand-500 hover:underline"
               >
                 অ্যাড মানি করুন
               </Link>{" "}
@@ -420,9 +420,9 @@ export default function OrderForm({
             </p>
           ))}
         {!isLoggedIn && (
-          <p className="mt-2 text-xs text-stone-500">
+          <p className="mt-2 text-xs text-slate-400">
             ওয়ালেট থেকে পেমেন্ট করতে{" "}
-            <Link href="/login" className="font-bold text-orange-400 underline">
+            <Link href="/login" className="font-bold text-brand-500 underline">
               লগইন করুন
             </Link>{" "}
             — লগইন ছাড়া ইনস্ট্যান্ট পেমেন্টে নিতে পারবেন।
@@ -430,8 +430,8 @@ export default function OrderForm({
         )}
         {payChoice === "instant" && (
           <div className="mt-4">
-            <p className="mb-2 text-sm font-bold text-stone-200">
-              পেমেন্ট মাধ্যম <span className="text-orange-400">*</span>
+            <p className="mb-2 text-sm font-bold text-slate-800">
+              পেমেন্ট মাধ্যম <span className="text-brand-500">*</span>
             </p>
         <div className="grid gap-2 sm:grid-cols-3">
           {PAYMENT_METHODS.map((m) => {
@@ -447,20 +447,20 @@ export default function OrderForm({
                 onClick={() => setMethod(m.key)}
                 className={`rounded-xl border p-3 text-left transition ${
                   selected
-                    ? "border-orange-500 bg-orange-500/10"
-                    : "border-white/15 bg-stone-900 hover:border-white/30"
+                    ? "border-brand-500 bg-brand-500/10"
+                    : "border-slate-300 bg-slate-100 hover:border-slate-300"
                 } ${disabled ? "cursor-not-allowed opacity-40" : ""}`}
               >
                 <span
-                  className="inline-block rounded-full px-2.5 py-0.5 text-xs font-black text-white"
+                  className="inline-block rounded-full px-2.5 py-0.5 text-xs font-black text-slate-900"
                   style={{ backgroundColor: m.color }}
                 >
                   {m.label}
                 </span>
-                <span className="mt-2 block font-mono text-sm font-bold text-white">
+                <span className="mt-2 block font-mono text-sm font-bold text-slate-900">
                   {num ? num : "নম্বর শীঘ্রই আসছে"}
                 </span>
-                <span className="mt-0.5 block text-xs text-stone-500">
+                <span className="mt-0.5 block text-xs text-slate-400">
                   {num ? "এই নম্বরে Send Money করুন" : "এখনো যোগ করা হয়নি"}
                 </span>
               </button>
@@ -468,16 +468,16 @@ export default function OrderForm({
           })}
         </div>
         {selectedNumber && (
-          <p className="mt-2 rounded-lg bg-stone-900 p-3 text-sm text-stone-300">
-            <span className="font-bold text-orange-400">{formatTaka(total)}</span>{" "}
+          <p className="mt-2 rounded-lg bg-slate-100 p-3 text-sm text-slate-600">
+            <span className="font-bold text-brand-500">{formatTaka(total)}</span>{" "}
             পাঠান{" "}
-            <span className="font-bold text-white">
+            <span className="font-bold text-slate-900">
               {PAYMENT_METHODS.find((m) => m.key === method)?.label}
             </span>{" "}
             নম্বরে:{" "}
-            <span className="font-mono font-bold text-white">{selectedNumber}</span>
+            <span className="font-mono font-bold text-slate-900">{selectedNumber}</span>
             {quantity > 1 && (
-              <span className="text-stone-400">
+              <span className="text-slate-500">
                 {" "}
                 ({formatTaka(pack.price)} × {quantity})
               </span>
@@ -490,8 +490,8 @@ export default function OrderForm({
 
       {payChoice === "instant" && (
       <div>
-        <label htmlFor="trxid" className="mb-1 block text-sm font-bold text-stone-200">
-          ট্রানজাকশন আইডি {paymentsReady && <span className="text-orange-400">*</span>}
+        <label htmlFor="trxid" className="mb-1 block text-sm font-bold text-slate-800">
+          ট্রানজাকশন আইডি {paymentsReady && <span className="text-brand-500">*</span>}
         </label>
         <input
           id="trxid"
@@ -503,9 +503,9 @@ export default function OrderForm({
             setTrxId(e.target.value.replace(/[^A-Za-z0-9]/g, "").toUpperCase())
           }
           placeholder="পেমেন্টের পর পাওয়া TrxID লিখুন"
-          className="w-full rounded-xl border border-white/15 bg-stone-900 px-4 py-3 font-mono uppercase text-white placeholder:text-stone-500 placeholder:normal-case focus:border-orange-500 focus:outline-none"
+          className="w-full rounded-xl border border-slate-300 bg-slate-100 px-4 py-3 font-mono uppercase text-slate-900 placeholder:text-slate-400 placeholder:normal-case focus:border-brand-500 focus:outline-none"
         />
-        <p className="mt-1 text-xs text-stone-500">
+        <p className="mt-1 text-xs text-slate-400">
           TrxID ইংরেজি অক্ষর ও সংখ্যায় হয় (৮–২০ অক্ষর) — যেমন bKash-এর
           ১০ অক্ষরের আইডি।
         </p>
@@ -513,23 +513,23 @@ export default function OrderForm({
       )}
 
       {error && (
-        <p className="rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-300">
+        <p className="rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-600">
           {error}
         </p>
       )}
 
-      <div className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-stone-900 p-4">
+      <div className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-100 p-4">
         <div>
-          <p className="text-sm text-stone-400">
+          <p className="text-sm text-slate-500">
             {pack.name}
             {quantity > 1 && <span> × {quantity}</span>}
           </p>
-          <p className="text-xl font-black text-orange-400">{formatTaka(total)}</p>
+          <p className="text-xl font-black text-brand-500">{formatTaka(total)}</p>
         </div>
         <button
           type="submit"
           disabled={submitting || !anyMethodActive}
-          className="shrink-0 rounded-full bg-orange-500 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-orange-500/25 transition hover:bg-orange-600 disabled:opacity-50"
+          className="shrink-0 rounded-full bg-brand-500 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-brand-500/25 transition hover:bg-brand-600 disabled:opacity-50"
         >
           {submitting ? "অর্ডার হচ্ছে…" : "অর্ডার করুন"}
         </button>

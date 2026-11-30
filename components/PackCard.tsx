@@ -130,38 +130,38 @@ function ctaLabel(pack: Pack): string {
 
 export default function PackCard({ pack }: { pack: Pack }) {
   return (
-    <div className="relative flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-b from-stone-900 to-stone-950 p-4 shadow-lg transition hover:border-orange-500/50 hover:shadow-orange-500/10">
+    <div className="relative flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-brand-500/50 hover:shadow-md">
       {pack.badge && (
-        <span className="absolute right-3 top-3 rounded-full bg-orange-500 px-2.5 py-0.5 text-[11px] font-bold text-white">
+        <span className="absolute right-3 top-3 rounded-full bg-brand-500 px-2.5 py-0.5 text-[11px] font-bold text-white">
           {pack.badge}
         </span>
       )}
       <div className="flex items-center gap-2">
-        <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-orange-500/10 ring-1 ring-orange-500/30">
+        <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-500/10 ring-1 ring-brand-500/30">
           <PackGlyph pack={pack} />
         </span>
         <div>
-          <h3 className="font-bold leading-tight text-white">{pack.name}</h3>
-          <p className="text-xs text-stone-400">{packSubtitle(pack)}</p>
+          <h3 className="font-bold leading-tight text-slate-900">{pack.name}</h3>
+          <p className="text-xs text-slate-500">{packSubtitle(pack)}</p>
         </div>
       </div>
 
-      <p className="mt-3 flex-1 text-sm leading-relaxed text-stone-400">
+      <p className="mt-3 flex-1 text-sm leading-relaxed text-slate-500">
         {pack.description}
       </p>
 
       <div className="mt-4 flex items-end justify-between gap-2">
         <div>
           {pack.oldPrice && (
-            <p className="text-xs text-stone-500 line-through">
+            <p className="text-xs text-slate-400 line-through">
               {formatTaka(pack.oldPrice)}
             </p>
           )}
-          <p className="text-xl font-black text-orange-400">{formatTaka(pack.price)}</p>
+          <p className="text-xl font-black text-brand-600">{formatTaka(pack.price)}</p>
         </div>
         <Link
           href={`/topup/${pack.slug}`}
-          className="rounded-full bg-orange-500 px-4 py-2 text-sm font-bold text-white shadow-lg shadow-orange-500/25 transition hover:bg-orange-600"
+          className="rounded-full bg-gradient-to-r from-brand-500 to-brand-700 px-4 py-2 text-sm font-bold text-white shadow-lg shadow-brand-500/25 transition hover:from-brand-600 hover:to-brand-700"
         >
           {ctaLabel(pack)}
         </Link>

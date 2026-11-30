@@ -1,22 +1,77 @@
+"use client";
+
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+
+/** Small inline SVG icons (reference style: outline stroke icons). */
+function HomeIcon({ className = "h-[22px] w-[22px]" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
+      <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" />
+      <path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+    </svg>
+  );
+}
+
+function OrdersIcon({ className = "h-[22px] w-[22px]" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
+      <path d="M3 9h18v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9Z" />
+      <path d="M3 9l2.45-4.9A2 2 0 0 1 7.24 3h9.52a2 2 0 0 1 1.8 1.1L21 9" />
+      <path d="M12 3v6" />
+    </svg>
+  );
+}
+
+function WalletIcon({ className = "h-[22px] w-[22px]" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
+      <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" />
+      <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" />
+    </svg>
+  );
+}
+
+function ProfileIcon({ className = "h-[22px] w-[22px]" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
+      <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+      <circle cx="12" cy="7" r="4" />
+    </svg>
+  );
+}
+
+function PlusIcon({ className = "h-[26px] w-[26px]" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" className={className} aria-hidden="true">
+      <path d="M12 5v14M5 12h14" />
+    </svg>
+  );
+}
 
 /**
- * Mobile-only bottom navigation: Home / My Orders / Add Money (centre
- * raised button) / Wallet / Profile. Hidden on desktop.
+ * Mobile-only bottom navigation (like the reference): a flat white
+ * bar with 5 items — Home / My Orders / Add Money (raised purple +
+ * circle in the centre) / Wallet / Profile. The current page's item
+ * is purple; the rest are slate grey. Hidden on desktop.
  */
 const ITEMS = [
-  { href: "/", label: "হোম", icon: "🏠", centre: false },
-  { href: "/orders", label: "মাই অর্ডার", icon: "🧾", centre: false },
-  { href: "/add-funds", label: "অ্যাড মানি", icon: "+", centre: true },
-  { href: "/transactions", label: "ওয়ালেট", icon: "👛", centre: false },
-  { href: "/account", label: "প্রোফাইল", icon: "👤", centre: false },
+  { href: "/", label: "Home", icon: HomeIcon, centre: false },
+  { href: "/orders", label: "My Orders", icon: OrdersIcon, centre: false },
+  { href: "/add-funds", label: "Add Money", icon: PlusIcon, centre: true },
+  { href: "/transactions", label: "Wallet", icon: WalletIcon, centre: false },
+  { href: "/account", label: "Profile", icon: ProfileIcon, centre: false },
 ];
 
 export default function MobileNav() {
+  const pathname = usePathname();
+  const isActive = (href: string) =>
+    href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(href + "/");
+
   return (
     <nav
       aria-label="মোবাইল নেভিগেশন"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-[#0c0a09]/95 backdrop-blur md:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 backdrop-blur md:hidden"
     >
       <ul className="grid grid-cols-5">
         {ITEMS.map((item) =>
@@ -25,13 +80,15 @@ export default function MobileNav() {
               <Link
                 href={item.href}
                 aria-label={item.label}
-                className="-mt-5 flex h-12 w-12 items-center justify-center rounded-full bg-orange-500 text-2xl font-black text-white shadow-lg shadow-orange-500/40 transition hover:bg-orange-600"
+                className="-mt-6 flex h-14 w-14 items-center justify-center rounded-full bg-brand-500 text-white shadow-[0_0_0_4px_#fff,0_10px_15px_-3px_rgba(15,23,42,0.18)] transition hover:bg-brand-600 active:scale-95"
               >
-                <span aria-hidden="true" className="leading-none">
-                  +
-                </span>
+                <PlusIcon />
               </Link>
-              <span className="py-1 text-[11px] font-bold text-stone-300">
+              <span
+                className={`py-1 text-[11px] font-bold ${
+                  isActive(item.href) ? "text-brand-600" : "text-slate-500"
+                }`}
+              >
                 {item.label}
               </span>
             </li>
@@ -39,11 +96,13 @@ export default function MobileNav() {
             <li key={item.href}>
               <Link
                 href={item.href}
-                className="flex flex-col items-center gap-0.5 py-2.5 text-[11px] font-bold text-stone-300 hover:text-orange-400"
+                className={`flex flex-col items-center gap-0.5 py-2.5 text-[11px] font-bold transition ${
+                  isActive(item.href)
+                    ? "text-brand-600"
+                    : "text-slate-500 hover:text-brand-500"
+                }`}
               >
-                <span aria-hidden="true" className="text-lg leading-none">
-                  {item.icon}
-                </span>
+                <item.icon />
                 {item.label}
               </Link>
             </li>
