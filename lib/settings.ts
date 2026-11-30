@@ -34,6 +34,8 @@ export interface StoreSettings {
   heroBannerImage: string;
   heroBannerTitle: string;
   heroBannerSubtitle: string;
+  /** Notice ticker sentences, in order — one per line in admin. */
+  noticeItems: string[];
   /** Contact */
   contactPhone: string;
   contactEmail: string;
@@ -58,6 +60,9 @@ export const DEFAULT_SETTINGS: StoreSettings = {
   heroBannerTitle: "ডায়মন্ড পৌঁছে যাবে কয়েক মিনিটে",
   heroBannerSubtitle:
     "শুধু আপনার Free Fire UID দিন — পাসওয়ার্ড কখনো লাগবে না। bKash, Nagad অথবা Rocket-এ পেমেন্ট করে ট্রানজাকশন আইডি দিন, ডায়মন্ড চলে যাবে আপনার অ্যাকাউন্টে।",
+  noticeItems: [
+    "অর্ডার করা যায় ২৪ ঘণ্টা — কোনো সমস্যা হলে সাপোর্টে মেসেজ করুন।",
+  ],
   contactPhone: "",
   contactEmail: "",
   telegramUrl: "",
@@ -123,6 +128,22 @@ function bool(map: Map<string, string>, key: string, fallback: boolean): boolean
   return v === "true";
 }
 
+/**
+ * Notice ticker sentences: stored one per line. Empty / missing setting
+ * falls back to the default list; blank lines are dropped.
+ */
+export function parseNoticeItems(
+  raw: string | undefined,
+  fallback: string[]
+): string[] {
+  if (raw === undefined) return fallback;
+  const items = raw
+    .split("\n")
+    .map((line) => line.trim())
+    .filter((line) => line.length > 0);
+  return items.length > 0 ? items : fallback;
+}
+
 export async function getSettings(): Promise<StoreSettings> {
   const map = await getSettingsMap();
   const d = DEFAULT_SETTINGS;
@@ -138,6 +159,7 @@ export async function getSettings(): Promise<StoreSettings> {
       "hero_banner_subtitle",
       d.heroBannerSubtitle
     ),
+    noticeItems: parseNoticeItems(map.get("notice_items"), d.noticeItems),
     contactPhone: str(map, "contact_phone", d.contactPhone),
     contactEmail: str(map, "contact_email", d.contactEmail),
     telegramUrl: str(map, "telegram_url", d.telegramUrl),

@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import LogoutButton from "@/components/LogoutButton";
+import AvatarEditor from "@/components/AvatarEditor";
+import { formatTaka } from "@/lib/orders";
+import { getWalletBalance } from "@/lib/wallet";
 
 export const metadata: Metadata = {
   title: "আমার অ্যাকাউন্ট — On Fire",
@@ -17,16 +20,19 @@ export default async function AccountPage() {
   const db = getDb();
   let orderCount = 0;
   let completedCount = 0;
+  let balance = 0;
   if (db) {
     try {
-      const [total, done] = await Promise.all([
+      const [total, done, wallet] = await Promise.all([
         db.topUpOrder.count({ where: { customerId: customer.id } }),
         db.topUpOrder.count({
           where: { customerId: customer.id, status: "COMPLETED" },
         }),
+        getWalletBalance(db, customer.id),
       ]);
       orderCount = total;
       completedCount = done;
+      balance = wallet;
     } catch {
       // no-DB mode: counts stay 0
     }
@@ -44,7 +50,15 @@ export default async function AccountPage() {
         <LogoutButton />
       </div>
 
-      <div className="mt-6 grid gap-4 sm:grid-cols-2">
+      <div className="mt-6">
+        <AvatarEditor name={customer.name} initialAvatar={customer.avatarImage} />
+      </div>
+
+      <div className="mt-6 grid gap-4 sm:grid-cols-3">
+        <div className="rounded-2xl border border-white/10 bg-stone-900/60 p-5">
+          <p className="text-sm text-stone-400">ওয়ালেট ব্যালান্স</p>
+          <p className="mt-1 text-3xl font-black text-orange-400">{formatTaka(balance)}</p>
+        </div>
         <div className="rounded-2xl border border-white/10 bg-stone-900/60 p-5">
           <p className="text-sm text-stone-400">মোট অর্ডার</p>
           <p className="mt-1 text-3xl font-black text-white">{orderCount}</p>

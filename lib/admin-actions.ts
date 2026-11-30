@@ -79,6 +79,7 @@ export async function saveSettings(form: FormData) {
     "hero_banner_image",
     "hero_banner_title",
     "hero_banner_subtitle",
+    "notice_items",
     "contact_phone",
     "contact_email",
     "telegram_url",
@@ -124,6 +125,74 @@ export async function savePaymentSettings(form: FormData) {
       });
     }
     revalidatePath("/admin/payments");
+    return;
+  } catch {
+    return;
+  }
+}
+
+/** Create a homepage banner slide. */
+export async function createBanner(form: FormData) {
+  if (!(await authed())) return;
+  const db = getDb();
+  if (!db) return;
+  const title = String(form.get("title") ?? "").trim();
+  if (!title) return;
+  try {
+    await db.banner.create({
+      data: {
+        image: String(form.get("image") ?? "").trim(),
+        title,
+        subtitle: String(form.get("subtitle") ?? "").trim() || null,
+        link: String(form.get("link") ?? "").trim() || null,
+        sortOrder: Number(form.get("sortOrder")) || 0,
+        active: form.get("active") ? true : false,
+      },
+    });
+    revalidatePath("/admin/banners");
+    revalidatePath("/");
+    return;
+  } catch {
+    return;
+  }
+}
+
+/** Update a homepage banner slide. */
+export async function updateBanner(id: string, form: FormData) {
+  if (!(await authed())) return;
+  const db = getDb();
+  if (!db) return;
+  const title = String(form.get("title") ?? "").trim();
+  if (!title) return;
+  try {
+    await db.banner.update({
+      where: { id },
+      data: {
+        image: String(form.get("image") ?? "").trim(),
+        title,
+        subtitle: String(form.get("subtitle") ?? "").trim() || null,
+        link: String(form.get("link") ?? "").trim() || null,
+        sortOrder: Number(form.get("sortOrder")) || 0,
+        active: form.get("active") ? true : false,
+      },
+    });
+    revalidatePath("/admin/banners");
+    revalidatePath("/");
+    return;
+  } catch {
+    return;
+  }
+}
+
+/** Delete a homepage banner slide. */
+export async function deleteBanner(id: string) {
+  if (!(await authed())) return;
+  const db = getDb();
+  if (!db) return;
+  try {
+    await db.banner.delete({ where: { id } });
+    revalidatePath("/admin/banners");
+    revalidatePath("/");
     return;
   } catch {
     return;

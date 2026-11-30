@@ -82,6 +82,9 @@ model Customer {
   phone        String    @unique
   passwordHash String?   @db.Text
   email        String?   @unique
+  /// Profile picture — a URL string (uploaded image data-URL, or a
+  /// future Facebook/Google profile photo URL). Empty = initial letter.
+  avatarImage  String?   @db.Text
   createdAt    DateTime  @default(now())
 
   orders       TopUpOrder[]
@@ -137,6 +140,22 @@ model Transaction {
   createdAt     DateTime          @default(now())
 
   @@index([customerId])
+}
+
+/// Homepage banner slider slide. Managed from /admin/banners.
+/// image: data-URL or https URL; empty = built-in fire-theme design.
+model Banner {
+  id        String   @id @default(cuid())
+  image     String   @db.Text
+  title     String
+  subtitle  String?
+  link      String?
+  sortOrder Int      @default(0)
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([active, sortOrder])
 }
 
 /// Site settings — everything editable from /admin/settings and

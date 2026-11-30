@@ -2,10 +2,26 @@ import Link from "next/link";
 import FlameMark from "./FlameMark";
 import { getSettings } from "@/lib/settings";
 import { getCurrentCustomer } from "@/lib/customer-session";
+import { getDb } from "@/lib/db";
+import { getWalletBalance } from "@/lib/wallet";
+import { formatTaka } from "@/lib/orders";
 
+/**
+ * Site header: logo on the left; on the right ONLY the login/avatar
+ * element. Logged out: just the Login button. Logged in: a wallet
+ * balance pill (where the old Track link was) plus the customer's
+ * circular profile picture, which links to /account. No Track link
+ * anywhere in the header — /track itself still works.
+ */
 export default async function Header() {
   const settings = await getSettings();
   const customer = await getCurrentCustomer();
+  const db = getDb();
+  const balance =
+    customer && db ? await getWalletBalance(db, customer.id) : 0;
+  const initial = customer
+    ? customer.name.trim().charAt(0).toUpperCase() || "O"
+    : "O";
 
   return (
     <header className="sticky top-0 z-40 border-b border-orange-500/15 bg-[#0c0a09]/90 backdrop-blur">
@@ -44,9 +60,6 @@ export default async function Header() {
           <Link href="/orders" className="rounded-lg px-3 py-2 hover:bg-white/5 hover:text-white">
             আমার অর্ডার
           </Link>
-          <Link href="/track" className="rounded-lg px-3 py-2 hover:bg-white/5 hover:text-white">
-            ট্র্যাক অর্ডার
-          </Link>
           <Link
             href="/page/tutorials"
             className="rounded-lg px-3 py-2 hover:bg-white/5 hover:text-white"
@@ -62,19 +75,36 @@ export default async function Header() {
         </nav>
 
         <div className="flex items-center gap-2">
-          <Link
-            href="/track"
-            className="rounded-lg px-3 py-2 text-sm font-medium text-stone-300 hover:bg-white/5 hover:text-white md:hidden"
-          >
-            ট্র্যাক
-          </Link>
           {customer ? (
-            <Link
-              href="/account"
-              className="rounded-full bg-orange-500 px-4 py-2 text-sm font-bold text-white shadow-lg shadow-orange-500/25 hover:bg-orange-600"
-            >
-              {customer.name.split(" ")[0]} · অ্যাকাউন্ট
-            </Link>
+            <>
+              <Link
+                href="/transactions"
+                title="ওয়ালেট ব্যালান্স"
+                className="flex items-center gap-1.5 rounded-full border border-orange-500/30 bg-orange-500/10 px-3 py-2 text-sm font-bold text-orange-300 transition hover:border-orange-500/60 hover:text-white"
+              >
+                <span aria-hidden="true">👛</span>
+                {formatTaka(balance)}
+              </Link>
+              <Link
+                href="/account"
+                title="আমার অ্যাকাউন্ট"
+                aria-label="আমার অ্যাকাউন্ট"
+                className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full ring-2 ring-orange-500/60 transition hover:ring-orange-400"
+              >
+                {customer.avatarImage ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={customer.avatarImage}
+                    alt={customer.name}
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  <span className="flex h-full w-full items-center justify-center bg-gradient-to-br from-amber-400 via-orange-500 to-orange-700 text-lg font-black text-white">
+                    {initial}
+                  </span>
+                )}
+              </Link>
+            </>
           ) : (
             <Link
               href="/login"

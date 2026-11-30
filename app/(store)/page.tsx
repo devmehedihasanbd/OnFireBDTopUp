@@ -1,6 +1,7 @@
 import Link from "next/link";
 import PackCard from "@/components/PackCard";
-import FlameMark from "@/components/FlameMark";
+import BannerSlider from "@/components/BannerSlider";
+import { getBannerSlides } from "@/lib/banners";
 import {
   getActivePackages,
   getComingSoonPackages,
@@ -171,6 +172,7 @@ export default async function HomePage() {
   // Recent COMPLETED orders only — real data from the database.
   // Nothing is shown until real orders exist (no invented activity).
   const db = getDb();
+  const slides = await getBannerSlides(db);
   let recentOrders: {
     orderNumber: string;
     packageName: string;
@@ -222,72 +224,8 @@ export default async function HomePage() {
 
   return (
     <div>
-      {/* ---------- Hero banner (admin-changeable) ---------- */}
-      <section className="mx-auto max-w-6xl px-4 pt-6">
-        <div className="relative overflow-hidden rounded-3xl border border-orange-500/20 bg-stone-950">
-          {settings.heroBannerImage ? (
-            <>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={settings.heroBannerImage}
-                alt=""
-                className="absolute inset-0 h-full w-full object-cover"
-              />
-              <div
-                className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/60 to-black/25"
-                aria-hidden="true"
-              />
-            </>
-          ) : (
-            <div
-              className="pointer-events-none absolute inset-0"
-              aria-hidden="true"
-              style={{
-                background:
-                  "radial-gradient(600px 300px at 20% 0%, rgba(249,115,22,0.25), transparent 60%), radial-gradient(500px 260px at 85% 10%, rgba(251,191,36,0.14), transparent 60%)",
-              }}
-            />
-          )}
-          <div className="animate-hero-copy relative px-6 py-10 md:px-10 md:py-14">
-            <div className="max-w-2xl">
-              <span className="inline-flex items-center gap-2 rounded-full border border-orange-500/30 bg-orange-500/10 px-3 py-1 text-xs font-bold text-orange-300">
-                <FlameMark className="h-4 w-4" />
-                Free Fire Diamond Top-Up · বাংলাদেশ
-              </span>
-              <h1 className="mt-4 text-4xl font-black leading-tight text-white md:text-5xl">
-                <span className="block text-2xl font-black text-orange-400 md:text-3xl">
-                  {settings.storeName}
-                </span>
-                <span className="mt-1 block bg-gradient-to-r from-amber-300 via-orange-400 to-orange-600 bg-clip-text text-transparent">
-                  {settings.heroBannerTitle}
-                </span>
-              </h1>
-              <p className="mt-4 text-base leading-relaxed text-stone-300 md:text-lg">
-                {settings.heroBannerSubtitle}
-              </p>
-              <div className="mt-6 flex flex-wrap gap-3">
-                <a
-                  href="#packs"
-                  className="rounded-full bg-orange-500 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-orange-500/30 transition hover:bg-orange-600"
-                >
-                  প্যাক দেখুন
-                </a>
-                <Link
-                  href="/page/tutorials"
-                  className="rounded-full border border-white/15 bg-white/5 px-6 py-3 text-sm font-bold text-white transition hover:bg-white/10"
-                >
-                  কীভাবে অর্ডার করবেন?
-                </Link>
-              </div>
-              <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-stone-400">
-                <span>✓ পাসওয়ার্ড লাগে না</span>
-                <span>✓ UID দিয়েই টপ-আপ</span>
-                <span>✓ দ্রুত ডেলিভারি</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+      {/* ---------- Banner slider (admin-managed, /admin/banners) ---------- */}
+      <BannerSlider slides={slides} />
 
       {/* ---------- Quick actions ---------- */}
       <section className="mx-auto max-w-6xl px-4 pt-4">

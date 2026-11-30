@@ -88,40 +88,25 @@ export default async function AdminSettingsPage() {
           />
         </label>
 
+
         <fieldset className="rounded-xl border border-white/10 bg-stone-950/60 p-4">
-          <legend className="px-2 text-sm font-bold text-white">
-            হোমপেজ ব্যানার
-          </legend>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <label className="block text-sm sm:col-span-2">
-              <span className="text-stone-400">ব্যানার ছবি (URL বা data-URL)</span>
-              <input
-                name="hero_banner_image"
-                defaultValue={settings.heroBannerImage}
-                placeholder="খালি রাখলে আগুন-থিমের নিজস্ব ডিজাইন দেখাবে"
-                className="mt-1 w-full rounded-lg border border-white/15 bg-stone-950 px-3 py-2 text-white focus:border-orange-500 focus:outline-none"
-              />
-            </label>
-            <label className="block text-sm">
-              <span className="text-stone-400">ব্যানার শিরোনাম</span>
-              <input
-                name="hero_banner_title"
-                defaultValue={settings.heroBannerTitle}
-                className="mt-1 w-full rounded-lg border border-white/15 bg-stone-950 px-3 py-2 text-white focus:border-orange-500 focus:outline-none"
-              />
-            </label>
-            <label className="block text-sm">
-              <span className="text-stone-400">ব্যানার সংক্ষিপ্ত লেখা</span>
-              <input
-                name="hero_banner_subtitle"
-                defaultValue={settings.heroBannerSubtitle}
-                className="mt-1 w-full rounded-lg border border-white/15 bg-stone-950 px-3 py-2 text-white focus:border-orange-500 focus:outline-none"
-              />
-            </label>
-          </div>
+          <legend className="px-2 text-sm font-bold text-white">নোটিশ</legend>
+          <label className="block text-sm">
+            <span className="text-stone-400">
+              নোটিশের বাক্য (প্রতি লাইনে একটি করে)
+            </span>
+            <textarea
+              name="notice_items"
+              rows={4}
+              defaultValue={settings.noticeItems.join("\n")}
+              placeholder="অর্ডার করা যায় ২৪ ঘণ্টা — কোনো সমস্যা হলে সাপোর্টে মেসেজ করুন।"
+              className="mt-1 w-full rounded-lg border border-white/15 bg-stone-950 px-3 py-2 text-white focus:border-orange-500 focus:outline-none"
+            />
+          </label>
           <p className="mt-3 text-xs leading-relaxed text-stone-400">
-            খালি রাখলে আগুন-থিমের নিজস্ব ডিজাইন দেখাবে; ছবির URL বা data-URL
-            দিলে সেই ছবি ব্যানার হিসেবে দেখাবে।
+            নোটিশগুলো টিভি সংবাদের টিকারের মতো একটার পর একটা সবসময় চলতে
+            থাকবে; শেষটা শেষ হলে আবার প্রথমটা থেকে শুরু হবে। সব লাইন মুছে
+            দিলে ডিফল্ট নোটিশ দেখাবে।
           </p>
         </fieldset>
 

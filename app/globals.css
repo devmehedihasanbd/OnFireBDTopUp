@@ -92,11 +92,28 @@ label {
   animation: float-soft 6s ease-in-out infinite;
 }
 
+/* notice ticker — TV-news style, always sliding left, seamless loop.
+ * The track holds two copies of the notices; translating -50% loops it. */
+@keyframes notice-ticker {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+.animate-notice-ticker {
+  animation: notice-ticker 30s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-hero-copy,
   .animate-ember-glow,
   .animate-float-soft {
     animation: none;
+  }
+  .animate-notice-ticker {
+    animation-play-state: paused;
   }
   html {
     scroll-behavior: auto;
