@@ -1,0 +1,104 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-hind-siliguri), "Hind Siliguri", ui-sans-serif,
+    system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    sans-serif;
+
+  /* On Fire brand: ember orange on near-black */
+  --color-ember-50: #fff7ed;
+  --color-ember-100: #ffedd5;
+  --color-ember-200: #fed7aa;
+  --color-ember-300: #fdba74;
+  --color-ember-400: #fb923c;
+  --color-ember-500: #f97316;
+  --color-ember-600: #ea580c;
+  --color-ember-700: #c2410c;
+  --color-coal-800: #1c1917;
+  --color-coal-900: #0c0a09;
+  --color-coal-950: #090807;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-sans);
+  /* never allow sideways scrolling / rubber-banding on mobile */
+  overflow-x: clip;
+}
+
+/* remove the 300ms tap delay + double-tap zoom on interactive elements */
+a,
+button,
+input,
+select,
+textarea,
+label {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* hide scrollbars on horizontal nav rows */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* hero copy entrance */
+@keyframes hero-copy-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.animate-hero-copy {
+  animation: hero-copy-in 0.7s ease-out both;
+}
+
+/* ember glow pulse for the flame mark */
+@keyframes ember-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(249, 115, 22, 0.45);
+  }
+  50% {
+    box-shadow: 0 0 24px 4px rgba(249, 115, 22, 0.35);
+  }
+}
+.animate-ember-glow {
+  animation: ember-glow 2.6s ease-in-out infinite;
+}
+
+/* gentle float for decorative elements */
+@keyframes float-soft {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+.animate-float-soft {
+  animation: float-soft 6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-hero-copy,
+  .animate-ember-glow,
+  .animate-float-soft {
+    animation: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}

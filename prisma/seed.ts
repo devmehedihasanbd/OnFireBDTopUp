@@ -1,0 +1,296 @@
+// On Fire seed: top-up packages + default site settings.
+// Run with: npx prisma db seed   (needs DATABASE_URL)
+// Idempotent: every row is upserted by its unique key/slug.
+
+import { PrismaClient, PackageCategory } from "@prisma/client";
+
+const db = new PrismaClient();
+
+type PackSeed = {
+  slug: string;
+  name: string;
+  description: string;
+  category: PackageCategory;
+  diamonds: number | null;
+  price: number;
+  oldPrice: number | null;
+  badge: string | null;
+  sortOrder: number;
+  active: boolean;
+};
+
+// Pack prices are the store's launch prices. The two placeholder
+// rows (Level Up Pass, First-Time Offer) ship INACTIVE — set their
+// real price in /admin/packages and activate them when ready.
+const PACKS: PackSeed[] = [
+  {
+    slug: "25-diamonds",
+    name: "25 Diamonds",
+    description: "২৫টি Free Fire ডায়মন্ড — আপনার UID-তে সরাসরি পাঠানো হবে।",
+    category: "DIAMOND",
+    diamonds: 25,
+    price: 22,
+    oldPrice: null,
+    badge: null,
+    sortOrder: 1,
+    active: true,
+  },
+  {
+    slug: "1240-diamonds",
+    name: "1240 Diamonds",
+    description: "১২৪০টি Free Fire ডায়মন্ড — আপনার UID-তে সরাসরি পাঠানো হবে।",
+    category: "DIAMOND",
+    diamonds: 1240,
+    price: 710,
+    oldPrice: null,
+    badge: "জনপ্রিয়",
+    sortOrder: 2,
+    active: true,
+  },
+  {
+    slug: "3050-diamonds",
+    name: "3050 Diamonds",
+    description: "৩০৫০টি Free Fire ডায়মন্ড — আপনার UID-তে সরাসরি পাঠানো হবে।",
+    category: "DIAMOND",
+    diamonds: 3050,
+    price: 1099,
+    oldPrice: null,
+    badge: "সেরা ডিল",
+    sortOrder: 3,
+    active: true,
+  },
+  {
+    slug: "5060-diamonds",
+    name: "5060 Diamonds",
+    description: "৫০৬০টি Free Fire ডায়মন্ড — আপনার UID-তে সরাসরি পাঠানো হবে।",
+    category: "DIAMOND",
+    diamonds: 5060,
+    price: 2895,
+    oldPrice: null,
+    badge: null,
+    sortOrder: 4,
+    active: true,
+  },
+  {
+    slug: "weekly-lite",
+    name: "Weekly Lite",
+    description: "৭ দিনের Weekly Lite মেম্বারশিপ — প্রতিদিন ডায়মন্ড ও পুরস্কার।",
+    category: "WEEKLY",
+    diamonds: null,
+    price: 45,
+    oldPrice: null,
+    badge: null,
+    sortOrder: 5,
+    active: true,
+  },
+  {
+    slug: "2x-weekly",
+    name: "2x Weekly",
+    description: "দুইটি Weekly মেম্বারশিপ একসাথে — ১৪ দিনের সুবিধা।",
+    category: "WEEKLY",
+    diamonds: null,
+    price: 280,
+    oldPrice: null,
+    badge: null,
+    sortOrder: 6,
+    active: true,
+  },
+  {
+    slug: "monthly-membership",
+    name: "Monthly Membership",
+    description: "৩০ দিনের Monthly মেম্বারশিপ — প্রতিদিন ডায়মন্ড ও পুরস্কার।",
+    category: "MONTHLY",
+    diamonds: null,
+    price: 730,
+    oldPrice: null,
+    badge: "জনপ্রিয়",
+    sortOrder: 7,
+    active: true,
+  },
+  {
+    slug: "1x-monthly",
+    name: "1x Monthly",
+    description: "১টি Monthly মেম্বারশিপ — ৩০ দিনের সুবিধা।",
+    category: "MONTHLY",
+    diamonds: null,
+    price: 750,
+    oldPrice: null,
+    badge: null,
+    sortOrder: 8,
+    active: true,
+  },
+  {
+    slug: "monthly-plus-weekly",
+    name: "1x Monthly + 1x Weekly",
+    description: "Monthly মেম্বারশিপ + Weekly মেম্বারশিপ — একসাথে সেরা কম্বো।",
+    category: "MONTHLY",
+    diamonds: null,
+    price: 790,
+    oldPrice: null,
+    badge: "সেরা ডিল",
+    sortOrder: 9,
+    active: true,
+  },
+  {
+    slug: "level-up-pass",
+    name: "Level Up Pass",
+    description: "Free Fire Level Up Pass — লেভেল বাড়ার সাথে সাথে পুরস্কার।",
+    category: "PASS",
+    diamonds: null,
+    price: 0,
+    oldPrice: null,
+    badge: null,
+    sortOrder: 10,
+    active: false, // placeholder: set the real price in admin, then activate
+  },
+  {
+    slug: "first-time-offer",
+    name: "First-Time Offer",
+    description: "প্রথমবারের অর্ডারে বিশেষ অফার — নতুন কাস্টমারদের জন্য।",
+    category: "OFFER",
+    diamonds: null,
+    price: 0,
+    oldPrice: null,
+    badge: null,
+    sortOrder: 11,
+    active: false, // placeholder: set the real price in admin, then activate
+  },
+  {
+    slug: "ff-like-200",
+    name: "200 FF Like",
+    description: "২০০টি FF লাইক — আপনার Free Fire প্রোফাইলে যাবে। এটি ডায়মন্ড নয়, শুধু প্রোফাইল লাইক।",
+    category: "LIKE",
+    diamonds: null,
+    price: 35,
+    oldPrice: null,
+    badge: null,
+    sortOrder: 12,
+    active: true,
+  },
+  {
+    slug: "ff-like-3000-15-days",
+    name: "3000 FF Like — ১৫ দিনের প্যাকেজ",
+    description: "১৫ দিন ধরে মোট ৩০০০টি FF লাইক আপনার প্রোফাইলে যাবে। এটি ডায়মন্ড নয়, শুধু প্রোফাইল লাইক।",
+    category: "LIKE",
+    diamonds: null,
+    price: 299,
+    oldPrice: null,
+    badge: null,
+    sortOrder: 13,
+    active: true,
+  },
+  {
+    slug: "ff-like-6000-30-days",
+    name: "6000 FF Like — ৩০ দিনের প্যাকেজ",
+    description: "৩০ দিন ধরে মোট ৬০০০টি FF লাইক আপনার প্রোফাইলে যাবে। এটি ডায়মন্ড নয়, শুধু প্রোফাইল লাইক।",
+    category: "LIKE",
+    diamonds: null,
+    price: 499,
+    oldPrice: null,
+    badge: null,
+    sortOrder: 14,
+    active: true,
+  },
+  {
+    slug: "ff-like-12000-60-days",
+    name: "12000 FF Like — ৬০ দিনের প্যাকেজ",
+    description: "৬০ দিন ধরে মোট ১২০০০টি FF লাইক আপনার প্রোফাইলে যাবে। এটি ডায়মন্ড নয়, শুধু প্রোফাইল লাইক।",
+    category: "LIKE",
+    diamonds: null,
+    price: 849,
+    oldPrice: null,
+    badge: "জনপ্রিয়",
+    sortOrder: 15,
+    active: true,
+  },
+  {
+    slug: "ff-like-15000-75-days",
+    name: "15000 FF Like — ৭৫ দিনের প্যাকেজ",
+    description: "৭৫ দিন ধরে মোট ১৫০০০টি FF লাইক আপনার প্রোফাইলে যাবে। এটি ডায়মন্ড নয়, শুধু প্রোফাইল লাইক।",
+    category: "LIKE",
+    diamonds: null,
+    price: 1049,
+    oldPrice: null,
+    badge: null,
+    sortOrder: 16,
+    active: true,
+  },
+  {
+    slug: "ai-premium-pack",
+    name: "AI Premium Pack",
+    description: "২০টি AI টুলের ৩০ দিনের অ্যাকসেস — ChatGPT, Gemini, Claudeসহ আরও অনেক কিছু। পেমেন্টের পর অ্যাকসেস আপনার ইমেইলে পাঠানো হবে।",
+    category: "AI",
+    diamonds: null,
+    price: 1299,
+    oldPrice: null,
+    badge: "জনপ্রিয়",
+    sortOrder: 17,
+    active: true,
+  },
+];
+
+const SETTINGS: Record<string, string> = {
+  store_name: "On Fire",
+  store_tagline: "BD TopUp",
+  domain: "onfirebdtopup.com",
+  logo_image: "",
+  contact_phone: "",
+  contact_email: "",
+  telegram_url: "",
+  facebook_url: "",
+  footer_about:
+    "On Fire — বাংলাদেশের গেমারদের জন্য দ্রুত ও নিরাপদ Free Fire ডায়মন্ড টপ-আপ। শুধু আপনার UID দিন, পাসওয়ার্ড কখনো লাগবে না।",
+  // Payment numbers start EMPTY on purpose — the owner fills them in
+  // from /admin/payments. Empty = the order page shows a "coming soon"
+  // notice instead of a number.
+  payment_bkash_number: "",
+  payment_nagad_number: "",
+  payment_rocket_number: "",
+  payment_bkash_active: "true",
+  payment_nagad_active: "true",
+  payment_rocket_active: "true",
+};
+
+async function main() {
+  if (!process.env.DATABASE_URL) {
+    console.log("No DATABASE_URL set — skipping seed (nothing to do).");
+    return;
+  }
+
+  for (const pack of PACKS) {
+    await db.package.upsert({
+      where: { slug: pack.slug },
+      update: {
+        name: pack.name,
+        description: pack.description,
+        category: pack.category,
+        diamonds: pack.diamonds,
+        price: pack.price,
+        oldPrice: pack.oldPrice,
+        badge: pack.badge,
+        sortOrder: pack.sortOrder,
+        active: pack.active,
+      },
+      create: pack,
+    });
+  }
+  console.log(`Seeded ${PACKS.length} packages.`);
+
+  for (const [key, value] of Object.entries(SETTINGS)) {
+    await db.setting.upsert({
+      where: { key },
+      update: {},
+      create: { key, value },
+    });
+  }
+  console.log(`Seeded ${Object.keys(SETTINGS).length} settings.`);
+}
+
+main()
+  .catch((e) => {
+    console.error(e);
+    process.exit(1);
+  })
+  .finally(async () => {
+    await db.$disconnect();
+  });

@@ -1,0 +1,149 @@
+// On Fire — Free Fire diamond top-up store database schema.
+// PostgreSQL (Neon).
+//
+// Migrations are generated offline with:
+//   npx prisma migrate diff --from-empty --to-schema-datamodel prisma/schema.prisma --script
+// and applied with `npx prisma migrate deploy` once DATABASE_URL is set.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum PackageCategory {
+  DIAMOND
+  LIKE
+  WEEKLY
+  MONTHLY
+  PASS
+  OFFER
+  AI
+}
+
+enum OrderStatus {
+  PENDING
+  COMPLETED
+  CANCELLED
+}
+
+enum PaymentMethod {
+  BKASH
+  NAGAD
+  ROCKET
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+}
+
+enum TransactionStatus {
+  PENDING
+  COMPLETED
+  REJECTED
+}
+
+/// A top-up package: a diamond pack, a weekly/monthly membership,
+/// a level-up pass, or a special offer. Prices are whole taka (BDT).
+/// Managed from /admin/packages.
+model Package {
+  id          String          @id @default(cuid())
+  slug        String          @unique
+  name        String
+  description String?         @db.Text
+  category    PackageCategory
+  /// Diamonds granted by this package, when it is a diamond pack.
+  diamonds   Int?
+  price     Int // whole taka (BDT)
+  oldPrice  Int?
+  badge     String?
+  sortOrder Int             @default(0)
+  active    Boolean         @default(true)
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+
+  orders TopUpOrder[]
+
+  @@index([category, active, sortOrder])
+}
+
+/// A customer. Accounts are optional for ordering (guest orders keep
+/// only a phone number on the order), but an account unlocks /orders,
+/// /transactions and /add-funds. A Customer row created by an order
+/// has no passwordHash until its owner registers with that phone.
+model Customer {
+  id           String    @id @default(cuid())
+  name         String
+  phone        String    @unique
+  passwordHash String?   @db.Text
+  email        String?   @unique
+  createdAt    DateTime  @default(now())
+
+  orders       TopUpOrder[]
+  transactions Transaction[]
+}
+
+/// A top-up order: a package bought for a Free Fire UID (or, for
+/// AI packs, for an email address — access is sent to that email),
+/// paid manually via bKash/Nagad/Rocket (transaction ID supplied by
+/// the customer). Admin marks it Completed once the diamonds are sent
+/// (or the AI access is emailed / the likes are delivered).
+model TopUpOrder {
+  id            String        @id @default(cuid())
+  orderNumber   String        @unique
+  customerId    String?
+  customer      Customer?     @relation(fields: [customerId], references: [id])
+  packageId     String
+  package       Package       @relation(fields: [packageId], references: [id])
+  packageName   String // snapshot at order time
+  price         Int // total paid at order time (unit price × quantity, whole taka)
+  quantity      Int    @default(1)
+  /// Free Fire UID the pack is delivered to. Empty for AI packs,
+  /// which are delivered to deliveryEmail instead.
+  playerUid     String?
+  playerNickname String?
+  /// Email the AI Premium Pack access is sent to. Empty for all
+  /// UID-based packs.
+  deliveryEmail String?
+  paymentMethod PaymentMethod
+  transactionId String?
+  status        OrderStatus   @default(PENDING)
+  paymentStatus PaymentStatus @default(PENDING)
+  notes         String?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  @@index([customerId])
+  @@index([status])
+  @@index([orderNumber])
+}
+
+/// A manual wallet top-up (Add Funds): a customer sends money to one
+/// of the store's payment numbers and submits the transaction ID.
+/// Admin confirms it in /admin/payments.
+model Transaction {
+  id            String            @id @default(cuid())
+  customerId    String
+  customer      Customer          @relation(fields: [customerId], references: [id])
+  amount        Int // whole taka (BDT)
+  paymentMethod PaymentMethod
+  transactionId String
+  status        TransactionStatus @default(PENDING)
+  createdAt     DateTime          @default(now())
+
+  @@index([customerId])
+}
+
+/// Site settings — everything editable from /admin/settings and
+/// /admin/payments. Payment numbers start empty; the owner fills
+/// them in from the admin panel.
+model Setting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}

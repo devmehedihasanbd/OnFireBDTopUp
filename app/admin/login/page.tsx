@@ -1,0 +1,88 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import FlameMark from "@/components/FlameMark";
+
+export default function AdminLoginPage() {
+  const router = useRouter();
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setError("");
+    setSubmitting(true);
+    try {
+      const res = await fetch("/api/admin/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error ?? "লগইন করা যায়নি।");
+        return;
+      }
+      router.push("/admin");
+      router.refresh();
+    } catch {
+      setError("নেটওয়ার্ক সমস্যা হয়েছে — আবার চেষ্টা করুন।");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-[#0c0a09] px-4">
+      <div className="w-full max-w-sm rounded-2xl border border-white/10 bg-stone-900/70 p-6">
+        <div className="flex items-center gap-2">
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-amber-400 via-orange-500 to-orange-700">
+            <FlameMark className="h-6 w-6" />
+          </span>
+          <div>
+            <p className="text-lg font-black text-white">
+              On Fire<span className="text-orange-500">.</span>
+            </p>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-orange-400/90">
+              Admin
+            </p>
+          </div>
+        </div>
+        <h1 className="mt-5 text-xl font-black text-white">অ্যাডমিন লগইন</h1>
+        <form onSubmit={submit} className="mt-4 space-y-4">
+          <div>
+            <label htmlFor="password" className="mb-1 block text-sm font-bold text-stone-200">
+              পাসওয়ার্ড
+            </label>
+            <input
+              id="password"
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="অ্যাডমিন পাসওয়ার্ড"
+              className="w-full rounded-xl border border-white/15 bg-stone-950 px-4 py-3 text-white placeholder:text-stone-500 focus:border-orange-500 focus:outline-none"
+            />
+          </div>
+          {error && (
+            <p className="rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-300">
+              {error}
+            </p>
+          )}
+          <button
+            type="submit"
+            disabled={submitting}
+            className="w-full rounded-full bg-orange-500 py-3 text-sm font-bold text-white hover:bg-orange-600 disabled:opacity-50"
+          >
+            {submitting ? "যাচাই করা হচ্ছে…" : "লগইন করুন"}
+          </button>
+        </form>
+        <p className="mt-4 text-xs leading-relaxed text-stone-500">
+          পাসওয়ার্ড সার্ভারের ADMIN_PASSWORD থেকে যাচাই করা হয় — এটি কোথাও
+          সংরক্ষণ করা হয় না।
+        </p>
+      </div>
+    </div>
+  );
+}

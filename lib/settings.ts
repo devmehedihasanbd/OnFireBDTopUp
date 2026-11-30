@@ -1,0 +1,138 @@
+/* ------------------------------------------------------------------ */
+/*  Store settings — everything editable from /admin/settings and     */
+/*  /admin/payments.                                                   */
+/*                                                                     */
+/*  Stored in the Setting table; falls back to sane defaults when the  */
+/*  database is not configured (or during `next build`, when getDb()   */
+/*  intentionally returns null). Payment numbers default to EMPTY —    */
+/*  the owner fills them in from /admin/payments.                      */
+/* ------------------------------------------------------------------ */
+
+import { getDb } from "./db";
+
+export type PaymentMethodKey = "bkash" | "nagad" | "rocket";
+
+export const PAYMENT_METHODS: {
+  key: PaymentMethodKey;
+  label: string;
+  color: string;
+}[] = [
+  { key: "bkash", label: "bKash", color: "#e2136e" },
+  { key: "nagad", label: "Nagad", color: "#f6921e" },
+  { key: "rocket", label: "Rocket", color: "#8c3494" },
+];
+
+export interface StoreSettings {
+  /** Main displayed name: "On Fire" (BD TopUp is the subtitle). */
+  storeName: string;
+  storeTagline: string;
+  /** Canonical domain (not registered by this app — setup comes later). */
+  domain: string;
+  /** Logo image (data-URL or https URL); empty = built-in flame mark. */
+  logoImage: string;
+  /** Contact */
+  contactPhone: string;
+  contactEmail: string;
+  telegramUrl: string;
+  facebookUrl: string;
+  footerAbout: string;
+  /** Payment numbers — empty until the owner fills them in admin. */
+  paymentBkashNumber: string;
+  paymentNagadNumber: string;
+  paymentRocketNumber: string;
+  paymentBkashActive: boolean;
+  paymentNagadActive: boolean;
+  paymentRocketActive: boolean;
+}
+
+export const DEFAULT_SETTINGS: StoreSettings = {
+  storeName: "On Fire",
+  storeTagline: "BD TopUp",
+  domain: "onfirebdtopup.com",
+  logoImage: "",
+  contactPhone: "",
+  contactEmail: "",
+  telegramUrl: "",
+  facebookUrl: "",
+  footerAbout:
+    "On Fire — বাংলাদেশের গেমারদের জন্য দ্রুত ও নিরাপদ Free Fire ডায়মন্ড টপ-আপ। শুধু আপনার UID দিন, পাসওয়ার্ড কখনো লাগবে না।",
+  paymentBkashNumber: "",
+  paymentNagadNumber: "",
+  paymentRocketNumber: "",
+  paymentBkashActive: true,
+  paymentNagadActive: true,
+  paymentRocketActive: true,
+};
+
+/** Payment number for a method, or "" when not configured yet. */
+export function paymentNumber(
+  settings: StoreSettings,
+  method: PaymentMethodKey
+): string {
+  if (method === "bkash") return settings.paymentBkashNumber;
+  if (method === "nagad") return settings.paymentNagadNumber;
+  return settings.paymentRocketNumber;
+}
+
+export function paymentActive(
+  settings: StoreSettings,
+  method: PaymentMethodKey
+): boolean {
+  if (method === "bkash") return settings.paymentBkashActive;
+  if (method === "nagad") return settings.paymentNagadActive;
+  return settings.paymentRocketActive;
+}
+
+/** True when at least one payment method has a number configured. */
+export function hasAnyPaymentNumber(settings: StoreSettings): boolean {
+  return (
+    (settings.paymentBkashActive && settings.paymentBkashNumber.trim() !== "") ||
+    (settings.paymentNagadActive && settings.paymentNagadNumber.trim() !== "") ||
+    (settings.paymentRocketActive && settings.paymentRocketNumber.trim() !== "")
+  );
+}
+
+/** Raw key→value map of the Setting table (empty when DB unavailable). */
+export async function getSettingsMap(): Promise<Map<string, string>> {
+  const db = getDb();
+  if (!db) return new Map();
+  try {
+    const rows = await db.setting.findMany();
+    return new Map(rows.map((r) => [r.key, r.value]));
+  } catch {
+    return new Map();
+  }
+}
+
+function str(map: Map<string, string>, key: string, fallback: string): string {
+  const v = map.get(key);
+  return v === undefined ? fallback : v;
+}
+
+function bool(map: Map<string, string>, key: string, fallback: boolean): boolean {
+  const v = map.get(key);
+  if (v === undefined) return fallback;
+  return v === "true";
+}
+
+export async function getSettings(): Promise<StoreSettings> {
+  const map = await getSettingsMap();
+  const d = DEFAULT_SETTINGS;
+  return {
+    storeName: str(map, "store_name", d.storeName),
+    storeTagline: str(map, "store_tagline", d.storeTagline),
+    domain: str(map, "domain", d.domain),
+    logoImage: str(map, "logo_image", d.logoImage),
+    contactPhone: str(map, "contact_phone", d.contactPhone),
+    contactEmail: str(map, "contact_email", d.contactEmail),
+    telegramUrl: str(map, "telegram_url", d.telegramUrl),
+    facebookUrl: str(map, "facebook_url", d.facebookUrl),
+    footerAbout: str(map, "footer_about", d.footerAbout),
+    paymentBkashNumber: str(map, "payment_bkash_number", d.paymentBkashNumber),
+    paymentNagadNumber: str(map, "payment_nagad_number", d.paymentNagadNumber),
+    paymentRocketNumber: str(map, "payment_rocket_number", d.paymentRocketNumber),
+    paymentBkashActive: bool(map, "payment_bkash_active", d.paymentBkashActive),
+    paymentNagadActive: bool(map, "payment_nagad_active", d.paymentNagadActive),
+    paymentRocketActive: bool(map, "payment_rocket_active", d.paymentRocketActive),
+  };
+}

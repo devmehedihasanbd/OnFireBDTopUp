@@ -1,0 +1,142 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
+
+/** Shared phone + password form for login and register. */
+export default function AuthForm({
+  mode,
+}: {
+  mode: "login" | "register";
+}) {
+  const router = useRouter();
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setError("");
+    if (mode === "register" && name.trim().length < 2) {
+      setError("আপনার নাম দিন।");
+      return;
+    }
+    if (!/^01[3-9]\d{8}$/.test(phone.trim())) {
+      setError("সঠিক বাংলাদেশি মোবাইল নম্বর দিন (01XXXXXXXXX)।");
+      return;
+    }
+    if (mode === "register" && password.length < 6) {
+      setError("পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।");
+      return;
+    }
+    if (mode === "login" && !password) {
+      setError("পাসওয়ার্ড দিন।");
+      return;
+    }
+    setSubmitting(true);
+    try {
+      const res = await fetch(`/api/auth/${mode}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ...(mode === "register" ? { name: name.trim() } : {}),
+          phone: phone.trim(),
+          password,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error ?? "কিছু একটা ভুল হয়েছে — আবার চেষ্টা করুন।");
+        return;
+      }
+      router.push("/account");
+      router.refresh();
+    } catch {
+      setError("নেটওয়ার্ক সমস্যা হয়েছে — আবার চেষ্টা করুন।");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  const isLogin = mode === "login";
+
+  return (
+    <form onSubmit={submit} className="space-y-4">
+      {!isLogin && (
+        <div>
+          <label htmlFor="name" className="mb-1 block text-sm font-bold text-stone-200">
+            আপনার নাম <span className="text-orange-400">*</span>
+          </label>
+          <input
+            id="name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="যেমন: মেহেদী হাসান"
+            className="w-full rounded-xl border border-white/15 bg-stone-900 px-4 py-3 text-white placeholder:text-stone-500 focus:border-orange-500 focus:outline-none"
+          />
+        </div>
+      )}
+      <div>
+        <label htmlFor="phone" className="mb-1 block text-sm font-bold text-stone-200">
+          মোবাইল নম্বর <span className="text-orange-400">*</span>
+        </label>
+        <input
+          id="phone"
+          inputMode="tel"
+          value={phone}
+          onChange={(e) => setPhone(e.target.value.replace(/[^\d]/g, ""))}
+          placeholder="01XXXXXXXXX"
+          className="w-full rounded-xl border border-white/15 bg-stone-900 px-4 py-3 text-white placeholder:text-stone-500 focus:border-orange-500 focus:outline-none"
+        />
+      </div>
+      <div>
+        <label htmlFor="password" className="mb-1 block text-sm font-bold text-stone-200">
+          পাসওয়ার্ড <span className="text-orange-400">*</span>
+        </label>
+        <input
+          id="password"
+          type="password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          placeholder={isLogin ? "আপনার পাসওয়ার্ড" : "কমপক্ষে ৬ অক্ষর"}
+          className="w-full rounded-xl border border-white/15 bg-stone-900 px-4 py-3 text-white placeholder:text-stone-500 focus:border-orange-500 focus:outline-none"
+        />
+      </div>
+
+      {error && (
+        <p className="rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-300">
+          {error}
+        </p>
+      )}
+
+      <button
+        type="submit"
+        disabled={submitting}
+        className="w-full rounded-full bg-orange-500 py-3 text-sm font-bold text-white shadow-lg shadow-orange-500/25 hover:bg-orange-600 disabled:opacity-50"
+      >
+        {submitting ? "অপেক্ষা করুন…" : isLogin ? "লগইন করুন" : "অ্যাকাউন্ট তৈরি করুন"}
+      </button>
+
+      <p className="text-center text-sm text-stone-400">
+        {isLogin ? (
+          <>
+            অ্যাকাউন্ট নেই?{" "}
+            <Link href="/register" className="font-bold text-orange-400 hover:underline">
+              রেজিস্টার করুন
+            </Link>
+          </>
+        ) : (
+          <>
+            অ্যাকাউন্ট আছে?{" "}
+            <Link href="/login" className="font-bold text-orange-400 hover:underline">
+              লগইন করুন
+            </Link>
+          </>
+        )}
+      </p>
+    </form>
+  );
+}

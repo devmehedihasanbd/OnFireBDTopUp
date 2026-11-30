@@ -1,0 +1,406 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import type { Pack } from "@/lib/packages";
+import {
+  PAYMENT_METHODS,
+  paymentNumber,
+  paymentActive,
+  hasAnyPaymentNumber,
+  type StoreSettings,
+  type PaymentMethodKey,
+} from "@/lib/settings";
+import { formatTaka } from "@/lib/orders";
+
+/** bKash/Nagad/Rocket transaction IDs are uppercase alphanumeric. */
+export const TRX_ID_PATTERN = /^[A-Z0-9]{8,20}$/;
+
+/** Simple email check for AI-pack delivery (access is emailed). */
+export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+function defaultMethod(settings: StoreSettings): PaymentMethodKey {
+  // Prefer an active method that already has a number configured,
+  // otherwise the first active method.
+  const withNumber = PAYMENT_METHODS.find(
+    (m) => paymentActive(settings, m.key) && paymentNumber(settings, m.key)
+  );
+  if (withNumber) return withNumber.key;
+  const active = PAYMENT_METHODS.find((m) => paymentActive(settings, m.key));
+  return active ? active.key : "bkash";
+}
+
+interface Props {
+  pack: Pack;
+  settings: StoreSettings;
+  customerPhone: string | null;
+}
+
+export default function OrderForm({ pack, settings, customerPhone }: Props) {
+  // AI packs are delivered by email, not by Free Fire UID — the form
+  // asks for an email address instead of a UID (and no nickname).
+  const isAi = pack.category === "AI";
+  const isLike = pack.category === "LIKE";
+  const [uid, setUid] = useState("");
+  const [email, setEmail] = useState("");
+  const [nickname, setNickname] = useState("");
+  const [phone, setPhone] = useState(customerPhone ?? "");
+  const [method, setMethod] = useState<PaymentMethodKey>(() => defaultMethod(settings));
+  const [trxId, setTrxId] = useState("");
+  const [quantity, setQuantity] = useState(1);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState("");
+  const [done, setDone] = useState<{ orderNumber: string } | null>(null);
+  const [copied, setCopied] = useState(false);
+
+  const paymentsReady = hasAnyPaymentNumber(settings);
+  const selectedNumber = paymentNumber(settings, method);
+  const anyMethodActive = PAYMENT_METHODS.some((m) =>
+    paymentActive(settings, m.key)
+  );
+  const total = pack.price * quantity;
+
+  async function copyOrderNumber() {
+    if (!done) return;
+    try {
+      await navigator.clipboard.writeText(done.orderNumber);
+      setCopied(true);
+    } catch {
+      setCopied(false);
+    }
+  }
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setError("");
+    if (isAi) {
+      if (!EMAIL_PATTERN.test(email.trim())) {
+        setError("সঠিক ইমেইল ঠিকানা দিন — অ্যাকসেস এই ইমেইলে পাঠানো হবে।");
+        return;
+      }
+    } else if (!/^\d{5,12}$/.test(uid.trim())) {
+      setError("সঠিক Free Fire UID দিন (শুধু সংখ্যা, ৫–১২ ডিজিট)।");
+      return;
+    }
+    if (!/^01[3-9]\d{8}$/.test(phone.trim())) {
+      setError("সঠিক বাংলাদেশি মোবাইল নম্বর দিন (01XXXXXXXXX)।");
+      return;
+    }
+    if (!anyMethodActive) {
+      setError("এই মুহূর্তে কোনো পেমেন্ট মাধ্যম চালু নেই — সাপোর্টে যোগাযোগ করুন।");
+      return;
+    }
+    const trx = trxId.trim().toUpperCase();
+    if (paymentsReady && !trx) {
+      setError("পেমেন্টের ট্রানজাকশন আইডি দিন।");
+      return;
+    }
+    if (trx && !TRX_ID_PATTERN.test(trx)) {
+      setError("সঠিক ট্রানজাকশন আইডি দিন (ইংরেজি অক্ষর ও সংখ্যা, ৮–২০ অক্ষর)।");
+      return;
+    }
+    setSubmitting(true);
+    try {
+      const res = await fetch("/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          packageSlug: pack.slug,
+          quantity,
+          ...(isAi
+            ? { deliveryEmail: email.trim() }
+            : {
+                playerUid: uid.trim(),
+                playerNickname: nickname.trim() || undefined,
+              }),
+          phone: phone.trim(),
+          paymentMethod: method,
+          transactionId: trx || undefined,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error ?? "অর্ডার করা যায়নি — আবার চেষ্টা করুন।");
+        return;
+      }
+      setDone({ orderNumber: data.orderNumber });
+    } catch {
+      setError("নেটওয়ার্ক সমস্যা হয়েছে — আবার চেষ্টা করুন।");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  if (done) {
+    return (
+      <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-6 text-center">
+        <p className="text-3xl">🎉</p>
+        <h2 className="mt-2 text-xl font-black text-white">অর্ডার সফল হয়েছে!</h2>
+        <p className="mt-2 text-sm text-stone-300">
+          আপনার অর্ডার নম্বর:
+        </p>
+        <p className="mt-1 font-mono text-2xl font-black tracking-wider text-orange-400">
+          {done.orderNumber}
+        </p>
+        <button
+          type="button"
+          onClick={copyOrderNumber}
+          className="mt-2 rounded-full border border-white/15 bg-white/5 px-4 py-1.5 text-xs font-bold text-white hover:bg-white/10"
+        >
+          {copied ? "✓ কপি হয়েছে" : "অর্ডার নম্বর কপি করুন"}
+        </button>
+        <p className="mt-3 text-sm leading-relaxed text-stone-400">
+          {isAi
+            ? "পেমেন্ট যাচাই শেষে AI টুলের অ্যাকসেস আপনার ইমেইলে পাঠানো হবে। অর্ডার নম্বরটি সংরক্ষণ করে রাখুন।"
+            : isLike
+              ? "পেমেন্ট যাচাই শেষে লাইক আপনার প্রোফাইলে যাবে। অর্ডার নম্বরটি সংরক্ষণ করে রাখুন।"
+              : "পেমেন্ট যাচাই শেষে ডায়মন্ড পাঠানো হবে। অর্ডার নম্বরটি সংরক্ষণ করে রাখুন।"}
+        </p>
+        <Link
+          href={`/track?order=${encodeURIComponent(done.orderNumber)}`}
+          className="mt-5 inline-block rounded-full bg-orange-500 px-6 py-3 text-sm font-bold text-white hover:bg-orange-600"
+        >
+          অর্ডার ট্র্যাক করুন
+        </Link>
+      </div>
+    );
+  }
+
+  return (
+    <form onSubmit={submit} className="space-y-5">
+      {!paymentsReady && (
+        <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm leading-relaxed text-amber-200">
+          পেমেন্ট নম্বর এখনো যোগ করা হয়নি — অর্ডারটি অপেক্ষমাণ থাকবে।
+          পেমেন্টের জন্য{" "}
+          <Link href="/page/contact-us" className="font-bold underline">
+            সাপোর্টে যোগাযোগ করুন
+          </Link>
+          ।
+        </div>
+      )}
+
+      {isAi ? (
+        <div>
+          <label htmlFor="email" className="mb-1 block text-sm font-bold text-stone-200">
+            ইমেইল ঠিকানা <span className="text-orange-400">*</span>
+          </label>
+          <input
+            id="email"
+            type="email"
+            inputMode="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value.trimStart())}
+            placeholder="যেমন: you@example.com"
+            className="w-full rounded-xl border border-white/15 bg-stone-900 px-4 py-3 text-white placeholder:text-stone-500 focus:border-orange-500 focus:outline-none"
+          />
+          <p className="mt-1 text-xs text-stone-500">
+            AI টুলের অ্যাকসেস এই ইমেইলেই পাঠানো হবে — ঠিকানাটা ভালো করে
+            মিলিয়ে নিন।
+          </p>
+        </div>
+      ) : (
+        <div>
+          <label htmlFor="uid" className="mb-1 block text-sm font-bold text-stone-200">
+            Free Fire UID <span className="text-orange-400">*</span>
+          </label>
+          <input
+            id="uid"
+            inputMode="numeric"
+            value={uid}
+            onChange={(e) => setUid(e.target.value.replace(/\D/g, ""))}
+            placeholder="যেমন: 1234567890"
+            className="w-full rounded-xl border border-white/15 bg-stone-900 px-4 py-3 text-white placeholder:text-stone-500 focus:border-orange-500 focus:outline-none"
+          />
+          <p className="mt-1 text-xs text-stone-500">
+            গেমের প্রোফাইলে আপনার নামের নিচে যে আইডি নম্বর থাকে, সেটাই UID।
+            পাসওয়ার্ড কখনো দেবেন না।
+          </p>
+        </div>
+      )}
+
+      {!isAi && (
+        <div>
+          <label htmlFor="nickname" className="mb-1 block text-sm font-bold text-stone-200">
+            গেমের নাম (Nickname)
+          </label>
+          <input
+            id="nickname"
+            value={nickname}
+            onChange={(e) => setNickname(e.target.value)}
+            placeholder="যেমন: OnFire_Gamer"
+            className="w-full rounded-xl border border-white/15 bg-stone-900 px-4 py-3 text-white placeholder:text-stone-500 focus:border-orange-500 focus:outline-none"
+          />
+        </div>
+      )}
+
+      <div>
+        <label htmlFor="phone" className="mb-1 block text-sm font-bold text-stone-200">
+          মোবাইল নম্বর <span className="text-orange-400">*</span>
+        </label>
+        <input
+          id="phone"
+          inputMode="tel"
+          value={phone}
+          onChange={(e) => setPhone(e.target.value.replace(/[^\d]/g, ""))}
+          placeholder="01XXXXXXXXX"
+          className="w-full rounded-xl border border-white/15 bg-stone-900 px-4 py-3 text-white placeholder:text-stone-500 focus:border-orange-500 focus:outline-none"
+        />
+        <p className="mt-1 text-xs text-stone-500">
+          অর্ডার সংক্রান্ত আপডেট এই নম্বরে জানানো হবে।
+        </p>
+      </div>
+
+      <div>
+        <label
+          htmlFor="quantity"
+          className="mb-1 block text-sm font-bold text-stone-200"
+        >
+          পরিমাণ
+        </label>
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            aria-label="পরিমাণ কমান"
+            disabled={quantity <= 1}
+            onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+            className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/15 bg-stone-900 text-xl font-black text-white transition hover:border-orange-500 disabled:opacity-40"
+          >
+            −
+          </button>
+          <input
+            id="quantity"
+            inputMode="numeric"
+            aria-label="পরিমাণ"
+            value={quantity}
+            onChange={(e) => {
+              const n = Number(e.target.value.replace(/\D/g, ""));
+              setQuantity(n >= 1 && n <= 10 ? n : quantity);
+            }}
+            onBlur={(e) => {
+              const n = Number(e.target.value.replace(/\D/g, ""));
+              if (n >= 1 && n <= 10) setQuantity(n);
+            }}
+            className="h-11 w-16 rounded-xl border border-white/15 bg-stone-900 text-center text-lg font-black text-white focus:border-orange-500 focus:outline-none"
+          />
+          <button
+            type="button"
+            aria-label="পরিমাণ বাড়ান"
+            disabled={quantity >= 10}
+            onClick={() => setQuantity((q) => Math.min(10, q + 1))}
+            className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/15 bg-stone-900 text-xl font-black text-white transition hover:border-orange-500 disabled:opacity-40"
+          >
+            +
+          </button>
+          <span className="text-sm text-stone-400">
+            মোট: <span className="font-bold text-orange-400">{formatTaka(total)}</span>
+          </span>
+        </div>
+        <p className="mt-1 text-xs text-stone-500">
+          এক অর্ডারে সর্বোচ্চ ১০টি পর্যন্ত নেওয়া যায়।
+        </p>
+      </div>
+
+      <div>
+        <p className="mb-2 text-sm font-bold text-stone-200">
+          পেমেন্ট মাধ্যম <span className="text-orange-400">*</span>
+        </p>
+        <div className="grid gap-2 sm:grid-cols-3">
+          {PAYMENT_METHODS.map((m) => {
+            const num = paymentNumber(settings, m.key);
+            const active = paymentActive(settings, m.key);
+            const disabled = !active;
+            const selected = method === m.key;
+            return (
+              <button
+                key={m.key}
+                type="button"
+                disabled={disabled}
+                onClick={() => setMethod(m.key)}
+                className={`rounded-xl border p-3 text-left transition ${
+                  selected
+                    ? "border-orange-500 bg-orange-500/10"
+                    : "border-white/15 bg-stone-900 hover:border-white/30"
+                } ${disabled ? "cursor-not-allowed opacity-40" : ""}`}
+              >
+                <span
+                  className="inline-block rounded-full px-2.5 py-0.5 text-xs font-black text-white"
+                  style={{ backgroundColor: m.color }}
+                >
+                  {m.label}
+                </span>
+                <span className="mt-2 block font-mono text-sm font-bold text-white">
+                  {num ? num : "নম্বর শীঘ্রই আসছে"}
+                </span>
+                <span className="mt-0.5 block text-xs text-stone-500">
+                  {num ? "এই নম্বরে Send Money করুন" : "এখনো যোগ করা হয়নি"}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+        {selectedNumber && (
+          <p className="mt-2 rounded-lg bg-stone-900 p-3 text-sm text-stone-300">
+            <span className="font-bold text-orange-400">{formatTaka(total)}</span>{" "}
+            পাঠান{" "}
+            <span className="font-bold text-white">
+              {PAYMENT_METHODS.find((m) => m.key === method)?.label}
+            </span>{" "}
+            নম্বরে:{" "}
+            <span className="font-mono font-bold text-white">{selectedNumber}</span>
+            {quantity > 1 && (
+              <span className="text-stone-400">
+                {" "}
+                ({formatTaka(pack.price)} × {quantity})
+              </span>
+            )}
+          </p>
+        )}
+      </div>
+
+      <div>
+        <label htmlFor="trxid" className="mb-1 block text-sm font-bold text-stone-200">
+          ট্রানজাকশন আইডি {paymentsReady && <span className="text-orange-400">*</span>}
+        </label>
+        <input
+          id="trxid"
+          value={trxId}
+          autoCapitalize="characters"
+          autoComplete="off"
+          spellCheck={false}
+          onChange={(e) =>
+            setTrxId(e.target.value.replace(/[^A-Za-z0-9]/g, "").toUpperCase())
+          }
+          placeholder="পেমেন্টের পর পাওয়া TrxID লিখুন"
+          className="w-full rounded-xl border border-white/15 bg-stone-900 px-4 py-3 font-mono uppercase text-white placeholder:text-stone-500 placeholder:normal-case focus:border-orange-500 focus:outline-none"
+        />
+        <p className="mt-1 text-xs text-stone-500">
+          TrxID ইংরেজি অক্ষর ও সংখ্যায় হয় (৮–২০ অক্ষর) — যেমন bKash-এর
+          ১০ অক্ষরের আইডি।
+        </p>
+      </div>
+
+      {error && (
+        <p className="rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-300">
+          {error}
+        </p>
+      )}
+
+      <div className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-stone-900 p-4">
+        <div>
+          <p className="text-sm text-stone-400">
+            {pack.name}
+            {quantity > 1 && <span> × {quantity}</span>}
+          </p>
+          <p className="text-xl font-black text-orange-400">{formatTaka(total)}</p>
+        </div>
+        <button
+          type="submit"
+          disabled={submitting || !anyMethodActive}
+          className="shrink-0 rounded-full bg-orange-500 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-orange-500/25 transition hover:bg-orange-600 disabled:opacity-50"
+        >
+          {submitting ? "অর্ডার হচ্ছে…" : "অর্ডার করুন"}
+        </button>
+      </div>
+    </form>
+  );
+}

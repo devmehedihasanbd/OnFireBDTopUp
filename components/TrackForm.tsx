@@ -1,0 +1,179 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { formatTaka, formatDateTime, ORDER_STATUS_LABELS, PAYMENT_STATUS_LABELS } from "@/lib/orders";
+
+interface TrackedOrder {
+  orderNumber: string;
+  packageName: string;
+  price: number;
+  quantity?: number;
+  playerUid: string | null;
+  deliveryEmail: string | null;
+  paymentMethod: string;
+  status: string;
+  paymentStatus: string;
+  createdAt: string;
+  updatedAt: string;
+  package: { category: string };
+}
+
+const METHOD_LABELS: Record<string, string> = {
+  BKASH: "bKash",
+  NAGAD: "Nagad",
+  ROCKET: "Rocket",
+};
+
+export default function TrackForm() {
+  const searchParams = useSearchParams();
+  const [orderNumber, setOrderNumber] = useState(searchParams.get("order") ?? "");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [order, setOrder] = useState<TrackedOrder | null>(null);
+  const autoLookedUp = useRef(false);
+
+  const lookupByNumber = useCallback(async (num: string) => {
+    const clean = num.trim().toUpperCase();
+    if (!clean) {
+      setError("অর্ডার নম্বর দিন।");
+      return;
+    }
+    setError("");
+    setOrder(null);
+    setLoading(true);
+    try {
+      const res = await fetch(`/api/track?order=${encodeURIComponent(clean)}`);
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error ?? "অর্ডার খুঁজে পাওয়া যায়নি।");
+        return;
+      }
+      setOrder(data.order);
+    } catch {
+      setError("নেটওয়ার্ক সমস্যা হয়েছে — আবার চেষ্টা করুন।");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  // Arriving from an order-success page (?order=OF-…) looks the order up
+  // straight away instead of waiting for a tap on "খুঁজুন".
+  useEffect(() => {
+    const initial = searchParams.get("order");
+    if (initial && !autoLookedUp.current) {
+      autoLookedUp.current = true;
+      lookupByNumber(initial);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  async function lookup(e?: React.FormEvent) {
+    e?.preventDefault();
+    await lookupByNumber(orderNumber);
+  }
+
+  return (
+    <div>
+      <form onSubmit={lookup} className="flex gap-2">
+        <input
+          value={orderNumber}
+          onChange={(e) => setOrderNumber(e.target.value.toUpperCase())}
+          placeholder="যেমন: OF-ABCDEFGH"
+          className="w-full rounded-xl border border-white/15 bg-stone-900 px-4 py-3 font-mono text-white placeholder:text-stone-500 focus:border-orange-500 focus:outline-none"
+        />
+        <button
+          type="submit"
+          disabled={loading}
+          className="shrink-0 rounded-xl bg-orange-500 px-5 py-3 text-sm font-bold text-white hover:bg-orange-600 disabled:opacity-50"
+        >
+          {loading ? "খুঁজছি…" : "খুঁজুন"}
+        </button>
+      </form>
+
+      {error && (
+        <p className="mt-4 rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-300">
+          {error}
+        </p>
+      )}
+
+      {order && (
+        <div className="mt-6 rounded-2xl border border-white/10 bg-stone-900/60 p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="font-mono text-lg font-black text-white">{order.orderNumber}</p>
+            <span
+              className={`rounded-full px-3 py-1 text-xs font-bold ${
+                order.status === "COMPLETED"
+                  ? "bg-emerald-500/15 text-emerald-300"
+                  : order.status === "CANCELLED"
+                    ? "bg-red-500/15 text-red-300"
+                    : "bg-amber-500/15 text-amber-300"
+              }`}
+            >
+              {ORDER_STATUS_LABELS[order.status] ?? order.status}
+            </span>
+          </div>
+          <dl className="mt-4 space-y-2 text-sm">
+            <div className="flex justify-between gap-3">
+              <dt className="text-stone-400">প্যাক</dt>
+              <dd className="font-bold text-white">
+                {order.packageName}
+                {order.quantity && order.quantity > 1 ? ` × ${order.quantity}` : ""}
+              </dd>
+            </div>
+            <div className="flex justify-between gap-3">
+              <dt className="text-stone-400">দাম</dt>
+              <dd className="font-bold text-orange-400">{formatTaka(order.price)}</dd>
+            </div>
+            {order.deliveryEmail ? (
+              <div className="flex justify-between gap-3">
+                <dt className="text-stone-400">ইমেইল</dt>
+                <dd className="font-mono text-white break-all">{order.deliveryEmail}</dd>
+              </div>
+            ) : (
+              <div className="flex justify-between gap-3">
+                <dt className="text-stone-400">Free Fire UID</dt>
+                <dd className="font-mono text-white">{order.playerUid}</dd>
+              </div>
+            )}
+            <div className="flex justify-between gap-3">
+              <dt className="text-stone-400">পেমেন্ট</dt>
+              <dd className="text-white">
+                {METHOD_LABELS[order.paymentMethod] ?? order.paymentMethod} ·{" "}
+                {PAYMENT_STATUS_LABELS[order.paymentStatus] ?? order.paymentStatus}
+              </dd>
+            </div>
+            <div className="flex justify-between gap-3">
+              <dt className="text-stone-400">অর্ডারের সময়</dt>
+              <dd className="text-white">{formatDateTime(order.createdAt)}</dd>
+            </div>
+          </dl>
+          {order.status === "PENDING" && (
+            <p className="mt-4 rounded-xl bg-amber-500/10 p-3 text-sm text-amber-200">
+              {order.package.category === "AI"
+                ? "আপনার অর্ডারটি যাচাই করা হচ্ছে। পেমেন্ট যাচাই শেষে AI টুলের অ্যাকসেস আপনার ইমেইলে পাঠানো হবে।"
+                : order.package.category === "LIKE"
+                  ? "আপনার অর্ডারটি যাচাই করা হচ্ছে। পেমেন্ট যাচাই শেষে লাইক আপনার প্রোফাইলে যাবে।"
+                  : "আপনার অর্ডারটি যাচাই করা হচ্ছে। পেমেন্ট যাচাই শেষে ডায়মন্ড পাঠানো হবে।"}
+            </p>
+          )}
+          {order.status === "COMPLETED" && (
+            <p className="mt-4 rounded-xl bg-emerald-500/10 p-3 text-sm text-emerald-200">
+              {order.package.category === "AI"
+                ? "অ্যাকসেস আপনার ইমেইলে পাঠানো হয়েছে — ইনবক্স (আর স্প্যাম ফোল্ডারটাও) চেক করে দেখুন।"
+                : order.package.category === "LIKE"
+                  ? "লাইক পাঠানো সম্পন্ন হয়েছে — গেমে আপনার প্রোফাইলে চেক করে দেখুন।"
+                  : "ডায়মন্ড পাঠানো সম্পন্ন হয়েছে — গেমে চেক করে দেখুন।"}
+            </p>
+          )}
+          {order.status === "CANCELLED" && (
+            <p className="mt-4 rounded-xl bg-red-500/10 p-3 text-sm text-red-200">
+              অর্ডারটি বাতিল হয়েছে। কেন বাতিল হয়েছে জানতে অর্ডার নম্বরসহ
+              সাপোর্টে যোগাযোগ করুন।
+            </p>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}

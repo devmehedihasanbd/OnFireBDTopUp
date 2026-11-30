@@ -1,0 +1,97 @@
+import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+import Link from "next/link";
+import { formatTaka, formatDateTime } from "@/lib/orders";
+
+export const metadata: Metadata = {
+  title: "ট্রানজাকশন — On Fire",
+  description: "আপনার ওয়ালেটে অ্যাড ফান্ডের হিসাব দেখুন।",
+};
+import { getCurrentCustomer } from "@/lib/customer-session";
+import { getDb } from "@/lib/db";
+
+const STATUS_LABELS: Record<string, { label: string; cls: string }> = {
+  PENDING: { label: "অপেক্ষমাণ", cls: "bg-amber-500/15 text-amber-300" },
+  COMPLETED: { label: "সম্পন্ন", cls: "bg-emerald-500/15 text-emerald-300" },
+  REJECTED: { label: "বাতিল", cls: "bg-red-500/15 text-red-300" },
+};
+
+const METHOD_LABELS: Record<string, string> = {
+  BKASH: "bKash",
+  NAGAD: "Nagad",
+  ROCKET: "Rocket",
+};
+
+export default async function TransactionsPage() {
+  const customer = await getCurrentCustomer();
+  if (!customer) redirect("/login");
+
+  const db = getDb();
+  let txs: {
+    id: string;
+    amount: number;
+    paymentMethod: string;
+    transactionId: string;
+    status: string;
+    createdAt: Date;
+  }[] = [];
+  if (db) {
+    try {
+      txs = await db.transaction.findMany({
+        where: { customerId: customer.id },
+        orderBy: { createdAt: "desc" },
+        select: {
+          id: true,
+          amount: true,
+          paymentMethod: true,
+          transactionId: true,
+          status: true,
+          createdAt: true,
+        },
+      });
+    } catch {
+      txs = [];
+    }
+  }
+
+  return (
+    <div className="mx-auto max-w-3xl px-4 py-10">
+      <h1 className="text-2xl font-black text-white">আমার ট্রানজাকশন</h1>
+      <p className="mt-1 text-sm text-stone-400">
+        অ্যাড ফান্ডের অনুরোধ ও স্ট্যাটাস এখানে দেখা যাবে।
+      </p>
+      {txs.length === 0 ? (
+        <p className="mt-6 rounded-2xl border border-dashed border-white/15 bg-stone-900/40 p-6 text-center text-sm text-stone-400">
+          এখনো কোনো ট্রানজাকশন নেই।{" "}
+          <Link href="/add-funds" className="font-bold text-orange-400 hover:underline">
+            ফান্ড যোগ করুন →
+          </Link>
+        </p>
+      ) : (
+        <ul className="mt-6 space-y-3">
+          {txs.map((t) => {
+            const s = STATUS_LABELS[t.status] ?? STATUS_LABELS.PENDING;
+            return (
+              <li
+                key={t.id}
+                className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/10 bg-stone-900/60 p-4"
+              >
+                <div>
+                  <p className="font-bold text-white">{formatTaka(t.amount)}</p>
+                  <p className="text-sm text-stone-400">
+                    {METHOD_LABELS[t.paymentMethod] ?? t.paymentMethod} · TrxID:{" "}
+                    <span className="font-mono">{t.transactionId}</span>
+                  </p>
+                  <p className="text-xs text-stone-500">{formatDateTime(t.createdAt)}</p>
+                </div>
+                <span className={`rounded-full px-3 py-1 text-xs font-bold ${s.cls}`}>
+                  {s.label}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
+  );
+}
