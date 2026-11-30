@@ -1,10 +1,11 @@
 /* ------------------------------------------------------------------ */
 /*  Wallet balance — derived from the existing data, nothing invented.  */
 /*                                                                     */
-/*  Orders are paid manually (bKash/Nagad/Rocket + transaction ID)     */
-/*  and never deduct from the wallet, so the balance is simply the     */
-/*  sum of the customer's CONFIRMED (admin-approved) Add Funds         */
-/*  transactions. Pending or rejected requests add nothing.            */
+/*  The balance is the sum of the customer's COMPLETED transactions:   */
+/*  admin-confirmed Add Funds add money, and wallet payments for      */
+/*  orders subtract it (a wallet payment is a NEGATIVE-amount          */
+/*  COMPLETED Transaction with paymentMethod WALLET, created together  */
+/*  with the order). Pending or rejected requests add nothing.         */
 /* ------------------------------------------------------------------ */
 
 import type { PrismaClient } from "@prisma/client";

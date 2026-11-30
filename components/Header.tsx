@@ -7,11 +7,14 @@ import { getWalletBalance } from "@/lib/wallet";
 import { formatTaka } from "@/lib/orders";
 
 /**
- * Site header: logo on the left; on the right ONLY the login/avatar
- * element. Logged out: just the Login button. Logged in: a wallet
- * balance pill (where the old Track link was) plus the customer's
- * circular profile picture, which links to /account. No Track link
- * anywhere in the header — /track itself still works.
+ * Site header: logo on the left; on the right the wallet balance
+ * option is ALWAYS in the same spot. Logged in: the ৳-amount pill
+ * (৳0 when the wallet is empty) linking to /transactions, plus the
+ * customer's circular profile picture, which links to /account.
+ * Logged out: a "ব্যালেন্স" pill linking to /login, next to the
+ * লগইন button — a logged-out visitor has no balance to show, so the
+ * pill opens the login instead. No Track link anywhere in the
+ * header — /track itself still works.
  */
 export default async function Header() {
   const settings = await getSettings();
@@ -106,12 +109,22 @@ export default async function Header() {
               </Link>
             </>
           ) : (
-            <Link
-              href="/login"
-              className="rounded-full bg-orange-500 px-4 py-2 text-sm font-bold text-white shadow-lg shadow-orange-500/25 hover:bg-orange-600"
-            >
-              লগইন
-            </Link>
+            <>
+              <Link
+                href="/login"
+                title="ওয়ালেট ব্যালান্স দেখুন"
+                className="flex items-center gap-1.5 rounded-full border border-orange-500/30 bg-orange-500/10 px-3 py-2 text-sm font-bold whitespace-nowrap text-orange-300 transition hover:border-orange-500/60 hover:text-white"
+              >
+                <span aria-hidden="true">👛</span>
+                ব্যালেন্স
+              </Link>
+              <Link
+                href="/login"
+                className="rounded-full bg-orange-500 px-4 py-2 text-sm font-bold whitespace-nowrap text-white shadow-lg shadow-orange-500/25 hover:bg-orange-600"
+              >
+                লগইন
+              </Link>
+            </>
           )}
         </div>
       </div>

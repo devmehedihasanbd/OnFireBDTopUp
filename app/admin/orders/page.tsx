@@ -8,6 +8,7 @@ const METHOD_LABELS: Record<string, string> = {
   BKASH: "bKash",
   NAGAD: "Nagad",
   ROCKET: "Rocket",
+  WALLET: "ওয়ালেট",
 };
 
 export default async function AdminOrdersPage({
@@ -136,8 +137,14 @@ export default async function AdminOrdersPage({
                   {PAYMENT_STATUS_LABELS[o.paymentStatus] ?? o.paymentStatus}
                 </p>
                 <p>
-                  TrxID:{" "}
-                  <span className="font-mono">{o.transactionId ?? "—"}</span>
+                  {o.paymentMethod === "WALLET" ? (
+                    <>ওয়ালেট থেকে কাটা হয়েছে · পরিশোধিত</>
+                  ) : (
+                    <>
+                      TrxID:{" "}
+                      <span className="font-mono">{o.transactionId ?? "—"}</span>
+                    </>
+                  )}
                 </p>
               </div>
               <p className="mt-1 text-xs text-stone-500">{formatDateTime(o.createdAt)}</p>

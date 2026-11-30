@@ -34,6 +34,8 @@ enum PaymentMethod {
   BKASH
   NAGAD
   ROCKET
+  /// Wallet balance payment (money the customer added earlier).
+  WALLET
 }
 
 enum PaymentStatus {
@@ -93,9 +95,11 @@ model Customer {
 
 /// A top-up order: a package bought for a Free Fire UID (or, for
 /// AI packs, for an email address — access is sent to that email),
-/// paid manually via bKash/Nagad/Rocket (transaction ID supplied by
-/// the customer). Admin marks it Completed once the diamonds are sent
-/// (or the AI access is emailed / the likes are delivered).
+/// paid either manually via bKash/Nagad/Rocket (transaction ID supplied
+/// by the customer) or from the customer's wallet balance (paymentMethod
+/// WALLET, paymentStatus PAID at order time — the money is deducted
+/// when the order is placed). Admin marks it Completed once the diamonds
+/// are sent (or the AI access is emailed / the likes are delivered).
 model TopUpOrder {
   id            String        @id @default(cuid())
   orderNumber   String        @unique
@@ -128,7 +132,10 @@ model TopUpOrder {
 
 /// A manual wallet top-up (Add Funds): a customer sends money to one
 /// of the store's payment numbers and submits the transaction ID.
-/// Admin confirms it in /admin/payments.
+/// Admin confirms it in /admin/payments. A wallet payment for an order
+/// is also a Transaction row — a NEGATIVE amount with paymentMethod
+/// WALLET, transactionId = the order number, status COMPLETED at once
+/// (the money is deducted when the order is placed, never a TrxID).
 model Transaction {
   id            String            @id @default(cuid())
   customerId    String

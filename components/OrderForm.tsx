@@ -34,9 +34,19 @@ interface Props {
   pack: Pack;
   settings: StoreSettings;
   customerPhone: string | null;
+  /** Wallet checkout is only offered to logged-in customers. */
+  isLoggedIn: boolean;
+  /** Current wallet balance in whole taka (0 for guests). */
+  walletBalance: number;
 }
 
-export default function OrderForm({ pack, settings, customerPhone }: Props) {
+export default function OrderForm({
+  pack,
+  settings,
+  customerPhone,
+  isLoggedIn,
+  walletBalance,
+}: Props) {
   // AI packs are delivered by email, not by Free Fire UID — the form
   // asks for an email address instead of a UID (and no nickname).
   const isAi = pack.category === "AI";
@@ -50,7 +60,10 @@ export default function OrderForm({ pack, settings, customerPhone }: Props) {
   const [quantity, setQuantity] = useState(1);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
-  const [done, setDone] = useState<{ orderNumber: string } | null>(null);
+  const [done, setDone] = useState<{
+    orderNumber: string;
+    paidByWallet?: boolean;
+  } | null>(null);
   const [copied, setCopied] = useState(false);
 
   const paymentsReady = hasAnyPaymentNumber(settings);
@@ -59,6 +72,13 @@ export default function OrderForm({ pack, settings, customerPhone }: Props) {
     paymentActive(settings, m.key)
   );
   const total = pack.price * quantity;
+
+  /** Two ways to pay: from the wallet balance, or instantly via
+   *  bKash/Nagad/Rocket Send Money. The wallet option is only
+   *  usable when logged in with enough balance — the server
+   *  re-checks both before deducting. */
+  const [payChoice, setPayChoice] = useState<"wallet" | "instant">("instant");
+  const walletEnough = isLoggedIn && walletBalance >= total;
 
   async function copyOrderNumber() {
     if (!done) return;
@@ -86,18 +106,32 @@ export default function OrderForm({ pack, settings, customerPhone }: Props) {
       setError("সঠিক বাংলাদেশি মোবাইল নম্বর দিন (01XXXXXXXXX)।");
       return;
     }
-    if (!anyMethodActive) {
-      setError("এই মুহূর্তে কোনো পেমেন্ট মাধ্যম চালু নেই — সাপোর্টে যোগাযোগ করুন।");
-      return;
-    }
-    const trx = trxId.trim().toUpperCase();
-    if (paymentsReady && !trx) {
-      setError("পেমেন্টের ট্রানজাকশন আইডি দিন।");
-      return;
-    }
-    if (trx && !TRX_ID_PATTERN.test(trx)) {
-      setError("সঠিক ট্রানজাকশন আইডি দিন (ইংরেজি অক্ষর ও সংখ্যা, ৮–২০ অক্ষর)।");
-      return;
+    // Wallet payment needs no payment number and no TrxID — the
+    // server re-checks the balance and deducts atomically.
+    let trx = "";
+    if (payChoice === "wallet") {
+      if (!isLoggedIn) {
+        setError("ওয়ালেট থেকে পেমেন্ট করতে লগইন করুন।");
+        return;
+      }
+      if (walletBalance < total) {
+        setError("ওয়ালেটে যথেষ্ট ব্যালেন্স নেই — অ্যাড মানি করে নিন।");
+        return;
+      }
+    } else {
+      if (!anyMethodActive) {
+        setError("এই মুহূর্তে কোনো পেমেন্ট মাধ্যম চালু নেই — সাপোর্টে যোগাযোগ করুন।");
+        return;
+      }
+      trx = trxId.trim().toUpperCase();
+      if (paymentsReady && !trx) {
+        setError("পেমেন্টের ট্রানজাকশন আইডি দিন।");
+        return;
+      }
+      if (trx && !TRX_ID_PATTERN.test(trx)) {
+        setError("সঠিক ট্রানজাকশন আইডি দিন (ইংরেজি অক্ষর ও সংখ্যা, ৮–২০ অক্ষর)।");
+        return;
+      }
     }
     setSubmitting(true);
     try {
@@ -114,7 +148,7 @@ export default function OrderForm({ pack, settings, customerPhone }: Props) {
                 playerNickname: nickname.trim() || undefined,
               }),
           phone: phone.trim(),
-          paymentMethod: method,
+          paymentMethod: payChoice === "wallet" ? "wallet" : method,
           transactionId: trx || undefined,
         }),
       });
@@ -123,7 +157,10 @@ export default function OrderForm({ pack, settings, customerPhone }: Props) {
         setError(data.error ?? "অর্ডার করা যায়নি — আবার চেষ্টা করুন।");
         return;
       }
-      setDone({ orderNumber: data.orderNumber });
+      setDone({
+        orderNumber: data.orderNumber,
+        paidByWallet: payChoice === "wallet",
+      });
     } catch {
       setError("নেটওয়ার্ক সমস্যা হয়েছে — আবার চেষ্টা করুন।");
     } finally {
@@ -150,11 +187,13 @@ export default function OrderForm({ pack, settings, customerPhone }: Props) {
           {copied ? "✓ কপি হয়েছে" : "অর্ডার নম্বর কপি করুন"}
         </button>
         <p className="mt-3 text-sm leading-relaxed text-stone-400">
-          {isAi
-            ? "পেমেন্ট যাচাই শেষে AI টুলের অ্যাকসেস আপনার ইমেইলে পাঠানো হবে। অর্ডার নম্বরটি সংরক্ষণ করে রাখুন।"
-            : isLike
-              ? "পেমেন্ট যাচাই শেষে লাইক আপনার প্রোফাইলে যাবে। অর্ডার নম্বরটি সংরক্ষণ করে রাখুন।"
-              : "পেমেন্ট যাচাই শেষে ডায়মন্ড পাঠানো হবে। অর্ডার নম্বরটি সংরক্ষণ করে রাখুন।"}
+          {done.paidByWallet
+            ? "ওয়ালেট থেকে পেমেন্ট সম্পন্ন হয়েছে — ডেলিভারি অপেক্ষমাণ। অর্ডার নম্বরটি সংরক্ষণ করে রাখুন।"
+            : isAi
+              ? "পেমেন্ট যাচাই শেষে AI টুলের অ্যাকসেস আপনার ইমেইলে পাঠানো হবে। অর্ডার নম্বরটি সংরক্ষণ করে রাখুন।"
+              : isLike
+                ? "পেমেন্ট যাচাই শেষে লাইক আপনার প্রোফাইলে যাবে। অর্ডার নম্বরটি সংরক্ষণ করে রাখুন।"
+                : "পেমেন্ট যাচাই শেষে ডায়মন্ড পাঠানো হবে। অর্ডার নম্বরটি সংরক্ষণ করে রাখুন।"}
         </p>
         <Link
           href={`/track?order=${encodeURIComponent(done.orderNumber)}`}
@@ -302,8 +341,98 @@ export default function OrderForm({ pack, settings, customerPhone }: Props) {
 
       <div>
         <p className="mb-2 text-sm font-bold text-stone-200">
-          পেমেন্ট মাধ্যম <span className="text-orange-400">*</span>
+          পেমেন্ট করবেন যেভাবে <span className="text-orange-400">*</span>
         </p>
+        <div className="grid gap-2 sm:grid-cols-2">
+          {/* Wallet payment — logged-in customers only, needs enough balance. */}
+          <button
+            type="button"
+            disabled={!walletEnough}
+            onClick={() => setPayChoice("wallet")}
+            className={`rounded-xl border p-3 text-left transition ${
+              payChoice === "wallet"
+                ? "border-orange-500 bg-orange-500/10"
+                : "border-white/15 bg-stone-900 hover:border-white/30"
+            } ${!walletEnough ? "cursor-not-allowed opacity-60" : ""}`}
+          >
+            <span className="text-sm font-black text-white">
+              👛 ওয়ালেট থেকে পেমেন্ট
+            </span>
+            {isLoggedIn ? (
+              <>
+                <span className="mt-1 block text-sm font-bold text-orange-400">
+                  ব্যালেন্স: {formatTaka(walletBalance)}
+                </span>
+                <span className="mt-0.5 block text-xs text-stone-500">
+                  {walletBalance >= total
+                    ? `পেমেন্টের পর বাকি থাকবে ${formatTaka(walletBalance - total)}`
+                    : `ব্যালেন্স কম — ${formatTaka(total)} লাগবে`}
+                </span>
+              </>
+            ) : (
+              <span className="mt-1 block text-xs text-stone-400">
+                ব্যবহার করতে লগইন করুন
+              </span>
+            )}
+          </button>
+          {/* Instant payment — Send Money + TrxID, as before. */}
+          <button
+            type="button"
+            onClick={() => setPayChoice("instant")}
+            className={`rounded-xl border p-3 text-left transition ${
+              payChoice === "instant"
+                ? "border-orange-500 bg-orange-500/10"
+                : "border-white/15 bg-stone-900 hover:border-white/30"
+            }`}
+          >
+            <span className="text-sm font-black text-white">
+              ⚡ ইনস্ট্যান্ট পেমেন্ট
+            </span>
+            <span className="mt-1 block text-sm font-bold text-orange-400">
+              {formatTaka(total)} সরাসরি পাঠান
+            </span>
+            <span className="mt-0.5 block text-xs text-stone-500">
+              bKash / Nagad / Rocket — Send Money করে TrxID দিন
+            </span>
+          </button>
+        </div>
+        {payChoice === "wallet" &&
+          (walletEnough ? (
+            <p className="mt-2 rounded-lg bg-stone-900 p-3 text-sm text-stone-300">
+              ওয়ালেট থেকে{" "}
+              <span className="font-bold text-orange-400">{formatTaka(total)}</span>{" "}
+              কাটা হবে — পেমেন্টের পর ব্যালেন্স থাকবে{" "}
+              <span className="font-bold text-white">
+                {formatTaka(walletBalance - total)}
+              </span>
+              ।
+            </p>
+          ) : (
+            <p className="mt-2 rounded-lg bg-stone-900 p-3 text-sm text-stone-300">
+              ওয়ালেটে যথেষ্ট টাকা নেই —{" "}
+              <Link
+                href="/add-funds"
+                className="font-bold text-orange-400 hover:underline"
+              >
+                অ্যাড মানি করুন
+              </Link>{" "}
+              অথবা ইনস্ট্যান্ট পেমেন্ট বেছে নিন।
+            </p>
+          ))}
+        {!isLoggedIn && (
+          <p className="mt-2 text-xs text-stone-500">
+            ওয়ালেট থেকে পেমেন্ট করতে{" "}
+            <Link href="/login" className="font-bold text-orange-400 underline">
+              লগইন করুন
+            </Link>{" "}
+            — লগইন ছাড়া ইনস্ট্যান্ট পেমেন্টে নিতে পারবেন।
+          </p>
+        )}
+        {payChoice === "instant" && (
+          <div className="mt-4">
+            <p className="mb-2 text-sm font-bold text-stone-200">
+              পেমেন্ট মাধ্যম <span className="text-orange-400">*</span>
+            </p>
         <div className="grid gap-2 sm:grid-cols-3">
           {PAYMENT_METHODS.map((m) => {
             const num = paymentNumber(settings, m.key);
@@ -355,8 +484,11 @@ export default function OrderForm({ pack, settings, customerPhone }: Props) {
             )}
           </p>
         )}
+          </div>
+        )}
       </div>
 
+      {payChoice === "instant" && (
       <div>
         <label htmlFor="trxid" className="mb-1 block text-sm font-bold text-stone-200">
           ট্রানজাকশন আইডি {paymentsReady && <span className="text-orange-400">*</span>}
@@ -378,6 +510,7 @@ export default function OrderForm({ pack, settings, customerPhone }: Props) {
           ১০ অক্ষরের আইডি।
         </p>
       </div>
+      )}
 
       {error && (
         <p className="rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-300">

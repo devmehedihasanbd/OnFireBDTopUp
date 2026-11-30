@@ -23,6 +23,7 @@ const METHOD_LABELS: Record<string, string> = {
   BKASH: "bKash",
   NAGAD: "Nagad",
   ROCKET: "Rocket",
+  WALLET: "ওয়ালেট",
 };
 
 export default function TrackForm() {
@@ -150,11 +151,13 @@ export default function TrackForm() {
           </dl>
           {order.status === "PENDING" && (
             <p className="mt-4 rounded-xl bg-amber-500/10 p-3 text-sm text-amber-200">
-              {order.package.category === "AI"
-                ? "আপনার অর্ডারটি যাচাই করা হচ্ছে। পেমেন্ট যাচাই শেষে AI টুলের অ্যাকসেস আপনার ইমেইলে পাঠানো হবে।"
-                : order.package.category === "LIKE"
-                  ? "আপনার অর্ডারটি যাচাই করা হচ্ছে। পেমেন্ট যাচাই শেষে লাইক আপনার প্রোফাইলে যাবে।"
-                  : "আপনার অর্ডারটি যাচাই করা হচ্ছে। পেমেন্ট যাচাই শেষে ডায়মন্ড পাঠানো হবে।"}
+              {order.paymentMethod === "WALLET"
+                ? "ওয়ালেট থেকে পেমেন্ট সম্পন্ন হয়েছে — ডেলিভারি প্রস্তুত হচ্ছে।"
+                : order.package.category === "AI"
+                  ? "আপনার অর্ডারটি যাচাই করা হচ্ছে। পেমেন্ট যাচাই শেষে AI টুলের অ্যাকসেস আপনার ইমেইলে পাঠানো হবে।"
+                  : order.package.category === "LIKE"
+                    ? "আপনার অর্ডারটি যাচাই করা হচ্ছে। পেমেন্ট যাচাই শেষে লাইক আপনার প্রোফাইলে যাবে।"
+                    : "আপনার অর্ডারটি যাচাই করা হচ্ছে। পেমেন্ট যাচাই শেষে ডায়মন্ড পাঠানো হবে।"}
             </p>
           )}
           {order.status === "COMPLETED" && (

@@ -7,7 +7,7 @@ import { getSettings, hasAnyPaymentNumber } from "@/lib/settings";
 import { isValidBdMobile, normalizePhone } from "@/lib/customer-auth";
 import type { PaymentMethod } from "@prisma/client";
 
-const METHODS: PaymentMethod[] = ["BKASH", "NAGAD", "ROCKET"];
+const METHODS: PaymentMethod[] = ["BKASH", "NAGAD", "ROCKET", "WALLET"];
 
 /** bKash/Nagad/Rocket transaction IDs are uppercase alphanumeric. */
 const TRX_ID_PATTERN = /^[A-Z0-9]{8,20}$/;
@@ -94,26 +94,112 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "পেমেন্ট মাধ্যম বেছে নিন।" }, { status: 400 });
   }
 
-  // Transaction ID: required once payment numbers are configured, and
-  // always format-checked when supplied (bKash/Nagad/Rocket IDs are
+  // Transaction ID: only for instant (Send Money) payments, and
+  // required once payment numbers are configured. Wallet payments
+  // have no TrxID — the money is deducted from the balance instead.
+  // Always format-checked when supplied (bKash/Nagad/Rocket IDs are
   // uppercase alphanumeric, 8–20 characters).
   const settings = await getSettings();
-  if (hasAnyPaymentNumber(settings) && !transactionId) {
-    return NextResponse.json(
-      { error: "পেমেন্টের ট্রানজাকশন আইডি দিন।" },
-      { status: 400 }
-    );
-  }
-  if (transactionId && !TRX_ID_PATTERN.test(transactionId)) {
-    return NextResponse.json(
-      { error: "সঠিক ট্রানজাকশন আইডি দিন (ইংরেজি অক্ষর ও সংখ্যা, ৮–২০ অক্ষর)।" },
-      { status: 400 }
-    );
+  if (paymentMethod !== "WALLET") {
+    if (hasAnyPaymentNumber(settings) && !transactionId) {
+      return NextResponse.json(
+        { error: "পেমেন্টের ট্রানজাকশন আইডি দিন।" },
+        { status: 400 }
+      );
+    }
+    if (transactionId && !TRX_ID_PATTERN.test(transactionId)) {
+      return NextResponse.json(
+        { error: "সঠিক ট্রানজাকশন আইডি দিন (ইংরেজি অক্ষর ও সংখ্যা, ৮–২০ অক্ষর)।" },
+        { status: 400 }
+      );
+    }
   }
 
   try {
     const customer = await getCurrentCustomer();
 
+    // --- Wallet payment: logged-in customers only. The server
+    // re-checks the balance and deducts atomically in one database
+    // transaction: a negative-amount COMPLETED Transaction row
+    // (transactionId = the order number) plus the order itself
+    // (paymentMethod WALLET, paymentStatus PAID — the money is
+    // already taken, so there is nothing left to verify; the order
+    // itself still stays PENDING until the owner delivers the
+    // diamonds/likes/AI access). The balance is re-checked after
+    // the deduction so two simultaneous orders cannot overdraw it.
+    if (paymentMethod === "WALLET") {
+      if (!customer) {
+        return NextResponse.json(
+          { error: "ওয়ালেট থেকে পেমেন্ট করতে লগইন করুন।" },
+          { status: 401 }
+        );
+      }
+      const total = pack.price * quantity;
+      const orderNumber = newOrderNumber();
+      try {
+        const order = await db.$transaction(async (tx) => {
+          // Same derivation as lib/wallet.ts: sum of COMPLETED
+          // transactions (Add Funds add, wallet payments subtract).
+          const before = await tx.transaction.aggregate({
+            _sum: { amount: true },
+            where: { customerId: customer.id, status: "COMPLETED" },
+          });
+          if ((before._sum.amount ?? 0) < total) {
+            throw new Error("INSUFFICIENT");
+          }
+          await tx.transaction.create({
+            data: {
+              customerId: customer.id,
+              amount: -total,
+              paymentMethod: "WALLET",
+              transactionId: orderNumber,
+              status: "COMPLETED",
+            },
+          });
+          const created = await tx.topUpOrder.create({
+            data: {
+              orderNumber,
+              customerId: customer.id,
+              packageId: pack.id,
+              packageName: pack.name,
+              price: total,
+              quantity,
+              playerUid: playerUid || null,
+              deliveryEmail: deliveryEmail || null,
+              playerNickname: playerNickname || null,
+              paymentMethod: "WALLET",
+              transactionId: null,
+              status: "PENDING",
+              paymentStatus: "PAID",
+            },
+          });
+          // Re-check after the deduction: if a concurrent order
+          // took the balance meanwhile, this rolls everything back.
+          const after = await tx.transaction.aggregate({
+            _sum: { amount: true },
+            where: { customerId: customer.id, status: "COMPLETED" },
+          });
+          if ((after._sum.amount ?? 0) < 0) {
+            throw new Error("INSUFFICIENT");
+          }
+          return created;
+        });
+        return NextResponse.json(
+          { ok: true, orderNumber: order.orderNumber, id: order.id },
+          { status: 201 }
+        );
+      } catch (e) {
+        if (e instanceof Error && e.message === "INSUFFICIENT") {
+          return NextResponse.json(
+            { error: "ওয়ালেটে যথেষ্ট ব্যালেন্স নেই — অ্যাড মানি করে নিন।" },
+            { status: 400 }
+          );
+        }
+        throw e;
+      }
+    }
+
+    // --- Instant payment (bKash/Nagad/Rocket Send Money + TrxID).
     // Guest order: keep a Customer row keyed by phone so the order can
     // be claimed later when the owner registers with the same phone.
     let customerId: string | undefined = customer?.id;

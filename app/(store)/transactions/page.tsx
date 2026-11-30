@@ -5,7 +5,7 @@ import { formatTaka, formatDateTime } from "@/lib/orders";
 
 export const metadata: Metadata = {
   title: "ট্রানজাকশন — On Fire",
-  description: "আপনার ওয়ালেটে অ্যাড ফান্ডের হিসাব দেখুন।",
+  description: "আপনার ওয়ালেটের অ্যাড ফান্ড ও পেমেন্টের হিসাব দেখুন।",
 };
 import { getCurrentCustomer } from "@/lib/customer-session";
 import { getDb } from "@/lib/db";
@@ -20,6 +20,7 @@ const METHOD_LABELS: Record<string, string> = {
   BKASH: "bKash",
   NAGAD: "Nagad",
   ROCKET: "Rocket",
+  WALLET: "ওয়ালেট",
 };
 
 export default async function TransactionsPage() {
@@ -58,7 +59,7 @@ export default async function TransactionsPage() {
     <div className="mx-auto max-w-3xl px-4 py-10">
       <h1 className="text-2xl font-black text-white">আমার ট্রানজাকশন</h1>
       <p className="mt-1 text-sm text-stone-400">
-        অ্যাড ফান্ডের অনুরোধ ও স্ট্যাটাস এখানে দেখা যাবে।
+        অ্যাড ফান্ডের অনুরোধ, ওয়ালেট পেমেন্ট ও স্ট্যাটাস এখানে দেখা যাবে।
       </p>
       {txs.length === 0 ? (
         <p className="mt-6 rounded-2xl border border-dashed border-white/15 bg-stone-900/40 p-6 text-center text-sm text-stone-400">
@@ -71,16 +72,36 @@ export default async function TransactionsPage() {
         <ul className="mt-6 space-y-3">
           {txs.map((t) => {
             const s = STATUS_LABELS[t.status] ?? STATUS_LABELS.PENDING;
+            // A wallet payment is a negative-amount Transaction whose
+            // transactionId is the order number — show the order,
+            // never a TrxID that does not exist.
+            const isWalletPayment =
+              t.paymentMethod === "WALLET" && t.amount < 0;
             return (
               <li
                 key={t.id}
                 className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/10 bg-stone-900/60 p-4"
               >
                 <div>
-                  <p className="font-bold text-white">{formatTaka(t.amount)}</p>
+                  <p
+                    className={`font-bold ${isWalletPayment ? "text-red-300" : "text-white"}`}
+                  >
+                    {isWalletPayment
+                      ? `− ${formatTaka(Math.abs(t.amount))}`
+                      : `+ ${formatTaka(t.amount)}`}
+                  </p>
                   <p className="text-sm text-stone-400">
-                    {METHOD_LABELS[t.paymentMethod] ?? t.paymentMethod} · TrxID:{" "}
-                    <span className="font-mono">{t.transactionId}</span>
+                    {isWalletPayment ? (
+                      <>
+                        ওয়ালেট পেমেন্ট · অর্ডার:{" "}
+                        <span className="font-mono">{t.transactionId}</span>
+                      </>
+                    ) : (
+                      <>
+                        {METHOD_LABELS[t.paymentMethod] ?? t.paymentMethod} · TrxID:{" "}
+                        <span className="font-mono">{t.transactionId}</span>
+                      </>
+                    )}
                   </p>
                   <p className="text-xs text-stone-500">{formatDateTime(t.createdAt)}</p>
                 </div>

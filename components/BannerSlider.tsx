@@ -90,7 +90,11 @@ export default function BannerSlider({ slides }: { slides: BannerSlide[] }) {
                   }}
                 />
               )}
-              <div className="relative flex h-full flex-col justify-center px-6 py-8 md:px-10">
+              {/* Slide text keeps clear of the prev/next arrows: the
+                  arrows are 40px wide at 12px from each edge, so the
+                  text needs 64px of side padding on mobile (it used
+                  to run under the arrows and get clipped). */}
+              <div className="relative flex h-full flex-col justify-center px-16 py-8 md:px-20">
                 <div className="max-w-2xl">
                   <span className="inline-flex items-center gap-2 rounded-full border border-orange-500/30 bg-orange-500/10 px-3 py-1 text-xs font-bold text-orange-300">
                     <FlameMark className="h-4 w-4" />

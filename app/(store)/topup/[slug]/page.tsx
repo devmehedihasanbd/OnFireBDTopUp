@@ -11,6 +11,8 @@ import {
 import { getSettings } from "@/lib/settings";
 import { formatTaka } from "@/lib/orders";
 import { getCurrentCustomer } from "@/lib/customer-session";
+import { getDb } from "@/lib/db";
+import { getWalletBalance } from "@/lib/wallet";
 
 /** Per-pack SEO title/description (reference pages have none of our
  *  branding — these are original). */
@@ -102,6 +104,12 @@ export default async function TopupPage({
     getActivePackages(),
   ]);
 
+  // Wallet balance for the checkout payment choice (0 for guests —
+  // the wallet option is only offered to logged-in customers).
+  const db = getDb();
+  const walletBalance =
+    customer && db ? await getWalletBalance(db, customer.id) : 0;
+
   // Related packs: same category first, then the rest (never itself).
   const related = [
     ...allPacks.filter((p) => p.slug !== pack.slug && p.category === pack.category),
@@ -166,6 +174,8 @@ export default async function TopupPage({
             pack={pack}
             settings={settings}
             customerPhone={customer?.phone ?? null}
+            isLoggedIn={!!customer}
+            walletBalance={walletBalance}
           />
         </div>
       </div>
