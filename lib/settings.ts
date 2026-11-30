@@ -30,6 +30,10 @@ export interface StoreSettings {
   domain: string;
   /** Logo image (data-URL or https URL); empty = built-in flame mark. */
   logoImage: string;
+  /** Homepage hero banner — image empty = built-in fire-theme design. */
+  heroBannerImage: string;
+  heroBannerTitle: string;
+  heroBannerSubtitle: string;
   /** Contact */
   contactPhone: string;
   contactEmail: string;
@@ -50,6 +54,10 @@ export const DEFAULT_SETTINGS: StoreSettings = {
   storeTagline: "BD TopUp",
   domain: "onfirebdtopup.com",
   logoImage: "",
+  heroBannerImage: "",
+  heroBannerTitle: "ডায়মন্ড পৌঁছে যাবে কয়েক মিনিটে",
+  heroBannerSubtitle:
+    "শুধু আপনার Free Fire UID দিন — পাসওয়ার্ড কখনো লাগবে না। bKash, Nagad অথবা Rocket-এ পেমেন্ট করে ট্রানজাকশন আইডি দিন, ডায়মন্ড চলে যাবে আপনার অ্যাকাউন্টে।",
   contactPhone: "",
   contactEmail: "",
   telegramUrl: "",
@@ -123,6 +131,13 @@ export async function getSettings(): Promise<StoreSettings> {
     storeTagline: str(map, "store_tagline", d.storeTagline),
     domain: str(map, "domain", d.domain),
     logoImage: str(map, "logo_image", d.logoImage),
+    heroBannerImage: str(map, "hero_banner_image", d.heroBannerImage),
+    heroBannerTitle: str(map, "hero_banner_title", d.heroBannerTitle),
+    heroBannerSubtitle: str(
+      map,
+      "hero_banner_subtitle",
+      d.heroBannerSubtitle
+    ),
     contactPhone: str(map, "contact_phone", d.contactPhone),
     contactEmail: str(map, "contact_email", d.contactEmail),
     telegramUrl: str(map, "telegram_url", d.telegramUrl),

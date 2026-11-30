@@ -88,6 +88,43 @@ export default async function AdminSettingsPage() {
           />
         </label>
 
+        <fieldset className="rounded-xl border border-white/10 bg-stone-950/60 p-4">
+          <legend className="px-2 text-sm font-bold text-white">
+            হোমপেজ ব্যানার
+          </legend>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <label className="block text-sm sm:col-span-2">
+              <span className="text-stone-400">ব্যানার ছবি (URL বা data-URL)</span>
+              <input
+                name="hero_banner_image"
+                defaultValue={settings.heroBannerImage}
+                placeholder="খালি রাখলে আগুন-থিমের নিজস্ব ডিজাইন দেখাবে"
+                className="mt-1 w-full rounded-lg border border-white/15 bg-stone-950 px-3 py-2 text-white focus:border-orange-500 focus:outline-none"
+              />
+            </label>
+            <label className="block text-sm">
+              <span className="text-stone-400">ব্যানার শিরোনাম</span>
+              <input
+                name="hero_banner_title"
+                defaultValue={settings.heroBannerTitle}
+                className="mt-1 w-full rounded-lg border border-white/15 bg-stone-950 px-3 py-2 text-white focus:border-orange-500 focus:outline-none"
+              />
+            </label>
+            <label className="block text-sm">
+              <span className="text-stone-400">ব্যানার সংক্ষিপ্ত লেখা</span>
+              <input
+                name="hero_banner_subtitle"
+                defaultValue={settings.heroBannerSubtitle}
+                className="mt-1 w-full rounded-lg border border-white/15 bg-stone-950 px-3 py-2 text-white focus:border-orange-500 focus:outline-none"
+              />
+            </label>
+          </div>
+          <p className="mt-3 text-xs leading-relaxed text-stone-400">
+            খালি রাখলে আগুন-থিমের নিজস্ব ডিজাইন দেখাবে; ছবির URL বা data-URL
+            দিলে সেই ছবি ব্যানার হিসেবে দেখাবে।
+          </p>
+        </fieldset>
+
         <label className="block text-sm">
           <span className="text-stone-400">ফুটারে স্টোর সম্পর্কে</span>
           <textarea

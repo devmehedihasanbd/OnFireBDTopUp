@@ -10,7 +10,7 @@ export default function StoreLayout({ children }: { children: React.ReactNode })
     <div className="flex min-h-screen flex-col bg-[#0c0a09]">
       <Header />
       <NoticeBar />
-      <main className="flex-1 pb-16 md:pb-0">{children}</main>
+      <main className="flex-1 pb-20 md:pb-0">{children}</main>
       <Footer />
       <SupportFab />
       <MobileNav />

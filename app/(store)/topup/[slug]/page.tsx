@@ -140,7 +140,7 @@ export default async function TopupPage({
               </p>
             )}
             {pack.category === "AI" && (
-              <p className="mt-2 text-sm font-bold text-violet-300">
+              <p className="mt-2 text-sm font-bold text-amber-300">
                 🤖 ২০টি AI টুল · ৩০ দিনের অ্যাকসেস — ইমেইলে পাঠানো হবে
               </p>
             )}

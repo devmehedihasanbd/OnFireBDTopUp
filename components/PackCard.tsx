@@ -65,15 +65,15 @@ function SparkGlyph({ className = "h-5 w-5" }: { className?: string }) {
     <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
       <path
         d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z"
-        fill="#c4b5fd"
-        stroke="#8b5cf6"
+        fill="#fde68a"
+        stroke="#f59e0b"
         strokeWidth="0.8"
         strokeLinejoin="round"
       />
       <path
         d="M18.5 15l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9.9-2.6Z"
-        fill="#ddd6fe"
-        stroke="#8b5cf6"
+        fill="#fef3c7"
+        stroke="#f59e0b"
         strokeWidth="0.6"
         strokeLinejoin="round"
       />
