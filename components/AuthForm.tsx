@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import Link from "next/link";
 
 /** Shared phone + password form for login and register. */
@@ -10,7 +9,6 @@ export default function AuthForm({
 }: {
   mode: "login" | "register";
 }) {
-  const router = useRouter();
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
@@ -59,8 +57,10 @@ export default function AuthForm({
         setError(data.error ?? "কিছু একটা ভুল হয়েছে — আবার চেষ্টা করুন।");
         return;
       }
-      router.push("/account");
-      router.refresh();
+      // Full page load so the freshly-set session cookie is sent with
+      // the request: router.push() + router.refresh() raced and could
+      // leave the user on /login even though login had succeeded.
+      window.location.href = "/account";
     } catch {
       setError("নেটওয়ার্ক সমস্যা হয়েছে — আবার চেষ্টা করুন।");
     } finally {

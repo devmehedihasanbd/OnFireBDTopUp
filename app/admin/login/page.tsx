@@ -1,11 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import FlameMark from "@/components/FlameMark";
 
 export default function AdminLoginPage() {
-  const router = useRouter();
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -25,8 +23,10 @@ export default function AdminLoginPage() {
         setError(data.error ?? "লগইন করা যায়নি।");
         return;
       }
-      router.push("/admin");
-      router.refresh();
+      // Full page load so the freshly-set admin session cookie is sent
+      // with the request: router.push() + router.refresh() raced and
+      // could leave the user on /admin/login after a successful login.
+      window.location.href = "/admin";
     } catch {
       setError("নেটওয়ার্ক সমস্যা হয়েছে — আবার চেষ্টা করুন।");
     } finally {
