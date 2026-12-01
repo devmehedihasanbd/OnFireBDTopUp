@@ -11,6 +11,7 @@
 import { revalidatePath } from "next/cache";
 import { getDb } from "@/lib/db";
 import { requireAdminApi } from "@/lib/admin-auth";
+import { hashPassword } from "@/lib/customer-auth";
 import type { OrderStatus, PaymentStatus, TransactionStatus, PackageCategory } from "@prisma/client";
 
 function noDb() {
@@ -290,5 +291,41 @@ export async function deletePackage(id: string) {
     return;
   } catch {
     return;
+  }
+}
+
+export type ResetCustomerPasswordState = { ok: boolean; error?: string };
+
+/** Reset a customer's login password from the admin panel.
+ *  The new password is hashed with the same PBKDF2 helper as
+ *  registration; the plain password is never stored or logged. */
+export async function resetCustomerPassword(
+  _prev: ResetCustomerPasswordState,
+  form: FormData
+): Promise<ResetCustomerPasswordState> {
+  if (!(await authed())) {
+    return { ok: false, error: "অনুমতি নেই — আবার লগইন করুন।" };
+  }
+  const db = getDb();
+  if (!db) return { ok: false, error: "ডাটাবেস সংযুক্ত নেই।" };
+  const customerId = String(form.get("customerId") ?? "").trim();
+  const password = String(form.get("password") ?? "");
+  const confirm = String(form.get("confirmPassword") ?? "");
+  if (!customerId) return { ok: false, error: "কাস্টমার পাওয়া যায়নি।" };
+  if (password.length < 6) {
+    return { ok: false, error: "পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।" };
+  }
+  if (password !== confirm) {
+    return { ok: false, error: "দুটি পাসওয়ার্ড মিলছে না — আবার লিখুন।" };
+  }
+  try {
+    await db.customer.update({
+      where: { id: customerId },
+      data: { passwordHash: hashPassword(password) },
+    });
+    revalidatePath("/admin/customers");
+    return { ok: true };
+  } catch {
+    return { ok: false, error: "পাসওয়ার্ড বদলানো যায়নি — আবার চেষ্টা করুন।" };
   }
 }

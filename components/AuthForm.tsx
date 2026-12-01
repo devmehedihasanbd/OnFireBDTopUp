@@ -14,6 +14,7 @@ export default function AuthForm({
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
@@ -32,6 +33,10 @@ export default function AuthForm({
       setError("পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।");
       return;
     }
+    if (mode === "register" && password !== confirmPassword) {
+      setError("দুটি পাসওয়ার্ড মিলছে না — আবার লিখুন।");
+      return;
+    }
     if (mode === "login" && !password) {
       setError("পাসওয়ার্ড দিন।");
       return;
@@ -42,7 +47,9 @@ export default function AuthForm({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          ...(mode === "register" ? { name: name.trim() } : {}),
+          ...(mode === "register"
+            ? { name: name.trim(), confirmPassword }
+            : {}),
           phone: phone.trim(),
           password,
         }),
@@ -105,6 +112,21 @@ export default function AuthForm({
           className="w-full rounded-xl border border-slate-300 bg-slate-100 px-4 py-3 text-slate-900 placeholder:text-slate-400 focus:border-brand-500 focus:outline-none"
         />
       </div>
+      {!isLogin && (
+        <div>
+          <label htmlFor="confirmPassword" className="mb-1 block text-sm font-bold text-slate-800">
+            পাসওয়ার্ড আবার লিখুন <span className="text-brand-500">*</span>
+          </label>
+          <input
+            id="confirmPassword"
+            type="password"
+            value={confirmPassword}
+            onChange={(e) => setConfirmPassword(e.target.value)}
+            placeholder="উপরের পাসওয়ার্ডটি আবার লিখুন"
+            className="w-full rounded-xl border border-slate-300 bg-slate-100 px-4 py-3 text-slate-900 placeholder:text-slate-400 focus:border-brand-500 focus:outline-none"
+          />
+        </div>
+      )}
 
       {error && (
         <p className="rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-600">

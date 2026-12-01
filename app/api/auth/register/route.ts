@@ -30,6 +30,8 @@ export async function POST(req: Request) {
   const name = typeof b.name === "string" ? b.name.trim() : "";
   const phone = normalizePhone(typeof b.phone === "string" ? b.phone : "");
   const password = typeof b.password === "string" ? b.password : "";
+  const confirmPassword =
+    typeof b.confirmPassword === "string" ? b.confirmPassword : "";
 
   if (name.length < 2) {
     return NextResponse.json({ error: "আপনার নাম দিন।" }, { status: 400 });
@@ -43,6 +45,12 @@ export async function POST(req: Request) {
   if (password.length < 6) {
     return NextResponse.json(
       { error: "পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।" },
+      { status: 400 }
+    );
+  }
+  if (password !== confirmPassword) {
+    return NextResponse.json(
+      { error: "দুটি পাসওয়ার্ড মিলছে না — আবার লিখুন।" },
       { status: 400 }
     );
   }
