@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import type { Pack } from "@/lib/packages";
+import { BEST_DEAL_IMAGE } from "@/lib/images/best-deal";
 import { formatTaka } from "@/lib/orders";
 
 /**
@@ -145,7 +146,7 @@ export default function FlashSaleSection({
                 >
                   <div className="relative aspect-square w-full overflow-hidden bg-slate-100">
                     <Image
-                      src="https://chortopup.net/uploads/media/235/beast-deal-20261019.jpg"
+                      src={BEST_DEAL_IMAGE}
                       alt={pack.name}
                       fill
                       unoptimized

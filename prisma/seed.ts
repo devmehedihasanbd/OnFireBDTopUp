@@ -499,23 +499,22 @@ const SETTINGS: Record<string, string> = {
   store_tagline: "BD TopUp",
   domain: "onfirebdtopup.com",
   logo_image: "",
-  /* Contact — the owner's own public contact details, as shown on his
-   * first store (chortopup.net). */
-  contact_phone: "+8801981921521",
-  contact_email: "chortopup@gmail.com",
-  telegram_url: "https://t.me/chortopup1",
+  /* Contact — empty until the owner fills in his own details from
+   *  /admin/settings (phone, email, Telegram link, support hours). */
+  contact_phone: "",
+  contact_email: "",
+  telegram_url: "",
   facebook_url: "",
-  support_hours: "9AM - 12 PM",
+  support_hours: "",
   /* Flash-sale end time (ISO datetime). Empty = no flash sale. */
   flash_sale_ends_at: "",
   footer_about:
     "On Fire — বাংলাদেশের গেমারদের জন্য দ্রুত ও নিরাপদ Free Fire ডায়মন্ড টপ-আপ। শুধু আপনার UID দিন, পাসওয়ার্ড কখনো লাগবে না।",
-  /* Payment numbers — the owner's own numbers, published by his
-   * first store's public payment-methods endpoint (bKash auto-pay
-   * and Nagad share the same number). */
-  payment_bkash_number: "01353633069",
-  payment_nagad_number: "01353633069",
-  payment_rocket_number: "01934736166",
+  /* Payment numbers — empty until the owner fills them in from
+   *  /admin/payments. */
+  payment_bkash_number: "",
+  payment_nagad_number: "",
+  payment_rocket_number: "",
   payment_bkash_active: "true",
   payment_nagad_active: "true",
   payment_rocket_active: "true",

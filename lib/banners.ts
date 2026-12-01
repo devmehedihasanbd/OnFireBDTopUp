@@ -1,15 +1,24 @@
 /* ------------------------------------------------------------------ */
 /*  Homepage banner slider — slides come from the Banner table         */
 /*  (managed in /admin/banners). When no active banner exists, the     */
-/*  built-in original fire-theme slides below are shown, so the home   */
-/*  never looks empty.                                                 */
+/*  built-in slides below are shown, so the home never looks empty.    */
+/*                                                                     */
+/*  Exactly TWO default slides, like the reference slider — the        */
+/*  owner's own banner artwork from his first store, embedded as       */
+/*  data URIs (lib/images/banner-*.ts) so they ship with the code.     */
+/*  Slide 1 links to the packs; slide 2 is the Telegram-channel       */
+/*  banner — it has NO link until the owner adds his own Telegram      */
+/*  channel in /admin (the reference's own channel link is never       */
+/*  used). Replace both from /admin/banners when he gives new ones.    */
 /* ------------------------------------------------------------------ */
 
 import type { PrismaClient } from "@prisma/client";
+import { BANNER_1_IMAGE } from "./images/banner-1";
+import { BANNER_2_IMAGE } from "./images/banner-2";
 
 export interface BannerSlide {
   id: string;
-  /** Image data-URL or https URL; "" = built-in fire-theme design. */
+  /** Image data-URL or https URL; "" = built-in text-card design. */
   image: string;
   title: string;
   subtitle: string;
@@ -17,29 +26,22 @@ export interface BannerSlide {
   link: string;
 }
 
-/** Built-in slides — original On Fire copy, never the reference site's. */
+/** Built-in slides — the owner's own banner artwork. */
 export const DEFAULT_BANNERS: BannerSlide[] = [
   {
     id: "default-welcome",
-    image: "",
+    image: BANNER_1_IMAGE,
     title: "On Fire-এ স্বাগতম",
     subtitle:
       "Free Fire ডায়মন্ড টপ-আপ — শুধু UID দিন, পাসওয়ার্ড কখনো লাগবে না।",
-    link: "#topup",
+    link: "/#topup",
   },
   {
-    id: "default-level-up",
-    image: "",
-    title: "Level Up Pass",
-    subtitle: "৬–৩০ লেভেল — ডায়মন্ড + টিকিট, মাত্র ৳৩৮ থেকে।",
-    link: "/#cat-pass",
-  },
-  {
-    id: "default-first-time",
-    image: "",
-    title: "প্রথমবারের বিশেষ অফার",
-    subtitle: "৩০৫০ ডায়মন্ড মাত্র ৳১,০৯৯ — একটি UID দিয়ে মাত্র একবার।",
-    link: "/topup/first-time-offer-3050-diamonds",
+    id: "default-gift",
+    image: BANNER_2_IMAGE,
+    title: "Free Gift — সকল অফার",
+    subtitle: "সকল অফার সম্পর্কে জানতে আমাদের চ্যানেলে জয়েন করুন।",
+    link: "",
   },
 ];
 

@@ -19,11 +19,10 @@ import { getDb } from "@/lib/db";
 import { getWalletBalance } from "@/lib/wallet";
 
 /**
- * Top-up pages — one page per category (like the reference
- * chortopup.net/topup/*): a package selector listing the category's
- * packs, then the 3-step flow (Select Package → Account Info →
- * Payment Method). The old per-pack URLs (/topup/25-diamonds etc.)
- * keep working unchanged.
+ * Top-up pages — one page per category: a package selector listing
+ * the category's packs, then the 3-step flow (Select Package →
+ * Account Info → Payment Method). The old per-pack URLs
+ * (/topup/25-diamonds etc.) keep working unchanged.
  */
 
 export async function generateMetadata({

@@ -103,15 +103,27 @@ label {
   animation: float-soft 6s ease-in-out infinite;
 }
 
-/* notice ticker keyframes removed — the notice is a static card
- * (the reference's marquee rule is overridden to `animation: none`
- * by its own later stylesheet, so the live reference notice is
- * static too). */
+/* notice ticker — right-to-left scrolling marquee (the owner's
+ * instruction): the admin's sentences slide one after another and
+ * loop from the start. The track holds two copies of the text and
+ * animates to -50% for a seamless loop. */
+@keyframes notice-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+.animate-notice-marquee {
+  animation: notice-marquee 30s linear infinite;
+}
 
 @media (prefers-reduced-motion: reduce) {
   .animate-hero-copy,
   .animate-brand-glow,
-  .animate-float-soft {
+  .animate-float-soft,
+  .animate-notice-marquee {
     animation: none;
   }
   html {

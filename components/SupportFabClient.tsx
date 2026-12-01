@@ -37,7 +37,7 @@ export default function SupportFabClient({
   const [open, setOpen] = useState(false);
 
   return (
-    <div className="fixed bottom-20 right-4 z-40 flex flex-col items-end gap-3 md:bottom-6">
+    <div className="fixed bottom-24 right-4 z-40 flex flex-col items-end gap-3">
       {open && (
         <div className="w-64 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl">
           <p className="border-b border-slate-100 px-4 py-3 text-sm font-black text-slate-900">
@@ -64,23 +64,41 @@ export default function SupportFabClient({
                 </span>
               </a>
             ) : (
-              <Link
-                href={contactHref}
-                className="flex items-center gap-3 rounded-xl px-3 py-2.5 transition hover:bg-slate-50"
+              /* Telegram link not set yet — the option stays visible
+                 but disabled until the owner adds his link in /admin. */
+              <span
+                aria-disabled="true"
+                className="flex cursor-not-allowed items-center gap-3 rounded-xl px-3 py-2.5 opacity-60"
               >
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-500 text-white">
-                  <HeadsetGlyph className="h-5 w-5" />
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-500 text-white">
+                  <TelegramGlyph />
                 </span>
                 <span className="min-w-0">
                   <span className="block text-sm font-bold text-slate-900">
-                    Contact Support
+                    Telegram Group
                   </span>
                   <span className="block truncate text-xs text-slate-500">
-                    Message us — offers &amp; support
+                    শীঘ্রই আসছে
                   </span>
                 </span>
-              </Link>
+              </span>
             )}
+            <Link
+              href={contactHref}
+              className="flex items-center gap-3 rounded-xl px-3 py-2.5 transition hover:bg-slate-50"
+            >
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-500 text-white">
+                <HeadsetGlyph className="h-5 w-5" />
+              </span>
+              <span className="min-w-0">
+                <span className="block text-sm font-bold text-slate-900">
+                  Contact Support
+                </span>
+                <span className="block truncate text-xs text-slate-500">
+                  Message us — offers &amp; support
+                </span>
+              </span>
+            </Link>
           </div>
         </div>
       )}

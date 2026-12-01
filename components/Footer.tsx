@@ -2,17 +2,17 @@ import Link from "next/link";
 import { getSettings } from "@/lib/settings";
 
 /**
- * Footer — dark navy (#0A142F), like the reference. The reference
- * keeps its whole Contact & Support block in the footer (not as a
- * separate homepage section): the three channel buttons, then the
- * STAY CONNECTED / OUR MOBILE APP / SUPPORT CENTER panels, then the
- * info-page links and copyright. Telegram Group and Telegram Channel
- * both point at the same Telegram URL, exactly as on the reference
- * (it has only one Telegram link in its settings).
+ * Footer — dark navy (#0A142F). The whole Contact & Support block
+ * lives in the footer (not as a separate homepage section): the
+ * channel buttons, then the STAY CONNECTED / OUR MOBILE APP /
+ * SUPPORT CENTER panels, then the info-page links and copyright.
+ * Telegram Group and Telegram Channel both point at the same
+ * Telegram URL when one is set in /admin; until then the buttons
+ * stay visible but disabled ("শীঘ্রই আসছে").
  */
 export default async function Footer() {
   const settings = await getSettings();
-  const telegramHref = settings.telegramUrl || "/page/contact-us";
+  const telegramHref = settings.telegramUrl;
   const telegramExternal = Boolean(settings.telegramUrl);
 
   return (
@@ -24,24 +24,41 @@ export default async function Footer() {
           Pick a channel — we will reply as fast as we can
         </p>
         <div className="mt-4 flex flex-wrap gap-3">
-          <a
-            href={telegramHref}
-            {...(telegramExternal
-              ? { target: "_blank", rel: "noreferrer" }
-              : {})}
-            className="rounded-full bg-[#3f87d6] px-5 py-2.5 text-sm font-bold text-white shadow transition hover:brightness-110"
-          >
-            ✈ Telegram Group
-          </a>
-          <a
-            href={telegramHref}
-            {...(telegramExternal
-              ? { target: "_blank", rel: "noreferrer" }
-              : {})}
-            className="rounded-full bg-[#5aa1dc] px-5 py-2.5 text-sm font-bold text-white shadow transition hover:brightness-110"
-          >
-            📣 Telegram Channel
-          </a>
+          {telegramExternal ? (
+            <>
+              <a
+                href={telegramHref}
+                target="_blank"
+                rel="noreferrer"
+                className="rounded-full bg-[#3f87d6] px-5 py-2.5 text-sm font-bold text-white shadow transition hover:brightness-110"
+              >
+                ✈ Telegram Group
+              </a>
+              <a
+                href={telegramHref}
+                target="_blank"
+                rel="noreferrer"
+                className="rounded-full bg-[#5aa1dc] px-5 py-2.5 text-sm font-bold text-white shadow transition hover:brightness-110"
+              >
+                📣 Telegram Channel
+              </a>
+            </>
+          ) : (
+            <>
+              <span
+                aria-disabled="true"
+                className="cursor-not-allowed rounded-full bg-[#3f87d6] px-5 py-2.5 text-sm font-bold text-white opacity-60"
+              >
+                ✈ Telegram Group · শীঘ্রই আসছে
+              </span>
+              <span
+                aria-disabled="true"
+                className="cursor-not-allowed rounded-full bg-[#5aa1dc] px-5 py-2.5 text-sm font-bold text-white opacity-60"
+              >
+                📣 Telegram Channel · শীঘ্রই আসছে
+              </span>
+            </>
+          )}
           {settings.contactEmail && (
             <a
               href={`mailto:${settings.contactEmail}`}

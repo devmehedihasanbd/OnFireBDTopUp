@@ -2,12 +2,11 @@ import { getSettings } from "@/lib/settings";
 import NoticeBarClient from "./NoticeBarClient";
 
 /**
- * Notice bar under the header — STATIC, like the reference (no
- * sliding ticker). The admin sets the sentences in /admin/settings
- * (one per line); they are shown in white on a navy bar with a violet
- * "Notice" pill and a close (✕) button that hides it for the session.
- * (The reference's marquee rule is overridden to `animation: none` by
- * its own later stylesheet — the live reference notice is static.)
+ * Notice bar under the header — a RIGHT-TO-LEFT scrolling ticker
+ * (the owner's instruction): the admin sets the sentences in
+ * /admin/settings (one per line); they slide one after another and
+ * loop. Navy bar, violet "Notice" pill, white text, close (✕)
+ * button that hides it for the session.
  */
 export default async function NoticeBar() {
   const settings = await getSettings();

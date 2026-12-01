@@ -631,10 +631,10 @@ export async function getComingSoonPackages(): Promise<Pack[]> {
 }
 
 /* ------------------------------------------------------------------ */
-/*  Category top-up pages — one page per category, like the reference  */
-/*  (chortopup.net/topup/*). The homepage tiles and OFFER cards link   */
-/*  here; each page lists its packs with a package selector, and the   */
-/*  existing OrderForm handles the rest (UID, payment, submit).        */
+/*  Category top-up pages — one page per category. The homepage tiles  */
+/*  and OFFER cards link here; each page lists its packs with a        */
+/*  package selector, and the existing OrderForm handles the rest       */
+/*  (UID, payment, submit).                                            */
 /* ------------------------------------------------------------------ */
 
 export interface CategoryPageDef {
@@ -660,60 +660,66 @@ export interface CategoryPageDef {
   image: string;
 }
 
-/* Tile/offer photos are the owner's own assets, served from his first
- * site's live URLs — the GitHub snapshot push cannot carry binary
- * (JPEG) files, so the photos load from chortopup.net for now. Local
- * copies of the same files are kept in public/images/tiles/ and
- * public/images/offers/ as backup; switch these back to local paths
- * once a binary-capable push route exists. */
+/* Tile/offer photos are the owner's own store artwork, embedded as
+ * data URIs (lib/images/*) so they ship with the code — the snapshot
+ * push cannot carry binary (JPEG) files. Originals are kept in
+ * public/images/tiles/ and public/images/offers/ as backup. */
+import { UID_TOP_UP_IMAGE } from "./images/uid-top-up";
+import { LEVEL_UP_PASS_IMAGE } from "./images/level-up-pass";
+import { WEEKLY_MONTHLY_IMAGE } from "./images/weekly-monthly";
+import { WEEKLY_LITE_IMAGE } from "./images/weekly-lite";
+import { FF_LIKE_IMAGE } from "./images/ff-like";
+import { FIRST_TIME_OFFER_IMAGE } from "./images/first-time-offer";
+import { BEST_DEAL_IMAGE } from "./images/best-deal";
+
 export const CATEGORY_PAGES: Record<string, CategoryPageDef> = {
   "uid-top-up": {
     title: "UID TOP UP",
     description:
       "Free Fire ডায়মন্ড টপ-আপ — শুধু UID দিন, পাসওয়ার্ড লাগবে না।",
     categories: ["DIAMOND"],
-    /* The reference UID page also lists Weekly ৳150 + Monthly ৳730
+    /* The UID page also lists Weekly ৳150 + Monthly ৳730
      * after the diamond packs. */
     extraSlugs: ["weekly-membership", "monthly-membership"],
-    image: "https://chortopup.net/uploads/media/205/01KAHCAZ6CHGQH9EC5XFE7B43X.jpg",
+    image: UID_TOP_UP_IMAGE,
   },
   "level-up-pass": {
     title: "Level Up Pass",
     description:
       "Level Up Pass — লেভেল অনুযায়ী ডায়মন্ড + টিকিট। শুধু Bangladesh সার্ভারের আইডিতে প্রযোজ্য।",
     categories: ["PASS"],
-    image: "https://chortopup.net/uploads/media/214/01KAKH821GRDVX344F83M4ECMH.jpg",
+    image: LEVEL_UP_PASS_IMAGE,
   },
   "weekly-monthly": {
     title: "Weekly & Monthly",
     description:
       "Weekly ও Monthly মেম্বারশিপ — প্রতিদিন ডায়মন্ড ও পুরস্কার।",
     categories: ["WEEKLY", "MONTHLY"],
-    /* The reference page does not list Weekly Lite (own page) or the
+    /* This page does not list Weekly Lite (own page) or the
      * UID page's Weekly ৳150 / Monthly ৳730 packs. */
     excludeSlugs: ["weekly-lite", "weekly-membership", "monthly-membership"],
-    image: "https://chortopup.net/uploads/media/215/01KAKH9WE34SBZEMCRGEGV3BCB.jpg",
+    image: WEEKLY_MONTHLY_IMAGE,
   },
   "weekly-lite": {
     title: "Weekly Lite",
     description: "৭ দিনের Weekly Lite মেম্বারশিপ — প্রতিদিন ডায়মন্ড ও পুরস্কার।",
     categories: ["WEEKLY"],
     slugs: ["weekly-lite"],
-    image: "https://chortopup.net/uploads/media/216/01KAKHBXM7T9S3MKXPFMTJ6RGZ.jpg",
+    image: WEEKLY_LITE_IMAGE,
   },
   "ff-like": {
     title: "FF Like",
     description:
       "FF Like আপনার Free Fire প্রোফাইলে যাবে — এটি ডায়মন্ড নয়, শুধু প্রোফাইল লাইক।",
     categories: ["LIKE"],
-    image: "https://chortopup.net/uploads/media/218/01KAKHJ9CTQ7YKP868KDQ23YMP.jpg",
+    image: FF_LIKE_IMAGE,
   },
   "first-time-offer": {
     title: "First Time Offer",
     description:
       "প্রথমবারের অর্ডারে বিশেষ অফার — একটি UID দিয়ে মাত্র একবার নেওয়া যাবে।",
     categories: ["OFFER"],
-    image: "https://chortopup.net/uploads/media/237/first-time-offer.jpg",
+    image: FIRST_TIME_OFFER_IMAGE,
   },
   "ai-premium-pack": {
     title: "AI Premium Pack",
@@ -728,7 +734,7 @@ export const CATEGORY_PAGES: Record<string, CategoryPageDef> = {
       "প্রতি ডায়মন্ডে সবচেয়ে কম দামের প্যাকগুলো — সেরা ডিলগুলো এক জায়গায়।",
     categories: ["DIAMOND"],
     bestDeals: true,
-    image: "https://chortopup.net/uploads/media/235/beast-deal-20261019.jpg",
+    image: BEST_DEAL_IMAGE,
   },
 };
 

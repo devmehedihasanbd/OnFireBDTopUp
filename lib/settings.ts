@@ -41,7 +41,7 @@ export interface StoreSettings {
   contactEmail: string;
   telegramUrl: string;
   facebookUrl: string;
-  /** Support hours shown in Contact & Support, e.g. "9AM - 12 PM". */
+  /** Support hours shown in Contact & Support, e.g. "সকাল ১০টা – রাত ১০টা". */
   supportHours: string;
   footerAbout: string;
   /** Flash-sale end time (ISO datetime, e.g. 2026-12-05T23:59:00+06:00).
@@ -68,22 +68,22 @@ export const DEFAULT_SETTINGS: StoreSettings = {
   noticeItems: [
     "অর্ডার করা যায় ২৪ ঘণ্টা — কোনো সমস্যা হলে সাপোর্টে মেসেজ করুন।",
   ],
-  /* Contact — the owner's own public contact details, as shown on his
-   *  first store (chortopup.net). */
-  contactPhone: "+8801981921521",
-  contactEmail: "chortopup@gmail.com",
-  telegramUrl: "https://t.me/chortopup1",
+  /* Contact — empty until the owner fills in his own details from
+   *  /admin/settings (phone, email, Telegram link, support hours). */
+  contactPhone: "",
+  contactEmail: "",
+  telegramUrl: "",
   facebookUrl: "",
-  supportHours: "9AM - 12 PM",
+  supportHours: "",
   footerAbout:
     "On Fire — বাংলাদেশের গেমারদের জন্য দ্রুত ও নিরাপদ Free Fire ডায়মন্ড টপ-আপ। শুধু আপনার UID দিন, পাসওয়ার্ড কখনো লাগবে না।",
   flashSaleEndsAt: "",
-  /* Payment numbers — the owner's own numbers, published by his
-   * first store's public payment-methods endpoint (bKash auto-pay
-   * and Nagad share the same number). */
-  paymentBkashNumber: "01353633069",
-  paymentNagadNumber: "01353633069",
-  paymentRocketNumber: "01934736166",
+  /* Payment numbers — empty until the owner fills them in from
+   *  /admin/payments. The methods stay visible as options; the
+   *  checkout shows "নম্বর শীঘ্রই আসছে" until a number is set. */
+  paymentBkashNumber: "",
+  paymentNagadNumber: "",
+  paymentRocketNumber: "",
   paymentBkashActive: true,
   paymentNagadActive: true,
   paymentRocketActive: true,

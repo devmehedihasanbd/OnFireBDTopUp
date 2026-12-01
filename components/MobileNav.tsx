@@ -50,10 +50,11 @@ function PlusIcon({ className = "h-[26px] w-[26px]" }: { className?: string }) {
 }
 
 /**
- * Mobile-only bottom navigation (like the reference): a flat white
- * bar with 5 items — Home / My Orders / Add Money (raised purple +
- * circle in the centre) / Wallet / Profile. The current page's item
- * is purple; the rest are slate grey. Hidden on desktop.
+ * Bottom navigation — ALWAYS visible, fixed to the bottom of the
+ * viewport on every storefront page and every screen size: 5 items —
+ * Home / My Orders / Add Money (raised purple + circle in the
+ * centre) / Wallet / Profile. The current page's item is purple;
+ * the rest are slate grey.
  */
 const ITEMS = [
   { href: "/", label: "Home", icon: HomeIcon, centre: false },
@@ -71,7 +72,7 @@ export default function MobileNav() {
   return (
     <nav
       aria-label="মোবাইল নেভিগেশন"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 backdrop-blur md:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 backdrop-blur"
     >
       <ul className="grid grid-cols-5">
         {ITEMS.map((item) =>

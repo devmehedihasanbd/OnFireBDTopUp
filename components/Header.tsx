@@ -18,10 +18,10 @@ function WalletGlyph({ className = "h-5 w-5" }: { className?: string }) {
 }
 
 /**
- * Site header (light theme, like the reference): translucent white
- * bar, On Fire flame logo on the left, nav links (Home / Free Fire
- * Top Up / My Orders / Add Money / Support → Telegram) in the middle;
- * on the right the wallet balance option is ALWAYS in the same spot.
+ * Site header (light theme): translucent white bar, On Fire flame
+ * logo on the left, nav links (Home / Free Fire Top Up / My Orders /
+ * Add Money / Support) in the middle; on the right the wallet
+ * balance option is ALWAYS in the same spot.
  * Logged in: a white pill with a purple wallet icon and the ৳ amount
  * (৳0 when empty) linking to /transactions, plus the customer's
  * circular profile picture (emerald fallback with their initial, like

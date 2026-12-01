@@ -63,7 +63,7 @@ export default async function AdminSettingsPage() {
             <input
               name="telegram_url"
               defaultValue={settings.telegramUrl}
-              placeholder="https://t.me/..."
+              placeholder="Telegram চ্যানেল/গ্রুপের লিংক পেস্ট করুন"
               className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 focus:border-brand-500 focus:outline-none"
             />
           </label>
@@ -81,7 +81,7 @@ export default async function AdminSettingsPage() {
             <input
               name="support_hours"
               defaultValue={settings.supportHours}
-              placeholder="9AM - 12 PM"
+              placeholder="যেমন: সকাল ১০টা – রাত ১০টা"
               className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 focus:border-brand-500 focus:outline-none"
             />
           </label>

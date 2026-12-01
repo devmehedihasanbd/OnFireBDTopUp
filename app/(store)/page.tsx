@@ -12,18 +12,26 @@ import { getDb } from "@/lib/db";
 import { getSettings } from "@/lib/settings";
 import { formatTaka, formatRelativeTime } from "@/lib/orders";
 
+import { UID_TOP_UP_IMAGE } from "@/lib/images/uid-top-up";
+import { LEVEL_UP_PASS_IMAGE } from "@/lib/images/level-up-pass";
+import { WEEKLY_MONTHLY_IMAGE } from "@/lib/images/weekly-monthly";
+import { WEEKLY_LITE_IMAGE } from "@/lib/images/weekly-lite";
+import { FF_LIKE_IMAGE } from "@/lib/images/ff-like";
+import { FIRST_TIME_OFFER_IMAGE } from "@/lib/images/first-time-offer";
+import { BEST_DEAL_IMAGE } from "@/lib/images/best-deal";
+
 /* ------------------------------------------------------------------ */
-/*  Homepage — same order and shape as the reference (chortopup.net):  */
-/*  banner slider → quick chips → FLASH SALE → OFFER (photo cards) →   */
-/*  Free Fire (photo tiles) → Latest Orders (real orders only) →       */
-/*  Reviews (hidden until real reviews exist) → Contact & Support.     */
-/*  No pack grid on the homepage — packs live on the category pages.   */
+/*  Homepage — banner slider → quick chips → FLASH SALE → OFFER        */
+/*  (photo cards) → Free Fire (photo tiles) → Latest Orders (real      */
+/*  orders only) → Reviews (hidden until real reviews exist) →        */
+/*  Contact & Support. No pack grid on the homepage — packs live on    */
+/*  the category pages.                                                */
 /* ------------------------------------------------------------------ */
 
 const OFFER_CARDS: { href: string; image: string; label: string }[] = [
   {
     href: "/topup/first-time-offer",
-    image: "https://chortopup.net/uploads/media/237/first-time-offer.jpg",
+    image: FIRST_TIME_OFFER_IMAGE,
     label: "First Time Offer",
   },
   {
@@ -33,7 +41,7 @@ const OFFER_CARDS: { href: string; image: string; label: string }[] = [
   },
   {
     href: "/topup/best-deals",
-    image: "https://chortopup.net/uploads/media/235/beast-deal-20261019.jpg",
+    image: BEST_DEAL_IMAGE,
     label: "Best Deals",
   },
 ];
@@ -41,27 +49,27 @@ const OFFER_CARDS: { href: string; image: string; label: string }[] = [
 const FREE_FIRE_TILES: { href: string; image: string; label: string }[] = [
   {
     href: "/topup/uid-top-up",
-    image: "https://chortopup.net/uploads/media/205/01KAHCAZ6CHGQH9EC5XFE7B43X.jpg",
+    image: UID_TOP_UP_IMAGE,
     label: "UID TOP UP",
   },
   {
     href: "/topup/level-up-pass",
-    image: "https://chortopup.net/uploads/media/214/01KAKH821GRDVX344F83M4ECMH.jpg",
+    image: LEVEL_UP_PASS_IMAGE,
     label: "Level Up Pass",
   },
   {
     href: "/topup/weekly-monthly",
-    image: "https://chortopup.net/uploads/media/215/01KAKH9WE34SBZEMCRGEGV3BCB.jpg",
+    image: WEEKLY_MONTHLY_IMAGE,
     label: "Weekly & Monthly",
   },
   {
     href: "/topup/weekly-lite",
-    image: "https://chortopup.net/uploads/media/216/01KAKHBXM7T9S3MKXPFMTJ6RGZ.jpg",
+    image: WEEKLY_LITE_IMAGE,
     label: "Weekly Lite",
   },
   {
     href: "/topup/ff-like",
-    image: "https://chortopup.net/uploads/media/218/01KAKHJ9CTQ7YKP868KDQ23YMP.jpg",
+    image: FF_LIKE_IMAGE,
     label: "FF Like",
   },
 ];
@@ -131,7 +139,7 @@ export default async function HomePage() {
     }
   }
 
-  const telegramHref = settings.telegramUrl || "/page/contact-us";
+  const telegramHref = settings.telegramUrl;
   const telegramExternal = Boolean(settings.telegramUrl);
 
   return (
@@ -142,49 +150,67 @@ export default async function HomePage() {
       {/* ---------- Quick chips — solid filled pills, like the reference ---------- */}
       <section className="mx-auto max-w-6xl px-4 pt-4">
         <div className="grid grid-cols-3 gap-2 sm:gap-3">
-          <a
-            href={telegramHref}
-            {...(telegramExternal
-              ? { target: "_blank", rel: "noreferrer" }
-              : {})}
-            className="flex items-center gap-2 rounded-[10px] bg-[#229ed9] py-1.5 pl-1.5 pr-3 text-white shadow-[0_6px_14px_-8px_rgba(15,23,42,0.45)] transition hover:-translate-y-0.5 sm:py-2 sm:pl-2 sm:pr-4"
-          >
-            <span className="flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-full bg-white text-base text-[#229ed9]">
-              ✈
+          {telegramExternal ? (
+            <a
+              href={telegramHref}
+              target="_blank"
+              rel="noreferrer"
+              className="flex items-center gap-2 rounded-2xl bg-[#229ed9] py-2.5 pl-2.5 pr-3 text-white shadow-[0_6px_14px_-8px_rgba(15,23,42,0.45)] transition hover:-translate-y-0.5 sm:gap-2.5 sm:py-3 sm:pl-3 sm:pr-4"
+            >
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-lg text-[#229ed9]">
+                ✈
+              </span>
+              <span className="text-left leading-tight">
+                <small className="block text-[11px] font-medium text-white/80">
+                  Support
+                </small>
+                <span className="block text-base font-extrabold">Telegram</span>
+              </span>
+            </a>
+          ) : (
+            /* Telegram link not set yet — the option stays visible but
+               links nowhere until the owner adds his link in /admin. */
+            <span
+              aria-disabled="true"
+              className="flex cursor-not-allowed items-center gap-2 rounded-2xl bg-[#229ed9] py-2.5 pl-2.5 pr-3 text-white opacity-60 shadow-[0_6px_14px_-8px_rgba(15,23,42,0.45)] sm:gap-2.5 sm:py-3 sm:pl-3 sm:pr-4"
+            >
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-lg text-[#229ed9]">
+                ✈
+              </span>
+              <span className="text-left leading-tight">
+                <small className="block text-[11px] font-medium text-white/80">
+                  শীঘ্রই আসছে
+                </small>
+                <span className="block text-base font-extrabold">Telegram</span>
+              </span>
             </span>
-            <span className="text-left leading-tight">
-              <small className="block text-[10px] font-medium text-white/80">
-                Support
-              </small>
-              <span className="block text-sm font-extrabold">Telegram</span>
-            </span>
-          </a>
+          )}
           <Link
             href="/add-funds"
-            className="flex items-center gap-2 rounded-[10px] bg-gradient-to-br from-[#8b5cf6] to-[#ec4899] py-1.5 pl-1.5 pr-3 text-white shadow-[0_6px_14px_-8px_rgba(15,23,42,0.45)] transition hover:-translate-y-0.5 sm:py-2 sm:pl-2 sm:pr-4"
+            className="flex items-center gap-2 rounded-2xl bg-gradient-to-br from-[#8b5cf6] to-[#ec4899] py-2.5 pl-2.5 pr-3 text-white shadow-[0_6px_14px_-8px_rgba(15,23,42,0.45)] transition hover:-translate-y-0.5 sm:gap-2.5 sm:py-3 sm:pl-3 sm:pr-4"
           >
-            <span className="flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-full bg-white text-base font-black text-[#8b5cf6]">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-xl font-black text-[#8b5cf6]">
               +
             </span>
             <span className="text-left leading-tight">
-              <small className="block text-[10px] font-medium text-white/80">
+              <small className="block text-[11px] font-medium text-white/80">
                 Wallet
               </small>
-              <span className="block text-sm font-extrabold">Add Money</span>
+              <span className="block text-base font-extrabold">Add Money</span>
             </span>
           </Link>
           <Link
             href="/orders"
-            className="flex items-center gap-2 rounded-[10px] bg-[#25b865] py-1.5 pl-1.5 pr-3 text-white shadow-[0_6px_14px_-8px_rgba(15,23,42,0.45)] transition hover:-translate-y-0.5 sm:py-2 sm:pl-2 sm:pr-4"
+            className="flex items-center gap-2 rounded-2xl bg-[#25b865] py-2.5 pl-2.5 pr-3 text-white shadow-[0_6px_14px_-8px_rgba(15,23,42,0.45)] transition hover:-translate-y-0.5 sm:gap-2.5 sm:py-3 sm:pl-3 sm:pr-4"
           >
-            <span className="flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-full bg-white text-base text-[#25b865]">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-lg text-[#25b865]">
               🛍
             </span>
             <span className="text-left leading-tight">
-              <small className="block text-[10px] font-medium text-white/80">
+              <small className="block text-[11px] font-medium text-white/80">
                 My
               </small>
-              <span className="block text-sm font-extrabold">Orders</span>
+              <span className="block text-base font-extrabold">Orders</span>
             </span>
           </Link>
         </div>
