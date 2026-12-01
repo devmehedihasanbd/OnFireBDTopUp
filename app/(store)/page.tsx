@@ -147,70 +147,83 @@ export default async function HomePage() {
       {/* ---------- Banner slider (admin-managed, /admin/banners) ---------- */}
       <BannerSlider slides={slides} />
 
-      {/* ---------- Quick chips — solid filled pills, like the reference ---------- */}
+      {/* ---------- Quick chips — reference-exact (chortopup .es-chip):
+          grid 3 cols, 6px gap; chip: 7px gap, 6px/8px/6px/6px padding,
+          14px radius; icon 26px circle; bold 12.5px / small 10px,
+          line-height 1.1. Desktop: icon 30px, bold 14.5px, gap 9px.
+          The old 40px icon + 16px text cramped the labels (Telegram
+          clipped) — that is what the user flagged. ---------- */}
       <section className="mx-auto max-w-6xl px-4 pt-4">
-        <div className="grid grid-cols-3 gap-2 sm:gap-3">
+        <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
           {telegramExternal ? (
             <a
               href={telegramHref}
               target="_blank"
               rel="noreferrer"
-              className="flex items-center gap-2 rounded-2xl bg-[#229ed9] py-2.5 pl-2.5 pr-3 text-white shadow-[0_6px_14px_-8px_rgba(15,23,42,0.45)] transition hover:-translate-y-0.5 sm:gap-2.5 sm:py-3 sm:pl-3 sm:pr-4"
+              className="flex items-center gap-[7px] rounded-[14px] bg-[#229ed9] py-1.5 pl-1.5 pr-2 text-white shadow-[0_6px_14px_-8px_rgba(15,23,42,0.45)] transition hover:-translate-y-0.5 sm:gap-[9px] sm:py-1.5 sm:pl-1.5 sm:pr-4"
             >
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-lg text-[#229ed9]">
-                ✈
+              <span className="flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-full bg-white text-[#229ed9] sm:h-[30px] sm:w-[30px]">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className="h-[14px] w-[14px] sm:h-[15px] sm:w-[15px]">
+                  <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z" />
+                </svg>
               </span>
-              <span className="text-left leading-tight">
-                <small className="block text-[11px] font-medium text-white/80">
+              <span className="text-left leading-[1.1]">
+                <small className="block text-[10px] font-semibold text-white/85">
                   Support
                 </small>
-                <span className="block text-base font-extrabold">Telegram</span>
+                <span className="block text-[12.5px] font-extrabold sm:text-[14.5px]">Telegram</span>
               </span>
             </a>
           ) : (
             /* Telegram link not set yet — the option stays visible but
-               links nowhere until the owner adds his link in /admin. */
+               links nowhere until the owner adds his link in /admin.
+               Labels stay exactly "Support / Telegram" like the
+               reference; only the link is empty (dimmed). */
             <span
               aria-disabled="true"
-              className="flex cursor-not-allowed items-center gap-2 rounded-2xl bg-[#229ed9] py-2.5 pl-2.5 pr-3 text-white opacity-60 shadow-[0_6px_14px_-8px_rgba(15,23,42,0.45)] sm:gap-2.5 sm:py-3 sm:pl-3 sm:pr-4"
+              className="flex cursor-not-allowed items-center gap-[7px] rounded-[14px] bg-[#229ed9] py-1.5 pl-1.5 pr-2 text-white opacity-60 shadow-[0_6px_14px_-8px_rgba(15,23,42,0.45)] sm:gap-[9px] sm:py-1.5 sm:pl-1.5 sm:pr-4"
             >
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-lg text-[#229ed9]">
-                ✈
+              <span className="flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-full bg-white text-[#229ed9] sm:h-[30px] sm:w-[30px]">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className="h-[14px] w-[14px] sm:h-[15px] sm:w-[15px]">
+                  <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z" />
+                </svg>
               </span>
-              <span className="text-left leading-tight">
-                <small className="block text-[11px] font-medium text-white/80">
-                  শীঘ্রই আসছে
+              <span className="text-left leading-[1.1]">
+                <small className="block text-[10px] font-semibold text-white/85">
+                  Support
                 </small>
-                <span className="block text-base font-extrabold">Telegram</span>
+                <span className="block text-[12.5px] font-extrabold sm:text-[14.5px]">Telegram</span>
               </span>
             </span>
           )}
           <Link
             href="/add-funds"
-            className="flex items-center gap-2 rounded-2xl bg-gradient-to-br from-[#8b5cf6] to-[#ec4899] py-2.5 pl-2.5 pr-3 text-white shadow-[0_6px_14px_-8px_rgba(15,23,42,0.45)] transition hover:-translate-y-0.5 sm:gap-2.5 sm:py-3 sm:pl-3 sm:pr-4"
+            className="flex items-center gap-[7px] rounded-[14px] bg-gradient-to-br from-[#8b5cf6] to-[#ec4899] py-1.5 pl-1.5 pr-2 text-white shadow-[0_6px_14px_-8px_rgba(15,23,42,0.45)] transition hover:-translate-y-0.5 sm:gap-[9px] sm:py-1.5 sm:pl-1.5 sm:pr-4"
           >
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-xl font-black text-[#8b5cf6]">
+            <span className="flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-full bg-white text-[13px] font-black text-[#8b5cf6] sm:h-[30px] sm:w-[30px] sm:text-[15px]">
               +
             </span>
-            <span className="text-left leading-tight">
-              <small className="block text-[11px] font-medium text-white/80">
+            <span className="text-left leading-[1.1]">
+              <small className="block text-[10px] font-semibold text-white/85">
                 Wallet
               </small>
-              <span className="block text-base font-extrabold">Add Money</span>
+              <span className="block text-[12.5px] font-extrabold sm:text-[14.5px]">Add Money</span>
             </span>
           </Link>
           <Link
             href="/orders"
-            className="flex items-center gap-2 rounded-2xl bg-[#25b865] py-2.5 pl-2.5 pr-3 text-white shadow-[0_6px_14px_-8px_rgba(15,23,42,0.45)] transition hover:-translate-y-0.5 sm:gap-2.5 sm:py-3 sm:pl-3 sm:pr-4"
+            className="flex items-center gap-[7px] rounded-[14px] bg-[#25b865] py-1.5 pl-1.5 pr-2 text-white shadow-[0_6px_14px_-8px_rgba(15,23,42,0.45)] transition hover:-translate-y-0.5 sm:gap-[9px] sm:py-1.5 sm:pl-1.5 sm:pr-4"
           >
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-lg text-[#25b865]">
-              🛍
+            <span className="flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-full bg-white text-[#25b865] sm:h-[30px] sm:w-[30px]">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="h-[15px] w-[15px] sm:h-[17px] sm:w-[17px]">
+                <path d="M15.75 10.5V6a3.75 3.75 0 1 0-7.5 0v4.5m11.356-1.993 1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 0 1-1.12-1.243l1.264-12A1.125 1.125 0 0 1 5.513 7.5h12.974c.576 0 1.059.435 1.119 1.007Z" />
+              </svg>
             </span>
-            <span className="text-left leading-tight">
-              <small className="block text-[11px] font-medium text-white/80">
+            <span className="text-left leading-[1.1]">
+              <small className="block text-[10px] font-semibold text-white/85">
                 My
               </small>
-              <span className="block text-base font-extrabold">Orders</span>
+              <span className="block text-[12.5px] font-extrabold sm:text-[14.5px]">Orders</span>
             </span>
           </Link>
         </div>

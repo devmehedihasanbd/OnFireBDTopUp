@@ -11,10 +11,12 @@ const AUTO_ADVANCE_MS = 30_000;
 const SWIPE_THRESHOLD_PX = 50;
 
 /**
- * Homepage banner slider — wide and short, like the reference
- * (2:1 on mobile, 2.4:1 on desktop). Auto-slides every 30 seconds;
- * the user can also move manually with the prev/next arrows, the
- * dot indicators, or a swipe on mobile. Loops back to the first
+ * Homepage banner slider — exactly the reference slider's shape:
+ * aspect-ratio 2010/782 (≈2.57:1), 12px corners, no border.
+ * The old 2:1 mobile aspect + 180px min-height made the banner
+ * ~30% too tall on phones. Auto-slides every 30 seconds; the user
+ * can also move manually with the prev/next arrows, the dot
+ * indicators, or a swipe on mobile. Loops back to the first
  * banner after the last one.
  *
  * Photo slides show ONLY the image (no text overlay, no dark scrim)
@@ -58,11 +60,11 @@ export default function BannerSlider({ slides }: { slides: BannerSlide[] }) {
   return (
     <section
       aria-label="ব্যানার"
-      className="mx-auto max-w-6xl px-4 pt-4"
+      className="group mx-auto max-w-6xl px-4 pt-4"
       onTouchStart={onTouchStart}
       onTouchEnd={onTouchEnd}
     >
-      <div className="relative aspect-[2/1] min-h-[180px] overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm sm:aspect-[2.4/1]">
+      <div className="relative aspect-[2010/782] overflow-hidden rounded-xl bg-[#e9edf5] shadow-sm">
         {slides.map((slide, i) => {
           const active = i === index;
           const ctaLabel = slide.link === "#topup" ? "প্যাক দেখুন" : "এখনই দেখুন";
@@ -169,7 +171,7 @@ export default function BannerSlider({ slides }: { slides: BannerSlide[] }) {
               type="button"
               onClick={goPrev}
               aria-label="আগের ব্যানার"
-              className="absolute left-3 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white text-xl font-black text-slate-700 shadow-md transition hover:bg-brand-50 hover:text-brand-600"
+              className="absolute left-3 top-1/2 z-10 flex h-[34px] w-[34px] -translate-y-1/2 items-center justify-center rounded-full bg-white/85 text-xl font-black text-slate-700 shadow-md transition hover:bg-brand-50 hover:text-brand-600 [@media(hover:hover)]:opacity-0 [@media(hover:none)]:hidden group-hover:opacity-100"
             >
               ‹
             </button>
@@ -177,7 +179,7 @@ export default function BannerSlider({ slides }: { slides: BannerSlide[] }) {
               type="button"
               onClick={goNext}
               aria-label="পরের ব্যানার"
-              className="absolute right-3 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white text-xl font-black text-slate-700 shadow-md transition hover:bg-brand-50 hover:text-brand-600"
+              className="absolute right-3 top-1/2 z-10 flex h-[34px] w-[34px] -translate-y-1/2 items-center justify-center rounded-full bg-white/85 text-xl font-black text-slate-700 shadow-md transition hover:bg-brand-50 hover:text-brand-600 [@media(hover:hover)]:opacity-0 [@media(hover:none)]:hidden group-hover:opacity-100"
             >
               ›
             </button>
@@ -191,7 +193,7 @@ export default function BannerSlider({ slides }: { slides: BannerSlide[] }) {
                   aria-current={i === index}
                   className={`h-2.5 rounded-full transition-all ${
                     i === index
-                      ? "w-7 bg-brand-500"
+                      ? "w-[22px] bg-brand-500"
                       : "w-2.5 bg-slate-300 hover:bg-slate-400"
                   }`}
                 />
