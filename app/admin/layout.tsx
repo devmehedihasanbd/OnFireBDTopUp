@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { requireAdmin } from "@/lib/admin-auth";
 import FlameMark from "@/components/FlameMark";
 
 const NAV = [
@@ -12,12 +11,11 @@ const NAV = [
   { href: "/admin/settings", label: "Settings" },
 ];
 
-export default async function AdminLayout({
+export default function AdminLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  await requireAdmin();
   return (
     <div className="flex min-h-screen bg-[#f4f8fb] text-slate-900">
       <aside className="flex w-56 shrink-0 flex-col border-r border-slate-200 bg-white p-4">
