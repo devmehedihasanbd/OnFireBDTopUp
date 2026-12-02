@@ -6,6 +6,7 @@ import OrderForm from "@/components/OrderForm";
 import CategoryTopupForm from "@/components/CategoryTopupForm";
 import PackCard from "@/components/PackCard";
 import {
+  AI_TOOLS,
   getPackageBySlug,
   getActivePackages,
   CATEGORY_PAGES,
@@ -86,6 +87,27 @@ const COMMON_RULES: string[] = [
   "কোনো সমস্যা হলে ৩ দিনের মধ্যে অর্ডার নম্বরসহ সাপোর্টে জানান। অর্ডার বাতিল হলে কারণ অর্ডার হিস্টোরিতে দেখা যায়।",
 ];
 
+/* The reference's own related-item lists. Most categories point to
+ * related categories on the reference; the two overrides below are
+ * reference-exact: the First-Time Offer page shows Best Deals only,
+ * and the Best Deals page shows First Time Offer only. */
+const RELATED_OVERRIDES: Record<string, string[]> = {
+  "first-time-offer": ["best-deals"],
+  "best-deals": ["first-time-offer"],
+};
+
+/* Level Up Pass per-level rewards (reference-exact) — each level is
+ * ordered separately; one order does NOT give all levels' diamonds. */
+const LEVEL_UP_TABLE = [
+  { level: "Level 6", diamonds: 120, tickets: "3🎟️" },
+  { level: "Level 10", diamonds: 200, tickets: "3🎟️" },
+  { level: "Level 15", diamonds: 200, tickets: "3🎟️" },
+  { level: "Level 20", diamonds: 200, tickets: "3🎟️" },
+  { level: "Level 25", diamonds: 200, tickets: "3🎟️" },
+  { level: "Level 30", diamonds: 350, tickets: "5🎟️" },
+];
+const LEVEL_UP_TOTAL = LEVEL_UP_TABLE.reduce((n, row) => n + row.diamonds, 0);
+
 const CATEGORY_RULES: Partial<Record<Pack["category"], string[]>> = {
   LIKE: [
     "FF Like আপনার Free Fire প্রোফাইলে যাবে — এটি ডায়মন্ড নয়, ডায়মন্ডের মতো খরচ করা যাবে না।",
@@ -93,13 +115,19 @@ const CATEGORY_RULES: Partial<Record<Pack["category"], string[]>> = {
     "ভুল UID দিলে লাইক অন্য অ্যাকাউন্টে গেলে তার দায় আমাদের নয় — অর্ডারের আগে UID ভালো করে মিলিয়ে নিন।",
   ],
   PASS: [
-    "Level Up Pass শুধু একবারই নেওয়া যায় — একই আইডিতে দ্বিতীয়বার নেওয়া যাবে না।",
-    "প্রত্যেক লেভেলের (৬, ১০, ১৫, ২০, ২৫, ৩০) জন্য আলাদা করে অর্ডার করতে হবে।",
-    "আইডির লেভেল যতটুকু, ততটুকু লেভেলের পাসই অর্ডার করা যাবে — বেশি লেভেলের পাস লেভেল বাড়ার পর নিতে পারবেন।",
+    "শুধু মাত্র Bangladesh সার্ভার এর মধ্যে নিতে পারবেন।",
+    "যারা আগে ৩০ লেভেল পর্যন্ত ৮০০ ডায়মন্ড এর Level Up Pass নিয়েছেন, তারা আর নিতে পারবেন না।",
+    "একটা আইডিতে একবারই নিতে পারবেন, একবার নেওয়া হলে, ভবিষ্যতে সেই একই আইডিতে আর নিতে পারবেন না।",
+    "নতুন Level Up Pass প্রত্যেক লেভেলের (LV.6, 10, 15, 20, 25, 30) জন্য আলাদা করে অর্ডার করতে হবে। আগের মত একটা অর্ডার করে, সবগুলো লেভেলের জন্য ডায়মন্ড পাবেন না।",
+    "আপনার আইডির লেভেল বেশি হলে কম লেভেল এর জন্য অর্ডার করা যাবে যদি আগে সেটা না নেওয়া হয়ে থাকে। কিন্তু, আইডির লেভেল কম হলে বেশি লেভেল এর জন্য আগে থেকেই অর্ডার করতে পারবেন না। লেভেল বাড়লে সেটা অর্ডার করতে পারবেন। উদাহরণঃ যদি আইডি লেভেল 9 থাকে, তাহলে 6 লেভেলের লেভেল আপ পাস না নিয়ে থাকলে সেটা অর্ডার করতে পারেন, কিন্তু 10 লেভেলের জন্য অর্ডার করা যাবে না। 10 Level এ যাওয়ার পরেই সেটা অর্ডার করা যাবে।",
   ],
   OFFER: [
-    "এই অফারটি শুধুমাত্র প্রথমবার কেনাকাটা করা কাস্টমারদের জন্য।",
+    "এই অফারটি শুধুমাত্র প্রথমবার কেনাকাটা করা ইউজারদের জন্য।",
     "একটি Free Fire UID দিয়ে এই অফারটি মাত্র একবার নেওয়া যাবে।",
+    "একই UID দিয়ে দ্বিতীয়বার অর্ডার করা যাবে না।",
+    "UID সঠিকভাবে দেওয়া জরুরি; ভুল UID-এর কারণে ডায়মন্ড না পৌঁছালে দায় প্রতিষ্ঠানের নয়।",
+    "ডেলিভারি সময় সাধারণত ৫–৩০ মিনিট (সর্বোচ্চ ২৪ ঘণ্টা)।",
+    "যেকোনো সমস্যায় সাপোর্টে যোগাযোগ করুন।",
   ],
 };
 
@@ -148,9 +176,12 @@ export default async function TopupPage({
 
     const category = packs[0].category;
     const rules = rulesForCategory(category);
-    const otherCategories = Object.entries(CATEGORY_PAGES).filter(
-      ([key]) => key !== slug
-    );
+    const overrideKeys = RELATED_OVERRIDES[slug];
+    const otherCategories = overrideKeys
+      ? overrideKeys
+          .map((key) => [key, CATEGORY_PAGES[key]] as const)
+          .filter(([, other]) => other)
+      : Object.entries(CATEGORY_PAGES).filter(([key]) => key !== slug);
 
     return (
       <div className="mx-auto max-w-3xl px-4 py-8">
@@ -178,6 +209,14 @@ export default async function TopupPage({
             <p className="mt-1 text-sm leading-relaxed text-slate-500">
               {def.description}
             </p>
+            <p className="mt-3 flex flex-wrap gap-2">
+              <span className="rounded-full bg-sky-500/10 px-2.5 py-1 text-xs font-bold text-sky-600">
+                💎 Game Top Up
+              </span>
+              <span className="rounded-full bg-amber-500/10 px-2.5 py-1 text-xs font-bold text-amber-600">
+                ⚡ Instant
+              </span>
+            </p>
             <p className="mt-2 text-xs font-semibold text-emerald-600">
               ⚡ দ্রুত ডেলিভারি · পাসওয়ার্ড লাগবে না
             </p>
@@ -192,13 +231,87 @@ export default async function TopupPage({
             customerPhone={customer?.phone ?? null}
             isLoggedIn={!!customer}
             walletBalance={walletBalance}
+            uidWarning={
+              slug === "first-time-offer"
+                ? "Ei offer ekta Player ID / UID diye sudhu ekbar e neya jabe."
+                : undefined
+            }
           />
         </div>
 
+        {/* AI Premium: the full list of 20 tools in the pack. */}
+        {category === "AI" && (
+          <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <h2 className="text-base font-black text-slate-900">
+              AI Premium Pack — ২০টি AI টুল
+            </h2>
+            <p className="mt-1 text-sm text-slate-500">
+              একটি প্যাকে ৩০ দিনের জন্য নিচের সবগুলো টুলের অ্যাকসেস থাকবে।
+            </p>
+            <ul className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
+              {AI_TOOLS.map((tool) => (
+                <li
+                  key={tool}
+                  className="rounded-xl bg-slate-100 px-3 py-2 text-sm font-bold text-slate-700"
+                >
+                  ✨ {tool}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        {/* Level Up Pass: per-level diamond + ticket table. */}
+        {slug === "level-up-pass" && (
+          <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <h2 className="text-base font-black text-slate-900">
+              Level Up Pass — প্রতি লেভেলের পুরস্কার
+            </h2>
+            <p className="mt-1 text-sm text-slate-500">
+              প্রত্যেক লেভেলের জন্য আলাদা করে অর্ডার করতে হবে — একটি অর্ডারে
+              সব লেভেলের ডায়মন্ড পাওয়া যাবে না।
+            </p>
+            <table className="mt-3 w-full text-sm">
+              <thead>
+                <tr className="border-b border-slate-200 text-left text-slate-500">
+                  <th className="py-2 pr-2 font-bold">লেভেল</th>
+                  <th className="py-2 pr-2 font-bold">ডায়মন্ড</th>
+                  <th className="py-2 font-bold">টিকিট</th>
+                </tr>
+              </thead>
+              <tbody>
+                {LEVEL_UP_TABLE.map((row) => (
+                  <tr key={row.level} className="border-b border-slate-100">
+                    <td className="py-2 pr-2 font-bold text-slate-900">
+                      {row.level}
+                    </td>
+                    <td className="py-2 pr-2 text-slate-700">
+                      💎 {row.diamonds} Diamond
+                    </td>
+                    <td className="py-2 text-slate-700">{row.tickets}</td>
+                  </tr>
+                ))}
+                <tr className="font-black">
+                  <td className="py-2 pr-2 text-slate-900">TOTAL</td>
+                  <td className="py-2 pr-2 text-brand-600">
+                    💎 {LEVEL_UP_TOTAL} Diamond
+                  </td>
+                  <td className="py-2 text-slate-700" />
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        )}
+
         <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
           <h2 className="text-base font-black text-slate-900">
-            অর্ডারের নিয়মাবলি
+            {slug === "first-time-offer"
+              ? "First Time Offer – নিয়মাবলী"
+              : "অর্ডারের নিয়মাবলি"}
           </h2>
+          {slug === "first-time-offer" && (
+            <p className="mt-1 text-sm text-slate-500">Terms & Conditions</p>
+          )}
           <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-relaxed text-slate-600">
             {rules.map((rule) => (
               <li key={rule}>{rule}</li>
@@ -312,12 +425,24 @@ export default async function TopupPage({
             customerPhone={customer?.phone ?? null}
             isLoggedIn={!!customer}
             walletBalance={walletBalance}
+            uidWarning={
+              pack.category === "OFFER"
+                ? "Ei offer ekta Player ID / UID diye sudhu ekbar e neya jabe."
+                : undefined
+            }
           />
         </div>
       </div>
 
       <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <h2 className="text-lg font-black text-slate-900">অর্ডারের নিয়মাবলি</h2>
+        <h2 className="text-lg font-black text-slate-900">
+          {pack.category === "OFFER"
+            ? "First Time Offer – নিয়মাবলী"
+            : "অর্ডারের নিয়মাবলি"}
+        </h2>
+        {pack.category === "OFFER" && (
+          <p className="mt-1 text-sm text-slate-500">Terms & Conditions</p>
+        )}
         <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-relaxed text-slate-600">
           {rules.map((rule) => (
             <li key={rule}>{rule}</li>

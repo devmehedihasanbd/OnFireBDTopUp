@@ -19,6 +19,15 @@ export function formatTaka(amount: number): string {
   return `৳${amount.toLocaleString("en-IN")}`;
 }
 
+/** Stock line for pack cards, exactly like the reference:
+ *  9246 → "✓ 9.2k avail.", 670 → "✓ 670 avail.".
+ *  Returns null when out of stock (the caller shows "Out of Stock"). */
+export function formatStock(stock: number): string | null {
+  if (stock <= 0) return null;
+  if (stock >= 1000) return `✓ ${(stock / 1000).toFixed(1)}k avail.`;
+  return `✓ ${stock} avail.`;
+}
+
 export function formatDateTime(d: Date | string): string {
   const date = typeof d === "string" ? new Date(d) : d;
   return date.toLocaleString("en-GB", {

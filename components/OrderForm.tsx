@@ -38,6 +38,9 @@ interface Props {
   isLoggedIn: boolean;
   /** Current wallet balance in whole taka (0 for guests). */
   walletBalance: number;
+  /** Yellow warning shown above the UID field (First-Time Offer:
+   *  one UID = one use). */
+  uidWarning?: string;
 }
 
 export default function OrderForm({
@@ -46,6 +49,7 @@ export default function OrderForm({
   customerPhone,
   isLoggedIn,
   walletBalance,
+  uidWarning,
 }: Props) {
   // AI packs are delivered by email, not by Free Fire UID — the form
   // asks for an email address instead of a UID (and no nickname).
@@ -65,13 +69,58 @@ export default function OrderForm({
     paidByWallet?: boolean;
   } | null>(null);
   const [copied, setCopied] = useState(false);
+  // Coupon code — validated server-side; the discount is a percent of
+  // the subtotal and is re-checked at order time. Empty until the
+  // owner creates codes from /admin/promos.
+  const [couponCode, setCouponCode] = useState("");
+  const [appliedPromo, setAppliedPromo] = useState<{
+    code: string;
+    discountPercent: number;
+  } | null>(null);
+  const [couponError, setCouponError] = useState("");
+  const [applyingCoupon, setApplyingCoupon] = useState(false);
 
   const paymentsReady = hasAnyPaymentNumber(settings);
   const selectedNumber = paymentNumber(settings, method);
   const anyMethodActive = PAYMENT_METHODS.some((m) =>
     paymentActive(settings, m.key)
   );
-  const total = pack.price * quantity;
+  const subtotal = pack.price * quantity;
+  const discount = appliedPromo
+    ? Math.floor((subtotal * appliedPromo.discountPercent) / 100)
+    : 0;
+  const total = subtotal - discount;
+
+  async function applyCoupon() {
+    const code = couponCode.trim().toUpperCase();
+    if (!code) {
+      setCouponError("কুপন কোড দিন।");
+      return;
+    }
+    setCouponError("");
+    setApplyingCoupon(true);
+    try {
+      const res = await fetch("/api/promos/validate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code, total: subtotal }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setCouponError(data.error ?? "কুপন কোডটি সঠিক নয়।");
+        setAppliedPromo(null);
+        return;
+      }
+      setAppliedPromo({
+        code: data.code,
+        discountPercent: data.discountPercent,
+      });
+    } catch {
+      setCouponError("নেটওয়ার্ক সমস্যা হয়েছে — আবার চেষ্টা করুন।");
+    } finally {
+      setApplyingCoupon(false);
+    }
+  }
 
   /** Two ways to pay: from the wallet balance, or instantly via
    *  bKash/Nagad/Rocket Send Money. The wallet option is only
@@ -150,6 +199,7 @@ export default function OrderForm({
           phone: phone.trim(),
           paymentMethod: payChoice === "wallet" ? "wallet" : method,
           transactionId: trx || undefined,
+          promoCode: appliedPromo?.code,
         }),
       });
       const data = await res.json();
@@ -239,6 +289,11 @@ export default function OrderForm({
         </div>
       ) : (
         <div>
+          {uidWarning && (
+            <p className="mb-3 rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-sm leading-relaxed text-amber-700">
+              ⚠ {uidWarning}
+            </p>
+          )}
           <label htmlFor="uid" className="mb-1 block text-sm font-bold text-slate-800">
             Free Fire UID <span className="text-brand-500">*</span>
           </label>
@@ -512,6 +567,58 @@ export default function OrderForm({
       </div>
       )}
 
+      {/* ---------- Coupon code — validated server-side; the discount
+          is a percent of the subtotal. No codes are built in — the
+          owner creates them from /admin/promos. ---------- */}
+      <div>
+        <div className="flex gap-2">
+          <input
+            id="coupon"
+            value={couponCode}
+            autoCapitalize="characters"
+            autoComplete="off"
+            spellCheck={false}
+            disabled={!!appliedPromo}
+            onChange={(e) =>
+              setCouponCode(e.target.value.replace(/[^A-Za-z0-9-]/g, "").toUpperCase())
+            }
+            placeholder="HAVE A COUPON CODE?"
+            className="min-w-0 flex-1 rounded-xl border border-dashed border-slate-300 bg-slate-100 px-4 py-3 font-mono uppercase text-slate-900 placeholder:text-slate-400 placeholder:normal-case focus:border-brand-500 focus:outline-none disabled:opacity-60"
+          />
+          {appliedPromo ? (
+            <button
+              type="button"
+              onClick={() => {
+                setAppliedPromo(null);
+                setCouponCode("");
+                setCouponError("");
+              }}
+              className="shrink-0 rounded-xl border border-slate-300 bg-slate-100 px-4 py-3 text-sm font-bold text-slate-600 hover:bg-slate-200"
+            >
+              ✕ বাতিল
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={applyCoupon}
+              disabled={applyingCoupon}
+              className="shrink-0 rounded-xl bg-brand-500 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-brand-500/25 transition hover:bg-brand-600 disabled:opacity-50"
+            >
+              🎟 Apply
+            </button>
+          )}
+        </div>
+        {appliedPromo && (
+          <p className="mt-2 rounded-lg bg-emerald-500/10 p-3 text-sm text-emerald-700">
+            ✓ কুপন প্রয়োগ হয়েছে — {appliedPromo.discountPercent}% ছাড়
+            ({formatTaka(discount)})।
+          </p>
+        )}
+        {couponError && (
+          <p className="mt-2 text-sm text-red-600">{couponError}</p>
+        )}
+      </div>
+
       {error && (
         <p className="rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-600">
           {error}
@@ -524,6 +631,14 @@ export default function OrderForm({
             {pack.name}
             {quantity > 1 && <span> × {quantity}</span>}
           </p>
+          {appliedPromo && (
+            <p className="text-sm text-slate-500">
+              <del>{formatTaka(subtotal)}</del>{" "}
+              <span className="font-bold text-emerald-600">
+                −{formatTaka(discount)} কুপন ছাড়
+              </span>
+            </p>
+          )}
           <p className="text-xl font-black text-brand-500">{formatTaka(total)}</p>
         </div>
         <button

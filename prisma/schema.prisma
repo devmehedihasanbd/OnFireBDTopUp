@@ -64,6 +64,14 @@ model Package {
   price     Int // whole taka (BDT)
   oldPrice  Int?
   badge     String?
+  /// Stock count, copied from the owner's first store. Shown on pack
+  /// cards as "✓ X avail."; 0 = out of stock (unselectable).
+  /// Editable from /admin/packages.
+  stock     Int             @default(0)
+  /// Best-Deals-only row: shown ONLY on /topup/best-deals, never on
+  /// the UID grid or other category pages. Best-deal rows carry their
+  /// own sale price + stock (e.g. 1240 ৳619 vs regular ৳710).
+  bestDeal  Boolean         @default(false)
   sortOrder Int             @default(0)
   active    Boolean         @default(true)
   createdAt DateTime        @default(now())
@@ -72,6 +80,20 @@ model Package {
   orders TopUpOrder[]
 
   @@index([category, active, sortOrder])
+}
+
+/// A coupon / promo code, created by the owner from /admin/promos.
+/// No codes are hardcoded anywhere — the checkout validates the code
+/// server-side (active + not expired) and applies the percent
+/// discount to the order total.
+model Promo {
+  id              String    @id @default(cuid())
+  code            String    @unique
+  discountPercent Int
+  active          Boolean   @default(true)
+  expiresAt       DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
 }
 
 /// A customer. Accounts are optional for ordering (guest orders keep
@@ -121,6 +143,10 @@ model TopUpOrder {
   transactionId String?
   status        OrderStatus   @default(PENDING)
   paymentStatus PaymentStatus @default(PENDING)
+  /// Coupon code applied at checkout (if any) + the taka discount it
+  /// gave. Recorded so the order total stays auditable.
+  promoCode     String?
+  discount      Int           @default(0)
   notes         String?
   createdAt     DateTime      @default(now())
   updatedAt     DateTime      @updatedAt

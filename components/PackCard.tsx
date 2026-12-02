@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Pack } from "@/lib/packages";
-import { formatTaka } from "@/lib/orders";
+import { formatTaka, formatStock } from "@/lib/orders";
 
 /** Small diamond glyph (original inline SVG). */
 function DiamondGlyph({ className = "h-5 w-5" }: { className?: string }) {
@@ -158,13 +158,29 @@ export default function PackCard({ pack }: { pack: Pack }) {
             </p>
           )}
           <p className="text-xl font-black text-brand-600">{formatTaka(pack.price)}</p>
+          {pack.stock <= 0 ? (
+            <p className="text-xs font-bold text-red-500">Out of Stock</p>
+          ) : (
+            (() => {
+              const line = formatStock(pack.stock);
+              return line ? (
+                <p className="text-xs font-bold text-emerald-600">{line}</p>
+              ) : null;
+            })()
+          )}
         </div>
-        <Link
-          href={`/topup/${pack.slug}`}
-          className="rounded-full bg-gradient-to-r from-brand-500 to-brand-700 px-4 py-2 text-sm font-bold text-white shadow-lg shadow-brand-500/25 transition hover:from-brand-600 hover:to-brand-700"
-        >
-          {ctaLabel(pack)}
-        </Link>
+        {pack.stock <= 0 ? (
+          <span className="cursor-not-allowed rounded-full bg-slate-200 px-4 py-2 text-sm font-bold text-slate-400">
+            স্টক নেই
+          </span>
+        ) : (
+          <Link
+            href={`/topup/${pack.slug}`}
+            className="rounded-full bg-gradient-to-r from-brand-500 to-brand-700 px-4 py-2 text-sm font-bold text-white shadow-lg shadow-brand-500/25 transition hover:from-brand-600 hover:to-brand-700"
+          >
+            {ctaLabel(pack)}
+          </Link>
+        )}
       </div>
     </div>
   );

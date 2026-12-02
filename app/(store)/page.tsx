@@ -99,9 +99,10 @@ export default async function HomePage() {
 
   const salePacks = flashSalePacks(packs);
 
-  // Recent COMPLETED orders only — real data from the database, with
-  // the customer's real name/avatar when the order has an account.
-  // Nothing is shown until real orders exist (no invented activity).
+  // Recent COMPLETED + PROCESSING orders — real data from the
+  // database, with the customer's real name/avatar when the order
+  // has an account. Nothing is shown until real orders exist
+  // (no invented activity).
   const db = getDb();
   const slides = await getBannerSlides(db);
   let recentOrders: {
@@ -109,13 +110,14 @@ export default async function HomePage() {
     packageName: string;
     price: number;
     createdAt: Date;
+    status: string;
     customerName: string | null;
     customerAvatar: string | null;
   }[] = [];
   if (db) {
     try {
       const rows = await db.topUpOrder.findMany({
-        where: { status: "COMPLETED" },
+        where: { status: { in: ["COMPLETED", "PENDING"] } },
         orderBy: { createdAt: "desc" },
         take: 10,
         select: {
@@ -123,6 +125,7 @@ export default async function HomePage() {
           packageName: true,
           price: true,
           createdAt: true,
+          status: true,
           customer: { select: { name: true, avatarImage: true } },
         },
       });
@@ -131,6 +134,7 @@ export default async function HomePage() {
         packageName: r.packageName,
         price: r.price,
         createdAt: r.createdAt,
+        status: r.status,
         customerName: r.customer?.name ?? null,
         customerAvatar: r.customer?.avatarImage ?? null,
       }));
@@ -280,7 +284,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* ---------- Latest Orders — real completed orders only ---------- */}
+      {/* ---------- Latest Orders — real completed + processing orders ---------- */}
       <section className="mx-auto max-w-6xl px-4 pt-8">
         <div className="rounded-2xl border border-slate-200 bg-white shadow-sm">
           <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
@@ -302,8 +306,7 @@ export default async function HomePage() {
           </div>
           {recentOrders.length === 0 ? (
             <p className="p-6 text-center text-sm text-slate-500">
-              এখনো কোনো সম্পন্ন অর্ডার নেই — প্রথম অর্ডারটি সম্পন্ন হলেই
-              এখানে দেখা যাবে।
+              এখনো কোনো অর্ডার নেই — প্রথম অর্ডারটি করলেই এখানে দেখা যাবে।
             </p>
           ) : (
             <ul className="divide-y divide-slate-100">
@@ -340,8 +343,14 @@ export default async function HomePage() {
                         </span>
                       </p>
                     </div>
-                    <span className="shrink-0 rounded-full bg-emerald-500/10 px-2.5 py-1 text-[11px] font-bold text-emerald-600">
-                      completed
+                    <span
+                      className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold ${
+                        o.status === "COMPLETED"
+                          ? "bg-emerald-500/10 text-emerald-600"
+                          : "bg-amber-500/10 text-amber-600"
+                      }`}
+                    >
+                      {o.status === "COMPLETED" ? "completed" : "processing"}
                     </span>
                   </li>
                 );

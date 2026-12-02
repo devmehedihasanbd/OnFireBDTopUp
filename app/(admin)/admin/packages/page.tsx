@@ -15,6 +15,18 @@ function PackageRow({ pack }: { pack: Pack }) {
           </span>
         </span>
         <span className="flex items-center gap-3">
+          <span className="text-xs font-bold text-slate-500">
+            {pack.stock <= 0 ? (
+              <span className="text-red-500">Out of Stock</span>
+            ) : (
+              `✓ ${pack.stock.toLocaleString("en-IN")} avail.`
+            )}
+          </span>
+          {pack.bestDeal && (
+            <span className="rounded-full bg-amber-500/15 px-2.5 py-0.5 text-xs font-bold text-amber-600">
+              Best Deal
+            </span>
+          )}
           <span className="font-black text-brand-500">{formatTaka(pack.price)}</span>
           <span
             className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${
@@ -107,6 +119,16 @@ function PackageRow({ pack }: { pack: Pack }) {
               className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 focus:border-brand-500 focus:outline-none"
             />
           </label>
+          <label className="block text-sm">
+            <span className="text-slate-500">স্টক (০ হলে Out of Stock দেখাবে)</span>
+            <input
+              name="stock"
+              type="number"
+              min={0}
+              defaultValue={pack.stock}
+              className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 focus:border-brand-500 focus:outline-none"
+            />
+          </label>
         </div>
         <label className="block text-sm">
           <span className="text-slate-500">বিবরণ</span>
@@ -125,6 +147,15 @@ function PackageRow({ pack }: { pack: Pack }) {
             className="h-4 w-4 accent-brand-500"
           />
           স্টোরে দেখাবে (চালু)
+        </label>
+        <label className="flex items-center gap-2 text-sm text-slate-600">
+          <input
+            type="checkbox"
+            name="bestDeal"
+            defaultChecked={pack.bestDeal}
+            className="h-4 w-4 accent-brand-500"
+          />
+          Best Deals পেজে দেখাবে (শুধু Best Deals তালিকায়)
         </label>
         <div className="flex gap-2">
           <button
@@ -221,6 +252,16 @@ export default async function AdminPackagesPage() {
                 className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 focus:border-brand-500 focus:outline-none"
               />
             </label>
+            <label className="block text-sm">
+              <span className="text-slate-500">স্টক (০ হলে Out of Stock দেখাবে)</span>
+              <input
+                name="stock"
+                type="number"
+                min={0}
+                defaultValue={0}
+                className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 focus:border-brand-500 focus:outline-none"
+              />
+            </label>
           </div>
           <label className="block text-sm">
             <span className="text-slate-500">বিবরণ</span>
@@ -233,6 +274,10 @@ export default async function AdminPackagesPage() {
           <label className="flex items-center gap-2 text-sm text-slate-600">
             <input type="checkbox" name="active" defaultChecked className="h-4 w-4 accent-brand-500" />
             স্টোরে দেখাবে (চালু)
+          </label>
+          <label className="flex items-center gap-2 text-sm text-slate-600">
+            <input type="checkbox" name="bestDeal" className="h-4 w-4 accent-brand-500" />
+            Best Deals পেজে দেখাবে (শুধু Best Deals তালিকায়)
           </label>
           <button
             type="submit"

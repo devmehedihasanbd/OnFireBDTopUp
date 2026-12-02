@@ -228,6 +228,8 @@ export async function createPackage(form: FormData) {
         price,
         oldPrice: Number(form.get("oldPrice")) || null,
         badge: String(form.get("badge") ?? "").trim() || null,
+        stock: Math.max(0, Math.floor(Number(form.get("stock")) || 0)),
+        bestDeal: form.get("bestDeal") ? true : false,
         sortOrder: Number(form.get("sortOrder")) || 0,
         active: form.get("active") ? true : false,
       },
@@ -261,6 +263,8 @@ export async function updatePackage(id: string, form: FormData) {
         price,
         oldPrice: Number(form.get("oldPrice")) || null,
         badge: String(form.get("badge") ?? "").trim() || null,
+        stock: Math.max(0, Math.floor(Number(form.get("stock")) || 0)),
+        bestDeal: form.get("bestDeal") ? true : false,
         sortOrder: Number(form.get("sortOrder")) || 0,
         active: form.get("active") ? true : false,
       },
@@ -327,5 +331,66 @@ export async function resetCustomerPassword(
     return { ok: true };
   } catch {
     return { ok: false, error: "পাসওয়ার্ড বদলানো যায়নি — আবার চেষ্টা করুন।" };
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/*  Promo (coupon) codes — created by the owner from /admin/promos.    */
+/*  Nothing is hardcoded: a code works only after the owner adds it.   */
+/* ------------------------------------------------------------------ */
+
+/** Create a new promo code. */
+export async function createPromo(form: FormData) {
+  if (!(await authed())) return;
+  const db = getDb();
+  if (!db) return;
+  const code = String(form.get("code") ?? "")
+    .trim()
+    .toUpperCase()
+    .replace(/[^A-Z0-9-]/g, "");
+  const discountPercent = Math.floor(Number(form.get("discountPercent")) || 0);
+  if (!code || discountPercent < 1 || discountPercent > 100) return;
+  const expiresRaw = String(form.get("expiresAt") ?? "").trim();
+  try {
+    await db.promo.create({
+      data: {
+        code,
+        discountPercent,
+        active: true,
+        expiresAt: expiresRaw ? new Date(expiresRaw) : null,
+      },
+    });
+    revalidatePath("/admin/promos");
+    return;
+  } catch {
+    return;
+  }
+}
+
+/** Turn a promo code on/off. */
+export async function togglePromo(id: string, active: boolean) {
+  if (!(await authed())) return;
+  const db = getDb();
+  if (!db) return;
+  try {
+    await db.promo.update({ where: { id }, data: { active } });
+    revalidatePath("/admin/promos");
+    return;
+  } catch {
+    return;
+  }
+}
+
+/** Delete a promo code (orders that used it keep their discount). */
+export async function deletePromo(id: string) {
+  if (!(await authed())) return;
+  const db = getDb();
+  if (!db) return;
+  try {
+    await db.promo.delete({ where: { id } });
+    revalidatePath("/admin/promos");
+    return;
+  } catch {
+    return;
   }
 }

@@ -5,6 +5,7 @@ import { newOrderNumber } from "@/lib/orders";
 import { getCurrentCustomer } from "@/lib/customer-session";
 import { getSettings, hasAnyPaymentNumber } from "@/lib/settings";
 import { isValidBdMobile, normalizePhone } from "@/lib/customer-auth";
+import { validatePromoCode } from "@/lib/promos";
 import type { PaymentMethod } from "@prisma/client";
 
 const METHODS: PaymentMethod[] = ["BKASH", "NAGAD", "ROCKET", "WALLET"];
@@ -51,6 +52,8 @@ export async function POST(req: Request) {
     typeof b.transactionId === "string"
       ? b.transactionId.trim().toUpperCase()
       : "";
+  const promoCodeRaw =
+    typeof b.promoCode === "string" ? b.promoCode : "";
 
   if (!packageSlug) {
     return NextResponse.json({ error: "প্যাক বেছে নিন।" }, { status: 400 });
@@ -68,6 +71,13 @@ export async function POST(req: Request) {
   if (!pack || !pack.active || pack.price <= 0) {
     return NextResponse.json(
       { error: "এই প্যাকটি এখন কেনা যাচ্ছে না।" },
+      { status: 400 }
+    );
+  }
+  // Out-of-stock packs cannot be ordered (also enforced in the UI).
+  if (pack.stock <= 0) {
+    return NextResponse.json(
+      { error: "এই প্যাকটি এখন স্টক নেই — পরে আবার চেষ্টা করুন।" },
       { status: 400 }
     );
   }
@@ -115,6 +125,42 @@ export async function POST(req: Request) {
     }
   }
 
+  // First-Time Offer: one UID = one use. Checked against real
+  // orders — a repeat order for the same UID is rejected.
+  if (pack.category === "OFFER" && playerUid) {
+    const prior = await db.topUpOrder.findFirst({
+      where: {
+        playerUid,
+        status: { not: "CANCELLED" },
+        package: { category: "OFFER" },
+      },
+      select: { id: true },
+    });
+    if (prior) {
+      return NextResponse.json(
+        {
+          error:
+            "এই UID দিয়ে First Time Offer আগেই নেওয়া হয়েছে — একটি UID দিয়ে এই অফারটি মাত্র একবার নেওয়া যাবে।",
+        },
+        { status: 400 }
+      );
+    }
+  }
+
+  // Coupon code: validated server-side (the form only previews it).
+  const subtotal = pack.price * quantity;
+  let discount = 0;
+  let promoCode: string | undefined;
+  if (promoCodeRaw.trim()) {
+    const check = await validatePromoCode(db, promoCodeRaw, subtotal);
+    if (!check.ok) {
+      return NextResponse.json({ error: check.error }, { status: 400 });
+    }
+    discount = check.discount;
+    promoCode = check.code;
+  }
+  const total = subtotal - discount;
+
   try {
     const customer = await getCurrentCustomer();
 
@@ -134,7 +180,6 @@ export async function POST(req: Request) {
           { status: 401 }
         );
       }
-      const total = pack.price * quantity;
       const orderNumber = newOrderNumber();
       try {
         const order = await db.$transaction(async (tx) => {
@@ -171,6 +216,8 @@ export async function POST(req: Request) {
               transactionId: null,
               status: "PENDING",
               paymentStatus: "PAID",
+              promoCode: promoCode ?? null,
+              discount,
             },
           });
           // Re-check after the deduction: if a concurrent order
@@ -221,7 +268,7 @@ export async function POST(req: Request) {
         customerId,
         packageId: pack.id,
         packageName: pack.name,
-        price: pack.price * quantity,
+        price: total,
         quantity,
         playerUid: playerUid || null,
         deliveryEmail: deliveryEmail || null,
@@ -230,6 +277,8 @@ export async function POST(req: Request) {
         transactionId: transactionId || null,
         status: "PENDING",
         paymentStatus: "PENDING",
+        promoCode: promoCode ?? null,
+        discount,
       },
     });
 
