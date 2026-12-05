@@ -36,10 +36,12 @@ export default function CategoryTopupForm({
   uidWarning?: string;
 }) {
   // No pack is pre-selected: the buyer must pick one first
-  // (Total ৳0 until then). ?package=<slug> still pre-selects.
+  // (Total ৳0 until then). ?package=<slug> still pre-selects —
+  // but only when that pack is actually in stock.
   const [selectedSlug, setSelectedSlug] = useState<string>(() => {
-    if (initialSlug && packs.some((p) => p.slug === initialSlug)) {
-      return initialSlug;
+    if (initialSlug) {
+      const match = packs.find((p) => p.slug === initialSlug);
+      if (match && match.stock > 0) return initialSlug;
     }
     return "";
   });

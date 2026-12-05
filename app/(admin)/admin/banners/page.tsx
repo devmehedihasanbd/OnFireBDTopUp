@@ -1,5 +1,6 @@
 import { getDb } from "@/lib/db";
 import { createBanner, updateBanner, deleteBanner } from "@/lib/admin-actions";
+import AdminForm from "@/components/AdminForm";
 import BannerImagePicker from "@/components/BannerImagePicker";
 import type { Banner } from "@prisma/client";
 
@@ -35,7 +36,7 @@ function BannerRow({ banner }: { banner: Banner }) {
           </span>
         </span>
       </summary>
-      <form
+      <AdminForm
         action={updateBanner.bind(null, banner.id)}
         className="space-y-3 border-t border-slate-200 p-4"
       >
@@ -93,22 +94,26 @@ function BannerRow({ banner }: { banner: Banner }) {
           />
           স্লাইডারে দেখাবে (চালু)
         </label>
-        <div className="flex gap-2">
+        <button
+          type="submit"
+          className="rounded-full bg-brand-500 px-5 py-2 text-sm font-bold text-white hover:bg-brand-600"
+        >
+          সংরক্ষণ করুন
+        </button>
+      </AdminForm>
+      <div className="border-t border-slate-200 px-4 py-3">
+        <AdminForm
+          action={deleteBanner.bind(null, banner.id)}
+          confirm="এই ব্যানারটি মুছে ফেলতে চান?"
+        >
           <button
             type="submit"
-            className="rounded-full bg-brand-500 px-5 py-2 text-sm font-bold text-white hover:bg-brand-600"
-          >
-            সংরক্ষণ করুন
-          </button>
-          <button
-            type="submit"
-            formAction={deleteBanner.bind(null, banner.id)}
             className="rounded-full border border-red-500/40 bg-red-500/10 px-5 py-2 text-sm font-bold text-red-600 hover:bg-red-500/20"
           >
             মুছুন
           </button>
-        </div>
-      </form>
+        </AdminForm>
+      </div>
     </details>
   );
 }
@@ -134,7 +139,7 @@ export default async function AdminBannersPage() {
         <summary className="cursor-pointer px-4 py-3 font-bold text-brand-400">
           + নতুন ব্যানার যোগ করুন
         </summary>
-        <form action={createBanner} className="space-y-3 border-t border-slate-200 p-4">
+        <AdminForm action={createBanner} className="space-y-3 border-t border-slate-200 p-4">
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="block text-sm sm:col-span-2">
               <span className="text-slate-500">ব্যানার ছবি</span>
@@ -190,7 +195,7 @@ export default async function AdminBannersPage() {
           >
             ব্যানার যোগ করুন
           </button>
-        </form>
+        </AdminForm>
       </details>
 
       <div className="mt-6 space-y-3">

@@ -29,7 +29,9 @@ function WalletGlyph({ className = "h-5 w-5" }: { className?: string }) {
  * pill linking to /login, next to the solid-violet Login and white
  * Register buttons (Register hides on very small screens so the
  * header never overflows) — a logged-out visitor has no balance to
- * show, so the pill opens the login instead.
+ * show, so the pill opens the login instead. On <sm the store
+ * tagline hides and the logo/name shrink so logo + balance pill +
+ * Login still fit a 360 px screen.
  * No Track link anywhere in the header — /track itself still works.
  * No hamburger on mobile — navigation is the bottom nav + quick chips.
  */
@@ -45,26 +47,26 @@ export default async function Header() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200/70 bg-white/75 backdrop-blur">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2.5">
-        <Link href="/" className="flex items-center gap-2.5">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-2.5 sm:gap-3">
+        <Link href="/" className="flex min-w-0 items-center gap-2 sm:gap-2.5">
           {settings.logoImage ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={settings.logoImage}
               alt={settings.storeName}
-              className="h-10 w-10 rounded-xl object-cover"
+              className="h-9 w-9 shrink-0 rounded-xl object-cover sm:h-10 sm:w-10"
             />
           ) : (
-            <span className="animate-brand-glow flex h-10 w-10 items-center justify-center rounded-xl bg-white shadow-sm ring-1 ring-brand-500/20">
+            <span className="animate-brand-glow flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white shadow-sm ring-1 ring-brand-500/20 sm:h-10 sm:w-10">
               <FlameMark className="h-6 w-6" />
             </span>
           )}
-          <span className="leading-none">
-            <span className="font-display block text-xl font-extrabold tracking-tight text-slate-900">
+          <span className="min-w-0 leading-none">
+            <span className="font-display block truncate text-lg font-extrabold tracking-tight text-slate-900 sm:text-xl">
               {settings.storeName}
               <span className="text-brand-500">.</span>
             </span>
-            <span className="block text-[11px] font-semibold uppercase tracking-[0.22em] text-brand-500">
+            <span className="hidden text-[11px] font-semibold uppercase tracking-[0.22em] text-brand-500 sm:block">
               {settings.storeTagline}
             </span>
           </span>
@@ -100,7 +102,7 @@ export default async function Header() {
               <Link
                 href="/transactions"
                 title="ওয়ালেট ব্যালান্স"
-                className="flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-2 text-sm font-bold text-slate-900 shadow-sm transition hover:border-brand-500/50 hover:text-brand-600"
+                className="flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2.5 py-2 text-sm font-bold text-slate-900 shadow-sm transition hover:border-brand-500/50 hover:text-brand-600 sm:px-3"
               >
                 <WalletGlyph className="h-5 w-5 text-brand-500" />
                 {formatTaka(balance)}
@@ -130,14 +132,14 @@ export default async function Header() {
               <Link
                 href="/login"
                 title="ওয়ালেট ব্যালান্স দেখুন"
-                className="flex items-center gap-1.5 whitespace-nowrap rounded-full border border-slate-200 bg-white px-3 py-2 text-sm font-bold text-slate-900 shadow-sm transition hover:border-brand-500/50 hover:text-brand-600"
+                className="flex items-center gap-1.5 whitespace-nowrap rounded-full border border-slate-200 bg-white px-2.5 py-2 text-sm font-bold text-slate-900 shadow-sm transition hover:border-brand-500/50 hover:text-brand-600 sm:px-3"
               >
                 <WalletGlyph className="h-5 w-5 text-brand-500" />
                 ব্যালেন্স
               </Link>
               <Link
                 href="/login"
-                className="whitespace-nowrap rounded-full bg-brand-500 px-4 py-2 text-sm font-bold text-white shadow-lg shadow-brand-500/30 transition hover:bg-brand-600"
+                className="whitespace-nowrap rounded-full bg-brand-500 px-3 py-2 text-sm font-bold text-white shadow-lg shadow-brand-500/30 transition hover:bg-brand-600 sm:px-4"
               >
                 Login
               </Link>

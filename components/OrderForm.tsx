@@ -81,6 +81,10 @@ export default function OrderForm({
   const [applyingCoupon, setApplyingCoupon] = useState(false);
 
   const paymentsReady = hasAnyPaymentNumber(settings);
+  // Defence-in-depth: a stock-0 pack must never reach the submit
+  // path. The per-pack page and CategoryTopupForm already hide the
+  // form for stock-0 packs; this guard covers any other route in.
+  const outOfStock = pack.stock <= 0;
   const selectedNumber = paymentNumber(settings, method);
   const anyMethodActive = PAYMENT_METHODS.some((m) =>
     paymentActive(settings, m.key)
@@ -142,6 +146,10 @@ export default function OrderForm({
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
+    if (outOfStock) {
+      setError("এই প্যাকটি এখন স্টক নেই — পরে আবার দেখুন।");
+      return;
+    }
     if (isAi) {
       if (!EMAIL_PATTERN.test(email.trim())) {
         setError("সঠিক ইমেইল ঠিকানা দিন — অ্যাকসেস এই ইমেইলে পাঠানো হবে।");
@@ -251,6 +259,17 @@ export default function OrderForm({
         >
           অর্ডার ট্র্যাক করুন
         </Link>
+      </div>
+    );
+  }
+
+  if (outOfStock) {
+    return (
+      <div className="rounded-2xl border border-slate-200 bg-slate-50 p-6 text-center">
+        <p className="text-lg font-black text-slate-900">স্টক নেই</p>
+        <p className="mt-1 text-sm leading-relaxed text-slate-500">
+          {pack.name} এখন স্টক শেষ — নতুন স্টক এলে আবার অর্ডার করা যাবে।
+        </p>
       </div>
     );
   }
@@ -625,6 +644,15 @@ export default function OrderForm({
         </p>
       )}
 
+      {/* Instant path unavailable (no bKash/Nagad/Rocket active) —
+          wallet checkout still works; say so instead of a dead button. */}
+      {payChoice === "instant" && !anyMethodActive && (
+        <p className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-sm text-amber-700">
+          এই মুহূর্তে ইনস্ট্যান্ট পেমেন্ট চালু নেই — ওয়ালেট থেকে পেমেন্ট
+          করুন অথবা সাপোর্টে যোগাযোগ করুন।
+        </p>
+      )}
+
       <div className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-100 p-4">
         <div>
           <p className="text-sm text-slate-500">
@@ -643,7 +671,7 @@ export default function OrderForm({
         </div>
         <button
           type="submit"
-          disabled={submitting || !anyMethodActive}
+          disabled={submitting || (payChoice === "instant" && !anyMethodActive)}
           className="shrink-0 rounded-full bg-brand-500 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-brand-500/25 transition hover:bg-brand-600 disabled:opacity-50"
         >
           {submitting ? "অর্ডার হচ্ছে…" : "অর্ডার করুন"}

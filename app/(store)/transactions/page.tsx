@@ -84,7 +84,7 @@ export default async function TransactionsPage() {
               >
                 <div>
                   <p
-                    className={`font-bold ${isWalletPayment ? "text-red-600" : "text-white"}`}
+                    className={`font-bold ${isWalletPayment ? "text-red-600" : "text-emerald-600"}`}
                   >
                     {isWalletPayment
                       ? `− ${formatTaka(Math.abs(t.amount))}`

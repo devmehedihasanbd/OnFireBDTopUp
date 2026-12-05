@@ -14,6 +14,12 @@ export default async function Footer() {
   const settings = await getSettings();
   const telegramHref = settings.telegramUrl;
   const telegramExternal = Boolean(settings.telegramUrl);
+  // Honesty rule (same as Reviews): hide the Support Center column
+  // entirely until at least one support channel is configured —
+  // otherwise it renders as an empty heading + empty list.
+  const hasSupportChannel = Boolean(
+    settings.supportHours || settings.contactEmail || settings.telegramUrl
+  );
 
   return (
     <footer className="bg-[#0A142F] text-slate-300">
@@ -114,42 +120,44 @@ export default async function Footer() {
           </p>
         </div>
 
-        <div>
-          <h3 className="text-sm font-black uppercase tracking-wider text-white">
-            Support Center
-          </h3>
-          <ul className="mt-3 space-y-2 text-sm">
-            {settings.supportHours && (
-              <li className="flex items-center justify-between gap-2">
-                <span className="text-slate-400">{settings.supportHours}</span>
-                <span className="text-slate-400">Telegram Support</span>
-              </li>
-            )}
-            {settings.contactEmail && (
-              <li className="flex items-center justify-between gap-2">
-                <span className="text-slate-400">Email</span>
-                <a
-                  href={`mailto:${settings.contactEmail}`}
-                  className="break-all font-semibold text-sky-400 hover:underline"
-                >
-                  {settings.contactEmail}
-                </a>
-              </li>
-            )}
-            {settings.telegramUrl && (
-              <li>
-                <a
-                  href={settings.telegramUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="font-semibold text-sky-400 hover:underline"
-                >
-                  Telegram Support →
-                </a>
-              </li>
-            )}
-          </ul>
-        </div>
+        {hasSupportChannel && (
+          <div>
+            <h3 className="text-sm font-black uppercase tracking-wider text-white">
+              Support Center
+            </h3>
+            <ul className="mt-3 space-y-2 text-sm">
+              {settings.supportHours && (
+                <li className="flex items-center justify-between gap-2">
+                  <span className="text-slate-400">{settings.supportHours}</span>
+                  <span className="text-slate-400">Telegram Support</span>
+                </li>
+              )}
+              {settings.contactEmail && (
+                <li className="flex items-center justify-between gap-2">
+                  <span className="text-slate-400">Email</span>
+                  <a
+                    href={`mailto:${settings.contactEmail}`}
+                    className="break-all font-semibold text-sky-400 hover:underline"
+                  >
+                    {settings.contactEmail}
+                  </a>
+                </li>
+              )}
+              {settings.telegramUrl && (
+                <li>
+                  <a
+                    href={settings.telegramUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="font-semibold text-sky-400 hover:underline"
+                  >
+                    Telegram Support →
+                  </a>
+                </li>
+              )}
+            </ul>
+          </div>
+        )}
       </section>
 
       {/* ---------- Bottom links + copyright ---------- */}

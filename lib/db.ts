@@ -8,7 +8,7 @@
 /*    getDb() returns null and callers fall back to built-in data.    */
 /* ------------------------------------------------------------------ */
 
-import { PrismaClient } from "@prisma/client";
+import { PrismaClient, Prisma } from "@prisma/client";
 import { PrismaNeon } from "@prisma/adapter-neon";
 import { neonConfig } from "@neondatabase/serverless";
 import ws from "ws";
@@ -19,9 +19,17 @@ type GlobalWithPrisma = typeof globalThis & {
   __onfirePrisma?: PrismaClient;
 };
 
-/** True when a database connection string is configured. */
+/** True when the database is not configured. */
 export function isDbConfigured(): boolean {
   return Boolean(process.env.DATABASE_URL?.trim());
+}
+
+/** True when an error is a Prisma unique-constraint violation
+ *  (P2002) — the race backstop for TrxID reuse, FTO once-per-UID
+ *  and duplicate slugs/codes. Callers disambiguate which index
+ *  fired with a fresh read before reporting it to the user. */
+export function isUniqueViolation(e: unknown): boolean {
+  return e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002";
 }
 
 /**

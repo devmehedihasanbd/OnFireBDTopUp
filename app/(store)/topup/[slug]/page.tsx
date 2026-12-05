@@ -115,10 +115,10 @@ const CATEGORY_RULES: Partial<Record<Pack["category"], string[]>> = {
     "ভুল UID দিলে লাইক অন্য অ্যাকাউন্টে গেলে তার দায় আমাদের নয় — অর্ডারের আগে UID ভালো করে মিলিয়ে নিন।",
   ],
   PASS: [
-    "শুধু মাত্র Bangladesh সার্ভার এর মধ্যে নিতে পারবেন।",
+    "শুধুমাত্র Bangladesh সার্ভার এর মধ্যে নিতে পারবেন।",
     "যারা আগে ৩০ লেভেল পর্যন্ত ৮০০ ডায়মন্ড এর Level Up Pass নিয়েছেন, তারা আর নিতে পারবেন না।",
     "একটা আইডিতে একবারই নিতে পারবেন, একবার নেওয়া হলে, ভবিষ্যতে সেই একই আইডিতে আর নিতে পারবেন না।",
-    "নতুন Level Up Pass প্রত্যেক লেভেলের (LV.6, 10, 15, 20, 25, 30) জন্য আলাদা করে অর্ডার করতে হবে। আগের মত একটা অর্ডার করে, সবগুলো লেভেলের জন্য ডায়মন্ড পাবেন না।",
+    "নতুন Level Up Pass প্রত্যেক লেভেলের (LV.6, 10, 15, 20, 25, 30) জন্য আলাদা করে অর্ডার করতে হবে। আগের মতো একটা অর্ডার করে, সবগুলো লেভেলের জন্য ডায়মন্ড পাবেন না।",
     "আপনার আইডির লেভেল বেশি হলে কম লেভেল এর জন্য অর্ডার করা যাবে যদি আগে সেটা না নেওয়া হয়ে থাকে। কিন্তু, আইডির লেভেল কম হলে বেশি লেভেল এর জন্য আগে থেকেই অর্ডার করতে পারবেন না। লেভেল বাড়লে সেটা অর্ডার করতে পারবেন। উদাহরণঃ যদি আইডি লেভেল 9 থাকে, তাহলে 6 লেভেলের লেভেল আপ পাস না নিয়ে থাকলে সেটা অর্ডার করতে পারেন, কিন্তু 10 লেভেলের জন্য অর্ডার করা যাবে না। 10 Level এ যাওয়ার পরেই সেটা অর্ডার করা যাবে।",
   ],
   OFFER: [
@@ -233,7 +233,7 @@ export default async function TopupPage({
             walletBalance={walletBalance}
             uidWarning={
               slug === "first-time-offer"
-                ? "Ei offer ekta Player ID / UID diye sudhu ekbar e neya jabe."
+                ? "এই অফারটি একটি Player ID / UID দিয়ে শুধুমাত্র একবারই নেওয়া যাবে।"
                 : undefined
             }
           />
@@ -356,6 +356,10 @@ export default async function TopupPage({
   /* ---------------- Per-pack page (kept working as before) ---------------- */
   const pack = await getPackageBySlug(slug);
   if (!pack || !pack.active) notFound();
+  // Out of stock: show the state instead of the order form — the
+  // buyer must not fill UID/phone/TrxID only to fail at submit
+  // (the server still rejects stock-0 orders as a backstop).
+  const packOutOfStock = pack.stock <= 0;
 
   // Related packs: same category first, then the rest (never itself).
   const related = [
@@ -419,18 +423,34 @@ export default async function TopupPage({
       <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
         <h2 className="text-lg font-black text-slate-900">অর্ডারের তথ্য দিন</h2>
         <div className="mt-4">
-          <OrderForm
-            pack={pack}
-            settings={settings}
-            customerPhone={customer?.phone ?? null}
-            isLoggedIn={!!customer}
-            walletBalance={walletBalance}
-            uidWarning={
-              pack.category === "OFFER"
-                ? "Ei offer ekta Player ID / UID diye sudhu ekbar e neya jabe."
-                : undefined
-            }
-          />
+          {packOutOfStock ? (
+            <div className="rounded-2xl border border-slate-200 bg-slate-50 p-6 text-center">
+              <p className="text-lg font-black text-slate-900">স্টক নেই</p>
+              <p className="mt-1 text-sm leading-relaxed text-slate-500">
+                {pack.name} এখন স্টক শেষ — নতুন স্টক এলে আবার অর্ডার করা
+                যাবে।
+              </p>
+              <Link
+                href="/#topup"
+                className="mt-4 inline-block rounded-full bg-brand-500 px-6 py-3 text-sm font-bold text-white hover:bg-brand-600"
+              >
+                অন্য প্যাকেজ দেখুন
+              </Link>
+            </div>
+          ) : (
+            <OrderForm
+              pack={pack}
+              settings={settings}
+              customerPhone={customer?.phone ?? null}
+              isLoggedIn={!!customer}
+              walletBalance={walletBalance}
+              uidWarning={
+                pack.category === "OFFER"
+                  ? "এই অফারটি একটি Player ID / UID দিয়ে শুধুমাত্র একবারই নেওয়া যাবে।"
+                  : undefined
+              }
+            />
+          )}
         </div>
       </div>
 

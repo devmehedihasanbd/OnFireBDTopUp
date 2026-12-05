@@ -92,6 +92,12 @@ model Promo {
   discountPercent Int
   active          Boolean   @default(true)
   expiresAt       DateTime?
+  /// Optional cap on total redemptions (null = unlimited). When set,
+  /// usedCount is incremented atomically inside the order transaction
+  /// and the code stops working once usedCount reaches maxUses.
+  maxUses         Int?
+  /// How many orders have redeemed this code so far.
+  usedCount       Int       @default(0)
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
 }
@@ -139,6 +145,17 @@ model TopUpOrder {
   /// Email the AI Premium Pack access is sent to. Empty for all
   /// UID-based packs.
   deliveryEmail String?
+  /// Phone the guest typed at checkout, when the order was placed
+  /// WITHOUT logging in and the phone belongs to a password-holding
+  /// account (so the order could NOT be attached to that account).
+  /// Registration claims such orders (customerId null + guestPhone
+  /// match) so the buyer still gets their order history.
+  guestPhone     String?
+  /// True for First-Time-Offer packs. Exists so migration 0007 can
+  /// enforce once-per-UID with a partial unique index on playerUid
+  /// (Prisma's schema language cannot express a partial index, so
+  /// the index itself lives in the migration SQL, not here).
+  isOffer        Boolean   @default(false)
   paymentMethod PaymentMethod
   transactionId String?
   status        OrderStatus   @default(PENDING)
@@ -154,6 +171,11 @@ model TopUpOrder {
   @@index([customerId])
   @@index([status])
   @@index([orderNumber])
+  /// A bKash/Nagad/Rocket TrxID may be used for at most one order per
+  /// payment method (prevents one real payment funding many orders).
+  /// NULL transactionIds (wallet orders, TrxID-less instant orders)
+  /// never collide — PostgreSQL treats NULLs as distinct here.
+  @@unique([transactionId, paymentMethod])
 }
 
 /// A manual wallet top-up (Add Funds): a customer sends money to one
@@ -173,6 +195,12 @@ model Transaction {
   createdAt     DateTime          @default(now())
 
   @@index([customerId])
+  /// An Add-Funds TrxID may be used at most once per payment method
+  /// (prevents one real payment crediting the wallet repeatedly).
+  /// Wallet-payment rows carry transactionId = the order number (or
+  /// REFUND-<orderNumber> for refunds), so they never collide with
+  /// bKash/Nagad/Rocket TrxIDs.
+  @@unique([transactionId, paymentMethod])
 }
 
 /// Homepage banner slider slide. Managed from /admin/banners.
@@ -189,6 +217,38 @@ model Banner {
   updatedAt DateTime @updatedAt
 
   @@index([active, sortOrder])
+}
+
+/// Wallet balance ledger (one row per customer).
+///
+/// The balance used to be a derived sum of COMPLETED Transaction rows
+/// with no row to lock, so two concurrent wallet orders could both
+/// pass the balance check and overdraw. The WalletBalance row is the
+/// concurrency guard: wallet payments decrement it conditionally
+/// (`balance >= total`, abort when 0 rows match), Add-Funds confirms
+/// and refunds increment it. The Transaction rows remain the audit
+/// trail; see lib/wallet.ts for the full list of write paths that
+/// must keep the two in sync. Backfilled from COMPLETED transactions
+/// in migration 0007.
+model WalletBalance {
+  customerId String   @id
+  balance    Int      @default(0)
+  updatedAt  DateTime @updatedAt
+}
+
+/// Failed/throttled request attempts, backing the rate limiter
+/// (lib/rate-limit.ts). Vercel serverless has no shared memory, so
+/// attempts are counted in the database: 5 failed logins per IP or
+/// per phone within 15 minutes locks that key out for 15 minutes.
+/// Rows older than 24h are pruned when a new attempt is recorded.
+model RateLimitAttempt {
+  id        String   @id @default(cuid())
+  /// e.g. "login:ip:1.2.3.4", "login:phone:01xxxxxxxxx",
+  /// "admin-login:ip:1.2.3.4", "orders:ip:1.2.3.4".
+  key       String
+  createdAt DateTime @default(now())
+
+  @@index([key, createdAt])
 }
 
 /// Site settings — everything editable from /admin/settings and

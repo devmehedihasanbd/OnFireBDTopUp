@@ -1,7 +1,22 @@
 import { NextResponse } from "next/server";
 import { getDb } from "@/lib/db";
 
-/** Public order lookup by order number (no personal data exposed). */
+/**
+ * Mask a Free Fire UID for public display: first 2 + last 2
+ * characters only, e.g. 123456789 → "12*****89". Short values
+ * (≤ 4 chars) are fully masked. The buyer can still recognise
+ * their own UID; nobody else learns the full one.
+ */
+export function maskPlayerUid(uid: string | null): string | null {
+  if (!uid) return null;
+  if (uid.length <= 4) return "****";
+  return `${uid.slice(0, 2)}${"*".repeat(uid.length - 4)}${uid.slice(-2)}`;
+}
+
+/** Public order lookup by order number.
+ *  The response carries NO delivery email (dropped — the track page
+ *  must not hand out the buyer's email to anyone with the order
+ *  number) and only a masked UID. */
 export async function GET(req: Request) {
   const url = new URL(req.url);
   const orderNumber = (url.searchParams.get("order") ?? "").trim().toUpperCase();
@@ -25,7 +40,6 @@ export async function GET(req: Request) {
       price: true,
       quantity: true,
       playerUid: true,
-      deliveryEmail: true,
       paymentMethod: true,
       status: true,
       paymentStatus: true,
@@ -37,5 +51,12 @@ export async function GET(req: Request) {
   if (!order) {
     return NextResponse.json({ error: "এই নম্বরের কোনো অর্ডার পাওয়া যায়নি।" }, { status: 404 });
   }
-  return NextResponse.json({ ok: true, order });
+  return NextResponse.json({
+    ok: true,
+    order: {
+      ...order,
+      // Masked, never the full UID; the delivery email is not returned at all.
+      playerUid: maskPlayerUid(order.playerUid),
+    },
+  });
 }

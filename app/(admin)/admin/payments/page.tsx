@@ -1,5 +1,6 @@
 import { getSettings, PAYMENT_METHODS, type PaymentMethodKey } from "@/lib/settings";
 import { savePaymentSettings, updateTransactionStatus } from "@/lib/admin-actions";
+import AdminForm from "@/components/AdminForm";
 import { getDb } from "@/lib/db";
 import { formatTaka, formatDateTime } from "@/lib/orders";
 
@@ -55,7 +56,7 @@ export default async function AdminPaymentsPage() {
         এই নম্বরগুলোই দেখাবে। নম্বর খালি থাকলে কাস্টমার "শীঘ্রই আসছে" দেখবে।
       </p>
 
-      <form
+      <AdminForm
         action={savePaymentSettings}
         className="mt-6 space-y-4 rounded-2xl border border-slate-200 bg-white p-5"
       >
@@ -109,7 +110,7 @@ export default async function AdminPaymentsPage() {
         >
           সংরক্ষণ করুন
         </button>
-      </form>
+      </AdminForm>
 
       <h2 className="mt-8 text-lg font-bold text-slate-900">
         অপেক্ষমাণ অ্যাড ফান্ড অনুরোধ ({pendingTx.length})
@@ -134,22 +135,22 @@ export default async function AdminPaymentsPage() {
                 {formatDateTime(t.createdAt)}
               </p>
               <div className="mt-3 flex gap-2">
-                <form action={updateTransactionStatus.bind(null, t.id, "COMPLETED")}>
+                <AdminForm action={updateTransactionStatus.bind(null, t.id, "COMPLETED")}>
                   <button
                     type="submit"
                     className="rounded-full bg-emerald-500 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-600"
                   >
                     ✓ নিশ্চিত করুন
                   </button>
-                </form>
-                <form action={updateTransactionStatus.bind(null, t.id, "REJECTED")}>
+                </AdminForm>
+                <AdminForm action={updateTransactionStatus.bind(null, t.id, "REJECTED")}>
                   <button
                     type="submit"
                     className="rounded-full bg-red-500/80 px-4 py-2 text-xs font-bold text-white hover:bg-red-600"
                   >
                     বাতিল করুন
                   </button>
-                </form>
+                </AdminForm>
               </div>
             </li>
           ))}

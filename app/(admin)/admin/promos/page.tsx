@@ -1,5 +1,6 @@
 import { getDb } from "@/lib/db";
 import { createPromo, togglePromo, deletePromo } from "@/lib/admin-actions";
+import AdminForm from "@/components/AdminForm";
 import type { Promo } from "@prisma/client";
 
 /**
@@ -19,6 +20,11 @@ function PromoRow({ promo }: { promo: Promo }) {
           </p>
           <p className="text-sm text-slate-500">
             {promo.discountPercent}% ছাড়
+            {promo.maxUses !== null
+              ? ` · ব্যবহার ${promo.usedCount}/${promo.maxUses}`
+              : promo.usedCount > 0
+                ? ` · ব্যবহার ${promo.usedCount}`
+                : ""}
             {promo.expiresAt
               ? ` · মেয়াদ ${promo.expiresAt.toLocaleDateString("bn-BD")}`
               : " · মেয়াদ নেই"}
@@ -36,22 +42,25 @@ function PromoRow({ promo }: { promo: Promo }) {
           >
             {expired ? "মেয়াদ শেষ" : promo.active ? "চালু" : "বন্ধ"}
           </span>
-          <form action={togglePromo.bind(null, promo.id, !promo.active)}>
+          <AdminForm action={togglePromo.bind(null, promo.id, !promo.active)}>
             <button
               type="submit"
               className="rounded-full border border-slate-300 px-3 py-1.5 text-xs font-bold text-slate-600 hover:bg-slate-100"
             >
               {promo.active ? "বন্ধ করুন" : "চালু করুন"}
             </button>
-          </form>
-          <form action={deletePromo.bind(null, promo.id)}>
+          </AdminForm>
+          <AdminForm
+            action={deletePromo.bind(null, promo.id)}
+            confirm="এই কুপন কোডটি মুছে ফেলতে চান?"
+          >
             <button
               type="submit"
               className="rounded-full border border-red-200 px-3 py-1.5 text-xs font-bold text-red-600 hover:bg-red-50"
             >
               মুছুন
             </button>
-          </form>
+          </AdminForm>
         </span>
       </div>
     </div>
@@ -75,7 +84,7 @@ export default async function PromosPage() {
         শুধু সেটাই চলবে।
       </p>
 
-      <form
+      <AdminForm
         action={createPromo}
         className="rounded-2xl border border-slate-200 bg-white p-4"
       >
@@ -111,6 +120,16 @@ export default async function PromosPage() {
               className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 focus:border-brand-500 focus:outline-none"
             />
           </label>
+          <label className="block text-sm">
+            <span className="text-slate-500">সর্বোচ্চ ব্যবহার (ঐচ্ছিক — খালি রাখলে সীমাহীন)</span>
+            <input
+              name="maxUses"
+              type="number"
+              min={1}
+              placeholder="যেমন: 100"
+              className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 focus:border-brand-500 focus:outline-none"
+            />
+          </label>
         </div>
         <button
           type="submit"
@@ -118,7 +137,7 @@ export default async function PromosPage() {
         >
           + কোড বানান
         </button>
-      </form>
+      </AdminForm>
 
       <div className="space-y-3">
         {promos.length === 0 && (

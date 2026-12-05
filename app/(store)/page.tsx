@@ -156,7 +156,10 @@ export default async function HomePage() {
           14px radius; icon 26px circle; bold 12.5px / small 10px,
           line-height 1.1. Desktop: icon 30px, bold 14.5px, gap 9px.
           The old 40px icon + 16px text cramped the labels (Telegram
-          clipped) — that is what the user flagged. ---------- */}
+          clipped) — that is what the user flagged. The label span is
+          min-w-0 + break-words so it wraps inside the ~105 px chip
+          at 360 px instead of overflowing; the grid stretches all
+          three chips to equal height. ---------- */}
       <section className="mx-auto max-w-6xl px-4 pt-4">
         <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
           {telegramExternal ? (
@@ -171,11 +174,11 @@ export default async function HomePage() {
                   <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z" />
                 </svg>
               </span>
-              <span className="text-left leading-[1.1]">
+              <span className="min-w-0 text-left leading-[1.1]">
                 <small className="block text-[10px] font-semibold text-white/85">
                   Support
                 </small>
-                <span className="block text-[12.5px] font-extrabold sm:text-[14.5px]">Telegram</span>
+                <span className="block break-words text-[12.5px] font-extrabold sm:text-[14.5px]">Telegram</span>
               </span>
             </a>
           ) : (
@@ -192,11 +195,11 @@ export default async function HomePage() {
                   <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z" />
                 </svg>
               </span>
-              <span className="text-left leading-[1.1]">
+              <span className="min-w-0 text-left leading-[1.1]">
                 <small className="block text-[10px] font-semibold text-white/85">
                   Support
                 </small>
-                <span className="block text-[12.5px] font-extrabold sm:text-[14.5px]">Telegram</span>
+                <span className="block break-words text-[12.5px] font-extrabold sm:text-[14.5px]">Telegram</span>
               </span>
             </span>
           )}
@@ -207,11 +210,11 @@ export default async function HomePage() {
             <span className="flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-full bg-white text-[13px] font-black text-[#8b5cf6] sm:h-[30px] sm:w-[30px] sm:text-[15px]">
               +
             </span>
-            <span className="text-left leading-[1.1]">
+            <span className="min-w-0 text-left leading-[1.1]">
               <small className="block text-[10px] font-semibold text-white/85">
                 Wallet
               </small>
-              <span className="block text-[12.5px] font-extrabold sm:text-[14.5px]">Add Money</span>
+              <span className="block break-words text-[12.5px] font-extrabold sm:text-[14.5px]">Add Money</span>
             </span>
           </Link>
           <Link
@@ -223,11 +226,11 @@ export default async function HomePage() {
                 <path d="M15.75 10.5V6a3.75 3.75 0 1 0-7.5 0v4.5m11.356-1.993 1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 0 1-1.12-1.243l1.264-12A1.125 1.125 0 0 1 5.513 7.5h12.974c.576 0 1.059.435 1.119 1.007Z" />
               </svg>
             </span>
-            <span className="text-left leading-[1.1]">
+            <span className="min-w-0 text-left leading-[1.1]">
               <small className="block text-[10px] font-semibold text-white/85">
                 My
               </small>
-              <span className="block text-[12.5px] font-extrabold sm:text-[14.5px]">Orders</span>
+              <span className="block break-words text-[12.5px] font-extrabold sm:text-[14.5px]">Orders</span>
             </span>
           </Link>
         </div>

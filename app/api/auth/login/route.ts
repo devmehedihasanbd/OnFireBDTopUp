@@ -6,9 +6,27 @@ import {
   getSessionSecret,
   createCustomerSessionToken,
   customerCookieOptions,
+  DUMMY_PASSWORD_HASH,
 } from "@/lib/customer-auth";
+import {
+  getClientIp,
+  isRateLimited,
+  recordRateLimitAttempt,
+} from "@/lib/rate-limit";
 
-/** Log a customer in (phone + password). */
+/**
+ * Log a customer in (phone + password).
+ *
+ * Rate limiting: 5 failed attempts per IP or per phone within 15
+ * minutes locks that key out (429). A failed attempt is recorded
+ * against BOTH keys so one IP cannot hammer many phones and one
+ * phone cannot be hammered from many IPs.
+ *
+ * Timing oracle: when no customer exists for the phone, or the row
+ * has no passwordHash, login still runs verifyPassword() against a
+ * fixed dummy hash — same PBKDF2 cost, same failure — so the
+ * response time does not reveal whether the phone is registered.
+ */
 export async function POST(req: Request) {
   const db = getDb();
   if (!db) {
@@ -28,9 +46,27 @@ export async function POST(req: Request) {
   const phone = normalizePhone(typeof b.phone === "string" ? b.phone : "");
   const password = typeof b.password === "string" ? b.password : "";
 
+  const ipKey = `login:ip:${getClientIp(req)}`;
+  const phoneKey = `login:phone:${phone || "unknown"}`;
+  if (
+    (await isRateLimited(db, ipKey, 5, 15)) ||
+    (await isRateLimited(db, phoneKey, 5, 15))
+  ) {
+    return NextResponse.json(
+      { error: "অনেকবার ভুল চেষ্টা করা হয়েছে — ১৫ মিনিট পর আবার চেষ্টা করুন।" },
+      { status: 429 }
+    );
+  }
+
   try {
     const customer = await db.customer.findUnique({ where: { phone } });
-    if (!customer?.passwordHash || !verifyPassword(password, customer.passwordHash)) {
+    const ok = verifyPassword(
+      password,
+      customer?.passwordHash ?? DUMMY_PASSWORD_HASH
+    );
+    if (!customer?.passwordHash || !ok) {
+      await recordRateLimitAttempt(db, ipKey);
+      await recordRateLimitAttempt(db, phoneKey);
       return NextResponse.json(
         { error: "নম্বর বা পাসওয়ার্ড ভুল হয়েছে।" },
         { status: 401 }

@@ -57,6 +57,36 @@ export function verifyPassword(password: string, stored: string): boolean {
   return actual.length === expected.length && timingSafeEqual(actual, expected);
 }
 
+/**
+ * Fixed dummy hash for the login timing oracle (see the login route).
+ * When no customer exists for a phone, or the row has no passwordHash,
+ * login still runs verifyPassword() against this hash — same PBKDF2
+ * cost (100k iterations, unchanged) and same failure result — so the
+ * response time does not reveal whether the phone is registered.
+ * This is NOT a real credential: no password ever verifies against
+ * it (it is a constant, never stored in the database).
+ */
+export const DUMMY_PASSWORD_HASH =
+  "pbkdf2$100000$0123456789abcdef0123456789abcdef$0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
+
+/** Password policy (Fix Round 1): min 8, max 128 characters.
+ *  The max bounds the input to the synchronous PBKDF2 call (a CPU
+ *  DoS vector when unbounded). Iteration count stays 100k — do NOT
+ *  change it in this round. */
+export const PASSWORD_MIN_LENGTH = 8;
+export const PASSWORD_MAX_LENGTH = 128;
+
+/** Validate a password against the policy; Bengali error or null. */
+export function passwordPolicyError(password: string): string | null {
+  if (password.length < PASSWORD_MIN_LENGTH) {
+    return "পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে।";
+  }
+  if (password.length > PASSWORD_MAX_LENGTH) {
+    return "পাসওয়ার্ড ১২৮ অক্ষরের বেশি হতে পারবে না।";
+  }
+  return null;
+}
+
 /** Read the session secret, creating it once if it does not exist yet. */
 export async function getSessionSecret(db: PrismaClient): Promise<string> {
   const row = await db.setting.findUnique({ where: { key: SESSION_SECRET_KEY } });

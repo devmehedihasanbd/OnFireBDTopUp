@@ -1,16 +1,24 @@
 import { NextResponse } from "next/server";
 import { getDb } from "@/lib/db";
 import { validatePromoCode } from "@/lib/promos";
+import { checkThrottle, getClientIp } from "@/lib/rate-limit";
 
 /** Validate a coupon code before checkout (the order route
  *  re-validates it server-side — this endpoint only previews the
- *  discount for the form). */
+ *  discount for the form). Throttled: 30 checks per IP per 10
+ *  minutes, so codes cannot be brute-force guessed at will. */
 export async function POST(req: Request) {
   const db = getDb();
   if (!db) {
     return NextResponse.json(
       { error: "ডাটাবেস এখনো সংযুক্ত হয়নি — পরে আবার চেষ্টা করুন।" },
       { status: 503 }
+    );
+  }
+  if (!(await checkThrottle(db, `promo-validate:ip:${getClientIp(req)}`, 30, 10))) {
+    return NextResponse.json(
+      { ok: false, error: "অনেকবার যাচাই করা হয়েছে — কিছুক্ষণ পর আবার চেষ্টা করুন।" },
+      { status: 429 }
     );
   }
   let body: unknown;

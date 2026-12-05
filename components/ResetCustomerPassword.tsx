@@ -32,9 +32,10 @@ function ResetForm({
         type="password"
         name="password"
         required
-        minLength={6}
+        minLength={8}
+        maxLength={128}
         autoComplete="new-password"
-        placeholder="কমপক্ষে ৬ অক্ষর"
+        placeholder="কমপক্ষে ৮ অক্ষর"
         className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-500 focus:outline-none"
       />
       <label className="mb-1 mt-2 block text-xs font-bold text-slate-700">
@@ -44,7 +45,8 @@ function ResetForm({
         type="password"
         name="confirmPassword"
         required
-        minLength={6}
+        minLength={8}
+        maxLength={128}
         autoComplete="new-password"
         placeholder="পাসওয়ার্ড আবার লিখুন"
         className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-500 focus:outline-none"

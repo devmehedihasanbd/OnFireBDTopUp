@@ -3,11 +3,19 @@
 /*                                                                     */
 /*  Codes are created by the owner from /admin/promos; nothing is      */
 /*  hardcoded here. A code is valid only when it exists, is active,    */
-/*  and has not expired. The discount is a percent of the order        */
-/*  total (whole taka, rounded down).                                  */
+/*  has not expired, has uses left (when maxUses is set), and does     */
+/*  not make the order total drop below ৳1. The discount is a percent  */
+/*  of the order total (whole taka, rounded down).                      */
 /* ------------------------------------------------------------------ */
 
-import type { PrismaClient } from "@prisma/client";
+import type { Prisma, PrismaClient } from "@prisma/client";
+
+/** Minimum payable total after a coupon (whole taka). A promo that
+ *  would make the order free (or negative) is rejected at use time
+ *  instead of capping discountPercent below 100 at creation — the
+ *  owner may still create a 100% code, it just cannot produce a
+ *  ৳0 order. The order route also guards total >= 1 server-side. */
+export const MIN_PAYABLE_TOTAL = 1;
 
 export interface PromoCheck {
   ok: boolean;
@@ -49,10 +57,42 @@ export async function validatePromoCode(
   if (promo.expiresAt && promo.expiresAt.getTime() < Date.now()) {
     return { ok: false, discountPercent: 0, discount: 0, error: "এই কুপন কোডের মেয়াদ শেষ হয়ে গেছে।", code };
   }
+  if (promo.maxUses !== null && promo.usedCount >= promo.maxUses) {
+    return { ok: false, discountPercent: 0, discount: 0, error: "এই কুপন কোডের ব্যবহারের সীমা শেষ হয়ে গেছে।", code };
+  }
+  const discount = discountFor(total, promo.discountPercent);
+  if (total >= MIN_PAYABLE_TOTAL && total - discount < MIN_PAYABLE_TOTAL) {
+    return { ok: false, discountPercent: 0, discount: 0, error: "কুপন ছাড়ের পর মোট কমপক্ষে ৳১ হতে হবে।", code };
+  }
   return {
     ok: true,
     discountPercent: promo.discountPercent,
-    discount: discountFor(total, promo.discountPercent),
+    discount,
     code,
   };
+}
+
+/**
+ * Atomically consume one use of a promo code inside the order
+ * transaction. Re-reads the promo row in the transaction, re-checks
+ * the usage limit, then increments usedCount only when it is still
+ * exactly the value just read — if a concurrent order took the last
+ * use in between, 0 rows match and the caller must abort the order.
+ * Returns true when the use was recorded, false when the code ran
+ * out (or vanished / was deactivated) mid-checkout.
+ */
+export async function consumePromoUse(
+  tx: Prisma.TransactionClient,
+  code: string
+): Promise<boolean> {
+  const promo = await tx.promo.findUnique({ where: { code } });
+  if (!promo || !promo.active) return false;
+  if (promo.maxUses !== null && promo.usedCount >= promo.maxUses) {
+    return false;
+  }
+  const res = await tx.promo.updateMany({
+    where: { code, usedCount: promo.usedCount },
+    data: { usedCount: { increment: 1 } },
+  });
+  return res.count === 1;
 }

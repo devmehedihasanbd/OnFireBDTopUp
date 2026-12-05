@@ -7,10 +7,20 @@ import {
   getSessionSecret,
   createCustomerSessionToken,
   customerCookieOptions,
+  passwordPolicyError,
 } from "@/lib/customer-auth";
 
-/** Register a customer account (phone + password). Upgrades a guest
- *  Customer row created by an earlier order with the same phone. */
+/**
+ * Register a customer account (phone + password). Upgrades a guest
+ * Customer row created by an earlier order with the same phone.
+ *
+ * Enumeration defence: the response is the same generic success
+ * shape whether the phone is new or already registered — no 409,
+ * no "already exists" signal. When the phone already has a
+ * password-holding account, NO session cookie is set (the caller is
+ * not that account's owner); the form shows a generic message and
+ * sends the user to log in instead. See components/AuthForm.tsx.
+ */
 export async function POST(req: Request) {
   const db = getDb();
   if (!db) {
@@ -33,8 +43,11 @@ export async function POST(req: Request) {
   const confirmPassword =
     typeof b.confirmPassword === "string" ? b.confirmPassword : "";
 
-  if (name.length < 2) {
-    return NextResponse.json({ error: "আপনার নাম দিন।" }, { status: 400 });
+  if (name.length < 2 || name.length > 100) {
+    return NextResponse.json(
+      { error: "আপনার নাম দিন (সর্বোচ্চ ১০০ অক্ষর)।" },
+      { status: 400 }
+    );
   }
   if (!isValidBdMobile(phone)) {
     return NextResponse.json(
@@ -42,11 +55,9 @@ export async function POST(req: Request) {
       { status: 400 }
     );
   }
-  if (password.length < 6) {
-    return NextResponse.json(
-      { error: "পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।" },
-      { status: 400 }
-    );
+  const policyError = passwordPolicyError(password);
+  if (policyError) {
+    return NextResponse.json({ error: policyError }, { status: 400 });
   }
   if (password !== confirmPassword) {
     return NextResponse.json(
@@ -58,10 +69,10 @@ export async function POST(req: Request) {
   try {
     const existing = await db.customer.findUnique({ where: { phone } });
     if (existing?.passwordHash) {
-      return NextResponse.json(
-        { error: "এই নম্বরে ইতিমধ্যে অ্যাকাউন্ট আছে — লগইন করুন।" },
-        { status: 409 }
-      );
+      // Already registered: same 200 + { ok: true } as a fresh
+      // registration, but deliberately NO session cookie — this
+      // caller has not proven they own the account.
+      return NextResponse.json({ ok: true });
     }
 
     const passwordHash = hashPassword(password);
@@ -71,6 +82,15 @@ export async function POST(req: Request) {
           data: { name, passwordHash },
         })
       : await db.customer.create({ data: { name, phone, passwordHash } });
+
+    // Claim guest orders placed without login for this phone
+    // (unattached orders recorded with guestPhone — see the orders
+    // route). Orders already attached to the guest row carry over
+    // automatically because the row itself was upgraded above.
+    await db.topUpOrder.updateMany({
+      where: { customerId: null, guestPhone: phone },
+      data: { customerId: customer.id },
+    });
 
     const secret = await getSessionSecret(db);
     const token = createCustomerSessionToken(customer.id, secret);

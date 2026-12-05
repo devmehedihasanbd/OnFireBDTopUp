@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { updateOrderStatus } from "@/lib/admin-actions";
+import AdminForm from "@/components/AdminForm";
 import { getDb } from "@/lib/db";
 import { formatTaka, formatDateTime, ORDER_STATUS_LABELS, PAYMENT_STATUS_LABELS } from "@/lib/orders";
 import type { OrderStatus } from "@prisma/client";
@@ -151,7 +152,7 @@ export default async function AdminOrdersPage({
 
               {o.status === "PENDING" && (
                 <div className="mt-3 flex flex-wrap gap-2">
-                  <form action={updateOrderStatus.bind(null, o.id, "COMPLETED", "PAID")}>
+                  <AdminForm action={updateOrderStatus.bind(null, o.id, "COMPLETED", "PAID")}>
                     <button
                       type="submit"
                       className="rounded-full bg-emerald-500 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-600"
@@ -164,15 +165,18 @@ export default async function AdminOrdersPage({
                           : "ডায়মন্ড পাঠানো হয়েছে"}
                       )
                     </button>
-                  </form>
-                  <form action={updateOrderStatus.bind(null, o.id, "CANCELLED", undefined)}>
+                  </AdminForm>
+                  <AdminForm
+                    action={updateOrderStatus.bind(null, o.id, "CANCELLED", undefined)}
+                    confirm="এই অর্ডারটি বাতিল করতে চান? ওয়ালেটে পেমেন্ট করা থাকলে টাকা ফেরত দেওয়া হবে।"
+                  >
                     <button
                       type="submit"
                       className="rounded-full bg-red-500/80 px-4 py-2 text-xs font-bold text-white hover:bg-red-600"
                     >
                       বাতিল করুন
                     </button>
-                  </form>
+                  </AdminForm>
                 </div>
               )}
             </li>

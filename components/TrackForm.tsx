@@ -10,7 +10,6 @@ interface TrackedOrder {
   price: number;
   quantity?: number;
   playerUid: string | null;
-  deliveryEmail: string | null;
   paymentMethod: string;
   status: string;
   paymentStatus: string;
@@ -126,12 +125,7 @@ export default function TrackForm() {
               <dt className="text-slate-500">দাম</dt>
               <dd className="font-bold text-brand-500">{formatTaka(order.price)}</dd>
             </div>
-            {order.deliveryEmail ? (
-              <div className="flex justify-between gap-3">
-                <dt className="text-slate-500">ইমেইল</dt>
-                <dd className="font-mono text-slate-900 break-all">{order.deliveryEmail}</dd>
-              </div>
-            ) : (
+            {order.playerUid && (
               <div className="flex justify-between gap-3">
                 <dt className="text-slate-500">Free Fire UID</dt>
                 <dd className="font-mono text-slate-900">{order.playerUid}</dd>

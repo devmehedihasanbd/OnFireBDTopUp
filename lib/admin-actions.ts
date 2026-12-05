@@ -4,6 +4,8 @@
 /*  Every action re-checks the admin session and revalidates the       */
 /*  affected admin path. No action runs when the database is not       */
 /*  configured — the admin panel needs DATABASE_URL to work.           */
+/*  Every mutating action returns { ok, error } so the calling page   */
+/*  can show the admin what happened instead of failing silently.     */
 /* ------------------------------------------------------------------ */
 
 "use server";
@@ -11,12 +13,25 @@
 import { revalidatePath } from "next/cache";
 import { getDb } from "@/lib/db";
 import { requireAdminApi } from "@/lib/admin-auth";
-import { hashPassword } from "@/lib/customer-auth";
+import { hashPassword, passwordPolicyError } from "@/lib/customer-auth";
+import { decrementWalletBalance, incrementWalletBalance } from "@/lib/wallet";
+import { isUniqueViolation } from "@/lib/db";
 import type { OrderStatus, PaymentStatus, TransactionStatus, PackageCategory } from "@prisma/client";
 
-function noDb() {
-  return;
-}
+/** Every mutating admin action returns this shape. Pages surface
+ *  `error` (or a success note) via the shared AdminForm component. */
+export type AdminActionState = {
+  ok: boolean;
+  error?: string;
+  /** updateOrderStatus only: true when a wallet refund was issued. */
+  refunded?: boolean;
+};
+
+/** Backwards-compatible name used by ResetCustomerPassword. */
+export type ResetCustomerPasswordState = AdminActionState;
+
+const DENIED: AdminActionState = { ok: false, error: "অনুমতি নেই — আবার লগইন করুন।" };
+const NO_DB: AdminActionState = { ok: false, error: "ডাটাবেস সংযুক্ত নেই।" };
 
 async function authed() {
   const denied = await requireAdminApi();
@@ -24,54 +39,155 @@ async function authed() {
   return true;
 }
 
-/** Change an order's status (Pending → Completed / Cancelled). */
+/** Change an order's status (Pending → Completed / Cancelled).
+ *
+ *  Transition rule (server-side, the UI only hides buttons): only
+ *  PENDING → COMPLETED and PENDING → CANCELLED are allowed.
+ *  Cancelling restores the pack stock the order consumed at checkout
+ *  and, for a WALLET/PAID order, refunds the money: a +price
+ *  COMPLETED Transaction (transactionId REFUND-<orderNumber>) plus a
+ *  WalletBalance increment, all in the same $transaction as the
+ *  status update. Instant-pay cancels get NO auto-refund (the money
+ *  was sent manually — the owner refunds it by hand when due). */
 export async function updateOrderStatus(
   orderId: string,
   status: OrderStatus,
-  paymentStatus?: PaymentStatus
-) {
-  if (!(await authed())) return;
+  paymentStatus?: PaymentStatus,
+  _prev?: AdminActionState,
+  _formData?: FormData
+): Promise<AdminActionState> {
+  if (!(await authed())) return DENIED;
   const db = getDb();
-  if (!db) return;
+  if (!db) return NO_DB;
+  if (status !== "COMPLETED" && status !== "CANCELLED") {
+    return { ok: false, error: "অবৈধ স্ট্যাটাস পরিবর্তন।" };
+  }
   try {
-    await db.topUpOrder.update({
-      where: { id: orderId },
-      data: {
-        status,
-        ...(paymentStatus ? { paymentStatus } : {}),
-      },
+    const result = await db.$transaction(async (tx) => {
+      const order = await tx.topUpOrder.findUnique({ where: { id: orderId } });
+      if (!order) throw new Error("NOT_FOUND");
+      if (order.status !== "PENDING") throw new Error("BAD_TRANSITION");
+      const nextPaymentStatus =
+        paymentStatus ?? (status === "COMPLETED" ? "PAID" : order.paymentStatus);
+      await tx.topUpOrder.update({
+        where: { id: orderId },
+        data: { status, paymentStatus: nextPaymentStatus },
+      });
+      let refunded = false;
+      if (status === "CANCELLED") {
+        // Give the stock back (the order consumed it at checkout).
+        // updateMany: no-throw when the pack row is gone.
+        await tx.package.updateMany({
+          where: { id: order.packageId },
+          data: { stock: { increment: order.quantity } },
+        });
+        // Wallet-paid: the money left the wallet at order time, so
+        // cancelling must return it. Instant-pay: no auto-refund.
+        if (
+          order.paymentMethod === "WALLET" &&
+          order.paymentStatus === "PAID" &&
+          order.customerId
+        ) {
+          await tx.transaction.create({
+            data: {
+              customerId: order.customerId,
+              amount: order.price,
+              paymentMethod: "WALLET",
+              transactionId: `REFUND-${order.orderNumber}`,
+              status: "COMPLETED",
+            },
+          });
+          await incrementWalletBalance(tx, order.customerId, order.price);
+          refunded = true;
+        }
+      }
+      return { refunded };
     });
     revalidatePath("/admin/orders");
     revalidatePath("/admin");
-    return;
-  } catch {
-    return;
+    // Latest Orders on the homepage shows real completed orders.
+    revalidatePath("/");
+    return { ok: true, refunded: result.refunded };
+  } catch (e) {
+    if (e instanceof Error && e.message === "NOT_FOUND") {
+      return { ok: false, error: "অর্ডারটি পাওয়া যায়নি।" };
+    }
+    if (e instanceof Error && e.message === "BAD_TRANSITION") {
+      return {
+        ok: false,
+        error: "এই অর্ডারের স্ট্যাটাস আর বদলানো যাবে না — শুধু অপেক্ষমাণ অর্ডার সম্পন্ন বা বাতিল করা যায়।",
+      };
+    }
+    return { ok: false, error: "স্ট্যাটাস বদলানো যায়নি — আবার চেষ্টা করুন।" };
   }
 }
 
-/** Confirm or reject a manual wallet top-up request. */
+/** Confirm or reject a manual wallet top-up request.
+ *  Keeps WalletBalance in sync with the COMPLETED ledger (see
+ *  lib/wallet.ts): confirming adds the amount; un-confirming a
+ *  completed credit takes it back — refused when the money has
+ *  already been spent (the wallet no longer holds it). */
 export async function updateTransactionStatus(
   transactionId: string,
-  status: TransactionStatus
-) {
-  if (!(await authed())) return;
+  status: TransactionStatus,
+  _prev?: AdminActionState,
+  _formData?: FormData
+): Promise<AdminActionState> {
+  if (!(await authed())) return DENIED;
   const db = getDb();
-  if (!db) return;
+  if (!db) return NO_DB;
+  if (status !== "COMPLETED" && status !== "REJECTED") {
+    return { ok: false, error: "অবৈধ স্ট্যাটাস পরিবর্তন।" };
+  }
   try {
-    await db.transaction.update({ where: { id: transactionId }, data: { status } });
+    await db.$transaction(async (tx) => {
+      const row = await tx.transaction.findUnique({ where: { id: transactionId } });
+      if (!row) throw new Error("NOT_FOUND");
+      if (row.status === status) throw new Error("NO_CHANGE");
+      if (status === "COMPLETED" && row.status !== "COMPLETED") {
+        await incrementWalletBalance(tx, row.customerId, row.amount);
+      } else if (row.status === "COMPLETED" && status !== "COMPLETED") {
+        if (row.amount > 0) {
+          const ok = await decrementWalletBalance(tx, row.customerId, row.amount);
+          if (!ok) throw new Error("ALREADY_SPENT");
+        } else {
+          // Negative-amount COMPLETED row (a wallet payment): taking
+          // it back returns the money to the wallet.
+          await incrementWalletBalance(tx, row.customerId, -row.amount);
+        }
+      }
+      await tx.transaction.update({ where: { id: transactionId }, data: { status } });
+    });
     revalidatePath("/admin/payments");
     revalidatePath("/admin");
-    return;
-  } catch {
-    return;
+    return { ok: true };
+  } catch (e) {
+    if (e instanceof Error && e.message === "NOT_FOUND") {
+      return { ok: false, error: "অনুরোধটি পাওয়া যায়নি।" };
+    }
+    if (e instanceof Error && e.message === "NO_CHANGE") {
+      return { ok: false, error: "এই অনুরোধটি ইতিমধ্যে এই স্ট্যাটাসে আছে।" };
+    }
+    if (e instanceof Error && e.message === "ALREADY_SPENT") {
+      return { ok: false, error: "এই টাকা ইতিমধ্যে খরচ হয়ে গেছে — বাতিল করা যাবে না।" };
+    }
+    return { ok: false, error: "স্ট্যাটাস বদলানো যায়নি — আবার চেষ্টা করুন।" };
   }
 }
 
-/** Save site settings (store name, logo, contact info, about). */
-export async function saveSettings(form: FormData) {
-  if (!(await authed())) return;
+/** Save site settings (store name, logo, contact info, about).
+ *
+ *  Only keys actually present in the submitted FormData are upserted.
+ *  The settings form has no hero_banner_* inputs — the old code
+ *  upserted every key with "" when absent, which blanked the hero
+ *  banner title/subtitle/image on every save. */
+export async function saveSettings(
+  _prev: AdminActionState,
+  form: FormData
+): Promise<AdminActionState> {
+  if (!(await authed())) return DENIED;
   const db = getDb();
-  if (!db) return;
+  if (!db) return NO_DB;
   const keys = [
     "store_name",
     "store_tagline",
@@ -91,6 +207,7 @@ export async function saveSettings(form: FormData) {
   ] as const;
   try {
     for (const key of keys) {
+      if (!form.has(key)) continue;
       const value = String(form.get(key) ?? "");
       await db.setting.upsert({
         where: { key },
@@ -100,17 +217,20 @@ export async function saveSettings(form: FormData) {
     }
     revalidatePath("/admin/settings");
     revalidatePath("/");
-    return;
+    return { ok: true };
   } catch {
-    return;
+    return { ok: false, error: "সেটিংস সংরক্ষণ করা যায়নি — আবার চেষ্টা করুন।" };
   }
 }
 
 /** Save payment numbers + toggles (bKash / Nagad / Rocket). */
-export async function savePaymentSettings(form: FormData) {
-  if (!(await authed())) return;
+export async function savePaymentSettings(
+  _prev: AdminActionState,
+  form: FormData
+): Promise<AdminActionState> {
+  if (!(await authed())) return DENIED;
   const db = getDb();
-  if (!db) return;
+  if (!db) return NO_DB;
   const entries: Record<string, string> = {
     payment_bkash_number: String(form.get("payment_bkash_number") ?? "").trim(),
     payment_nagad_number: String(form.get("payment_nagad_number") ?? "").trim(),
@@ -128,19 +248,23 @@ export async function savePaymentSettings(form: FormData) {
       });
     }
     revalidatePath("/admin/payments");
-    return;
+    revalidatePath("/");
+    return { ok: true };
   } catch {
-    return;
+    return { ok: false, error: "পেমেন্ট সেটিংস সংরক্ষণ করা যায়নি — আবার চেষ্টা করুন।" };
   }
 }
 
 /** Create a homepage banner slide. */
-export async function createBanner(form: FormData) {
-  if (!(await authed())) return;
+export async function createBanner(
+  _prev: AdminActionState,
+  form: FormData
+): Promise<AdminActionState> {
+  if (!(await authed())) return DENIED;
   const db = getDb();
-  if (!db) return;
+  if (!db) return NO_DB;
   const title = String(form.get("title") ?? "").trim();
-  if (!title) return;
+  if (!title) return { ok: false, error: "ব্যানারের শিরোনাম দিন।" };
   try {
     await db.banner.create({
       data: {
@@ -154,19 +278,23 @@ export async function createBanner(form: FormData) {
     });
     revalidatePath("/admin/banners");
     revalidatePath("/");
-    return;
+    return { ok: true };
   } catch {
-    return;
+    return { ok: false, error: "ব্যানার যোগ করা যায়নি — আবার চেষ্টা করুন।" };
   }
 }
 
 /** Update a homepage banner slide. */
-export async function updateBanner(id: string, form: FormData) {
-  if (!(await authed())) return;
+export async function updateBanner(
+  id: string,
+  _prev: AdminActionState,
+  form: FormData
+): Promise<AdminActionState> {
+  if (!(await authed())) return DENIED;
   const db = getDb();
-  if (!db) return;
+  if (!db) return NO_DB;
   const title = String(form.get("title") ?? "").trim();
-  if (!title) return;
+  if (!title) return { ok: false, error: "ব্যানারের শিরোনাম দিন।" };
   try {
     await db.banner.update({
       where: { id },
@@ -181,41 +309,48 @@ export async function updateBanner(id: string, form: FormData) {
     });
     revalidatePath("/admin/banners");
     revalidatePath("/");
-    return;
+    return { ok: true };
   } catch {
-    return;
+    return { ok: false, error: "ব্যানার সংরক্ষণ করা যায়নি — আবার চেষ্টা করুন।" };
   }
 }
 
 /** Delete a homepage banner slide. */
-export async function deleteBanner(id: string) {
-  if (!(await authed())) return;
+export async function deleteBanner(
+  id: string,
+  _prev?: AdminActionState,
+  _formData?: FormData
+): Promise<AdminActionState> {
+  if (!(await authed())) return DENIED;
   const db = getDb();
-  if (!db) return;
+  if (!db) return NO_DB;
   try {
     await db.banner.delete({ where: { id } });
     revalidatePath("/admin/banners");
     revalidatePath("/");
-    return;
+    return { ok: true };
   } catch {
-    return;
+    return { ok: false, error: "ব্যানার মোছা যায়নি — আবার চেষ্টা করুন।" };
   }
 }
 
 /** Create a new package. */
-export async function createPackage(form: FormData) {
-  if (!(await authed())) return;
+export async function createPackage(
+  _prev: AdminActionState,
+  form: FormData
+): Promise<AdminActionState> {
+  if (!(await authed())) return DENIED;
   const db = getDb();
-  if (!db) return;
+  if (!db) return NO_DB;
   const slug = String(form.get("slug") ?? "").trim().toLowerCase();
   const name = String(form.get("name") ?? "").trim();
   const price = Number(form.get("price"));
   const category = String(form.get("category") ?? "DIAMOND") as PackageCategory;
   if (!slug || !/^[a-z0-9-]+$/.test(slug)) {
-    return;
+    return { ok: false, error: "সঠিক স্লাগ দিন (ছোট হাতের অক্ষর, সংখ্যা ও -)।" };
   }
   if (!name || !Number.isInteger(price) || price < 0) {
-    return;
+    return { ok: false, error: "প্যাকের নাম ও সঠিক দাম দিন।" };
   }
   try {
     await db.package.create({
@@ -236,21 +371,28 @@ export async function createPackage(form: FormData) {
     });
     revalidatePath("/admin/packages");
     revalidatePath("/");
-    return;
-  } catch {
-    return;
+    return { ok: true };
+  } catch (e) {
+    if (isUniqueViolation(e)) {
+      return { ok: false, error: "এই স্লাগের প্যাক ইতিমধ্যে আছে — অন্য স্লাগ দিন।" };
+    }
+    return { ok: false, error: "প্যাক যোগ করা যায়নি — আবার চেষ্টা করুন।" };
   }
 }
 
 /** Update an existing package. */
-export async function updatePackage(id: string, form: FormData) {
-  if (!(await authed())) return;
+export async function updatePackage(
+  id: string,
+  _prev: AdminActionState,
+  form: FormData
+): Promise<AdminActionState> {
+  if (!(await authed())) return DENIED;
   const db = getDb();
-  if (!db) return;
+  if (!db) return NO_DB;
   const name = String(form.get("name") ?? "").trim();
   const price = Number(form.get("price"));
   if (!name || !Number.isInteger(price) || price < 0) {
-    return;
+    return { ok: false, error: "প্যাকের নাম ও সঠিক দাম দিন।" };
   }
   try {
     await db.package.update({
@@ -271,17 +413,21 @@ export async function updatePackage(id: string, form: FormData) {
     });
     revalidatePath("/admin/packages");
     revalidatePath("/");
-    return;
+    return { ok: true };
   } catch {
-    return;
+    return { ok: false, error: "প্যাক সংরক্ষণ করা যায়নি — আবার চেষ্টা করুন।" };
   }
 }
 
 /** Delete a package (orders keep their snapshots). */
-export async function deletePackage(id: string) {
-  if (!(await authed())) return;
+export async function deletePackage(
+  id: string,
+  _prev?: AdminActionState,
+  _formData?: FormData
+): Promise<AdminActionState> {
+  if (!(await authed())) return DENIED;
   const db = getDb();
-  if (!db) return;
+  if (!db) return NO_DB;
   try {
     const used = await db.topUpOrder.count({ where: { packageId: id } });
     if (used > 0) {
@@ -292,17 +438,16 @@ export async function deletePackage(id: string) {
     }
     revalidatePath("/admin/packages");
     revalidatePath("/");
-    return;
+    return { ok: true };
   } catch {
-    return;
+    return { ok: false, error: "প্যাক মোছা যায়নি — আবার চেষ্টা করুন।" };
   }
 }
 
-export type ResetCustomerPasswordState = { ok: boolean; error?: string };
-
 /** Reset a customer's login password from the admin panel.
  *  The new password is hashed with the same PBKDF2 helper as
- *  registration; the plain password is never stored or logged. */
+ *  registration; the plain password is never stored or logged.
+ *  Policy: min 8 / max 128 characters (same as registration). */
 export async function resetCustomerPassword(
   _prev: ResetCustomerPasswordState,
   form: FormData
@@ -316,9 +461,8 @@ export async function resetCustomerPassword(
   const password = String(form.get("password") ?? "");
   const confirm = String(form.get("confirmPassword") ?? "");
   if (!customerId) return { ok: false, error: "কাস্টমার পাওয়া যায়নি।" };
-  if (password.length < 6) {
-    return { ok: false, error: "পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।" };
-  }
+  const policyError = passwordPolicyError(password);
+  if (policyError) return { ok: false, error: policyError };
   if (password !== confirm) {
     return { ok: false, error: "দুটি পাসওয়ার্ড মিলছে না — আবার লিখুন।" };
   }
@@ -340,16 +484,26 @@ export async function resetCustomerPassword(
 /* ------------------------------------------------------------------ */
 
 /** Create a new promo code. */
-export async function createPromo(form: FormData) {
-  if (!(await authed())) return;
+export async function createPromo(
+  _prev: AdminActionState,
+  form: FormData
+): Promise<AdminActionState> {
+  if (!(await authed())) return DENIED;
   const db = getDb();
-  if (!db) return;
+  if (!db) return NO_DB;
   const code = String(form.get("code") ?? "")
     .trim()
     .toUpperCase()
     .replace(/[^A-Z0-9-]/g, "");
   const discountPercent = Math.floor(Number(form.get("discountPercent")) || 0);
-  if (!code || discountPercent < 1 || discountPercent > 100) return;
+  if (!code || discountPercent < 1 || discountPercent > 100) {
+    return { ok: false, error: "সঠিক কোড ও ১–১০০% ছাড় দিন।" };
+  }
+  const maxUsesRaw = String(form.get("maxUses") ?? "").trim();
+  const maxUses = maxUsesRaw === "" ? null : Math.floor(Number(maxUsesRaw));
+  if (maxUses !== null && (!Number.isInteger(maxUses) || maxUses < 1)) {
+    return { ok: false, error: "সর্বোচ্চ ব্যবহারের সংখ্যা ১ বা তার বেশি হতে হবে (খালি রাখলে সীমাহীন)।" };
+  }
   const expiresRaw = String(form.get("expiresAt") ?? "").trim();
   try {
     await db.promo.create({
@@ -358,39 +512,52 @@ export async function createPromo(form: FormData) {
         discountPercent,
         active: true,
         expiresAt: expiresRaw ? new Date(expiresRaw) : null,
+        maxUses,
       },
     });
     revalidatePath("/admin/promos");
-    return;
-  } catch {
-    return;
+    return { ok: true };
+  } catch (e) {
+    if (isUniqueViolation(e)) {
+      return { ok: false, error: "এই কোডটি ইতিমধ্যে আছে — অন্য কোড দিন।" };
+    }
+    return { ok: false, error: "কোড বানানো যায়নি — আবার চেষ্টা করুন।" };
   }
 }
 
 /** Turn a promo code on/off. */
-export async function togglePromo(id: string, active: boolean) {
-  if (!(await authed())) return;
+export async function togglePromo(
+  id: string,
+  active: boolean,
+  _prev?: AdminActionState,
+  _formData?: FormData
+): Promise<AdminActionState> {
+  if (!(await authed())) return DENIED;
   const db = getDb();
-  if (!db) return;
+  if (!db) return NO_DB;
   try {
     await db.promo.update({ where: { id }, data: { active } });
     revalidatePath("/admin/promos");
-    return;
+    return { ok: true };
   } catch {
-    return;
+    return { ok: false, error: "কোডের অবস্থা বদলানো যায়নি — আবার চেষ্টা করুন।" };
   }
 }
 
 /** Delete a promo code (orders that used it keep their discount). */
-export async function deletePromo(id: string) {
-  if (!(await authed())) return;
+export async function deletePromo(
+  id: string,
+  _prev?: AdminActionState,
+  _formData?: FormData
+): Promise<AdminActionState> {
+  if (!(await authed())) return DENIED;
   const db = getDb();
-  if (!db) return;
+  if (!db) return NO_DB;
   try {
     await db.promo.delete({ where: { id } });
     revalidatePath("/admin/promos");
-    return;
+    return { ok: true };
   } catch {
-    return;
+    return { ok: false, error: "কোড মোছা যায়নি — আবার চেষ্টা করুন।" };
   }
 }

@@ -14,21 +14,31 @@ export default function AuthForm({
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
+    setSuccess("");
     if (mode === "register" && name.trim().length < 2) {
       setError("আপনার নাম দিন।");
+      return;
+    }
+    if (mode === "register" && name.trim().length > 100) {
+      setError("নাম ১০০ অক্ষরের মধ্যে লিখুন।");
       return;
     }
     if (!/^01[3-9]\d{8}$/.test(phone.trim())) {
       setError("সঠিক বাংলাদেশি মোবাইল নম্বর দিন (01XXXXXXXXX)।");
       return;
     }
-    if (mode === "register" && password.length < 6) {
-      setError("পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।");
+    if (mode === "register" && password.length < 8) {
+      setError("পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে।");
+      return;
+    }
+    if (mode === "register" && password.length > 128) {
+      setError("পাসওয়ার্ড ১২৮ অক্ষরের বেশি হতে পারবে না।");
       return;
     }
     if (mode === "register" && password !== confirmPassword) {
@@ -57,6 +67,20 @@ export default function AuthForm({
         setError(data.error ?? "কিছু একটা ভুল হয়েছে — আবার চেষ্টা করুন।");
         return;
       }
+      if (mode === "register") {
+        // The register endpoint answers the same way whether the
+        // phone is new or already registered (no enumeration), so
+        // the message stays generic for both cases. A fresh account
+        // already has its session cookie and lands on /account; an
+        // existing account has none and /account bounces to /login.
+        setSuccess(
+          "অ্যাকাউন্ট তৈরি হয়েছে অথবা এই নম্বরে অ্যাকাউন্ট আছে — লগইন করুন।"
+        );
+        setTimeout(() => {
+          window.location.href = "/account";
+        }, 1500);
+        return;
+      }
       // Full page load so the freshly-set session cookie is sent with
       // the request: router.push() + router.refresh() raced and could
       // leave the user on /login even though login had succeeded.
@@ -81,6 +105,7 @@ export default function AuthForm({
             id="name"
             value={name}
             onChange={(e) => setName(e.target.value)}
+            maxLength={100}
             placeholder="যেমন: মেহেদী হাসান"
             className="w-full rounded-xl border border-slate-300 bg-slate-100 px-4 py-3 text-slate-900 placeholder:text-slate-400 focus:border-brand-500 focus:outline-none"
           />
@@ -108,7 +133,7 @@ export default function AuthForm({
           type="password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          placeholder={isLogin ? "আপনার পাসওয়ার্ড" : "কমপক্ষে ৬ অক্ষর"}
+          placeholder={isLogin ? "আপনার পাসওয়ার্ড" : "কমপক্ষে ৮ অক্ষর"}
           className="w-full rounded-xl border border-slate-300 bg-slate-100 px-4 py-3 text-slate-900 placeholder:text-slate-400 focus:border-brand-500 focus:outline-none"
         />
       </div>
@@ -131,6 +156,12 @@ export default function AuthForm({
       {error && (
         <p className="rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-600">
           {error}
+        </p>
+      )}
+
+      {success && (
+        <p className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-sm text-emerald-700">
+          {success}
         </p>
       )}
 

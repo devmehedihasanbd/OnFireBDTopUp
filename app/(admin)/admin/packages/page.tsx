@@ -1,5 +1,6 @@
 import { getAllPackages, CATEGORY_LABELS, type Pack } from "@/lib/packages";
 import { createPackage, updatePackage, deletePackage } from "@/lib/admin-actions";
+import AdminForm from "@/components/AdminForm";
 import { formatTaka } from "@/lib/orders";
 
 const CATEGORIES = ["DIAMOND", "LIKE", "WEEKLY", "MONTHLY", "PASS", "OFFER", "AI"] as const;
@@ -37,7 +38,7 @@ function PackageRow({ pack }: { pack: Pack }) {
           </span>
         </span>
       </summary>
-      <form action={updatePackage.bind(null, pack.id)} className="space-y-3 border-t border-slate-200 p-4">
+      <AdminForm action={updatePackage.bind(null, pack.id)} className="space-y-3 border-t border-slate-200 p-4">
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="block text-sm">
             <span className="text-slate-500">নাম</span>
@@ -157,22 +158,26 @@ function PackageRow({ pack }: { pack: Pack }) {
           />
           Best Deals পেজে দেখাবে (শুধু Best Deals তালিকায়)
         </label>
-        <div className="flex gap-2">
+        <button
+          type="submit"
+          className="rounded-full bg-brand-500 px-5 py-2 text-sm font-bold text-white hover:bg-brand-600"
+        >
+          সংরক্ষণ করুন
+        </button>
+      </AdminForm>
+      <div className="border-t border-slate-200 px-4 py-3">
+        <AdminForm
+          action={deletePackage.bind(null, pack.id)}
+          confirm="এই প্যাকটি মুছে ফেলতে চান? অর্ডার থাকলে প্যাকটি মুছবে না — শুধু বন্ধ হয়ে যাবে।"
+        >
           <button
             type="submit"
-            className="rounded-full bg-brand-500 px-5 py-2 text-sm font-bold text-white hover:bg-brand-600"
-          >
-            সংরক্ষণ করুন
-          </button>
-          <button
-            type="submit"
-            formAction={deletePackage.bind(null, pack.id)}
             className="rounded-full border border-red-500/40 bg-red-500/10 px-5 py-2 text-sm font-bold text-red-600 hover:bg-red-500/20"
           >
             মুছুন
           </button>
-        </div>
-      </form>
+        </AdminForm>
+      </div>
     </details>
   );
 }
@@ -192,7 +197,7 @@ export default async function AdminPackagesPage() {
         <summary className="cursor-pointer px-4 py-3 font-bold text-brand-400">
           + নতুন প্যাক যোগ করুন
         </summary>
-        <form action={createPackage} className="space-y-3 border-t border-slate-200 p-4">
+        <AdminForm action={createPackage} className="space-y-3 border-t border-slate-200 p-4">
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="block text-sm">
               <span className="text-slate-500">নাম *</span>
@@ -285,7 +290,7 @@ export default async function AdminPackagesPage() {
           >
             প্যাক যোগ করুন
           </button>
-        </form>
+        </AdminForm>
       </details>
 
       <div className="mt-6 space-y-3">

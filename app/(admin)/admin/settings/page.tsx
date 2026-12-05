@@ -1,5 +1,6 @@
 import { getSettings } from "@/lib/settings";
 import { saveSettings } from "@/lib/admin-actions";
+import AdminForm from "@/components/AdminForm";
 
 export default async function AdminSettingsPage() {
   const settings = await getSettings();
@@ -11,7 +12,7 @@ export default async function AdminSettingsPage() {
         স্টোরের নাম, লোগো, যোগাযোগের তথ্য — সবকিছু এখান থেকে বদলানো যায়।
       </p>
 
-      <form
+      <AdminForm
         action={saveSettings}
         className="mt-6 space-y-4 rounded-2xl border border-slate-200 bg-white p-5"
       >
@@ -158,7 +159,7 @@ export default async function AdminSettingsPage() {
         >
           সংরক্ষণ করুন
         </button>
-      </form>
+      </AdminForm>
 
       <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-5 text-sm leading-relaxed text-slate-500">
         <p className="font-bold text-slate-900">অ্যাডমিন পাসওয়ার্ড</p>
