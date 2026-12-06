@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getDb, isUniqueViolation } from "@/lib/db";
 import { getCurrentCustomer } from "@/lib/customer-session";
 import { getSettings, paymentActive, type PaymentMethodKey } from "@/lib/settings";
+import { checkThrottle } from "@/lib/rate-limit";
 import type { PaymentMethod } from "@prisma/client";
 
 const METHODS: PaymentMethod[] = ["BKASH", "NAGAD", "ROCKET"];
@@ -26,6 +27,16 @@ export async function POST(req: Request) {
   const customer = await getCurrentCustomer();
   if (!customer) {
     return NextResponse.json({ error: "অ্যাড ফান্ড করতে লগইন করুন।" }, { status: 401 });
+  }
+
+  // Throttle per account (10 submissions / 10 min) — the endpoint is
+  // login-gated, so the account is the abuse unit; mirrors the orders
+  // route's checkThrottle usage. Fails open on DB error (see lib/rate-limit.ts).
+  if (!(await checkThrottle(db, `add-funds:customer:${customer.id}`, 10, 10))) {
+    return NextResponse.json(
+      { error: "অনেকবার চেষ্টা করা হয়েছে — ১০ মিনিট পরে আবার চেষ্টা করুন।" },
+      { status: 429 }
+    );
   }
 
   let body: unknown;

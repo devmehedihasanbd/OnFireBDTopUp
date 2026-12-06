@@ -8,7 +8,9 @@
 /*    (key: customer_session_secret) so no env change is needed;      */
 /*    it is created once, lazily, and never leaves the server.         */
 /*  - Cookie: `onfire_customer`, HttpOnly, SameSite=Lax, Secure in     */
-/*    production, Path=/, 30-day max-age.                              */
+/*    production, Path=/, 30-day max-age by default. "Remember me"     */
+/*    (login) keeps the 30-day session; without it the token lives     */
+/*    24 hours and the cookie is a browser-session cookie.             */
 /*  - Guest ordering is untouched: a Customer row only becomes an      */
 /*    account when its owner registers with that phone number.         */
 /* ------------------------------------------------------------------ */
@@ -23,6 +25,8 @@ import type { PrismaClient } from "@prisma/client";
 
 export const CUSTOMER_COOKIE_NAME = "onfire_customer";
 export const CUSTOMER_SESSION_TTL_SECONDS = 30 * 24 * 60 * 60; // 30 days
+/** Short session for a login without "remember me": 24 hours. */
+export const CUSTOMER_SESSION_TTL_SHORT_SECONDS = 24 * 60 * 60;
 const SESSION_SECRET_KEY = "customer_session_secret";
 
 /** Bangladeshi mobile, same rule as checkout. */
@@ -106,9 +110,17 @@ function signPayload(customerId: string, expiry: number, secret: string): string
     .digest("hex");
 }
 
-/** Create a fresh signed session token for a customer. */
-export function createCustomerSessionToken(customerId: string, secret: string): string {
-  const expiry = Math.floor(Date.now() / 1000) + CUSTOMER_SESSION_TTL_SECONDS;
+/** Create a fresh signed session token for a customer.
+ *  ttlSeconds defaults to the 30-day session; pass the short TTL
+ *  for a login without "remember me". The expiry is baked into
+ *  the token, so a short token cannot outlive its own lifetime
+ *  even if the cookie somehow survives. */
+export function createCustomerSessionToken(
+  customerId: string,
+  secret: string,
+  ttlSeconds: number = CUSTOMER_SESSION_TTL_SECONDS
+): string {
+  const expiry = Math.floor(Date.now() / 1000) + ttlSeconds;
   return `v1.${customerId}.${expiry}.${signPayload(customerId, expiry, secret)}`;
 }
 
@@ -127,18 +139,27 @@ export function verifyCustomerSessionToken(token: string, secret: string): strin
   return a.length === b.length && timingSafeEqual(a, b) ? customerId : null;
 }
 
-export function customerCookieOptions(): {
+/**
+ * Cookie options for the customer session. maxAge defaults to the
+ * 30-day session; pass null for a browser-session cookie (no
+ * maxAge — deleted when the browser closes), used for a login
+ * without "remember me". The token's own short expiry still
+ * bounds such a session to 24 hours server-side.
+ */
+export function customerCookieOptions(
+  maxAge: number | null = CUSTOMER_SESSION_TTL_SECONDS
+): {
   httpOnly: boolean;
   sameSite: "lax";
   secure: boolean;
   path: string;
-  maxAge: number;
+  maxAge?: number;
 } {
   return {
     httpOnly: true,
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",
     path: "/",
-    maxAge: CUSTOMER_SESSION_TTL_SECONDS,
+    ...(maxAge === null ? {} : { maxAge }),
   };
 }

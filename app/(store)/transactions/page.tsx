@@ -10,6 +10,7 @@ export const metadata: Metadata = {
 import { getCurrentCustomer } from "@/lib/customer-session";
 import { getDb } from "@/lib/db";
 import { loginUrl } from "@/lib/redirect";
+import { getWalletBalance } from "@/lib/wallet";
 
 const STATUS_LABELS: Record<string, { label: string; cls: string }> = {
   PENDING: { label: "অপেক্ষমাণ", cls: "bg-amber-500/15 text-amber-600" },
@@ -29,6 +30,7 @@ export default async function TransactionsPage() {
   if (!customer) redirect(loginUrl("/transactions"));
 
   const db = getDb();
+  let balance = 0;
   let txs: {
     id: string;
     amount: number;
@@ -39,18 +41,23 @@ export default async function TransactionsPage() {
   }[] = [];
   if (db) {
     try {
-      txs = await db.transaction.findMany({
-        where: { customerId: customer.id },
-        orderBy: { createdAt: "desc" },
-        select: {
-          id: true,
-          amount: true,
-          paymentMethod: true,
-          transactionId: true,
-          status: true,
-          createdAt: true,
-        },
-      });
+      const [wallet, rows] = await Promise.all([
+        getWalletBalance(db, customer.id),
+        db.transaction.findMany({
+          where: { customerId: customer.id },
+          orderBy: { createdAt: "desc" },
+          select: {
+            id: true,
+            amount: true,
+            paymentMethod: true,
+            transactionId: true,
+            status: true,
+            createdAt: true,
+          },
+        }),
+      ]);
+      balance = wallet;
+      txs = rows;
     } catch {
       txs = [];
     }
@@ -62,6 +69,20 @@ export default async function TransactionsPage() {
       <p className="mt-1 text-sm text-slate-500">
         অ্যাড ফান্ডের অনুরোধ, ওয়ালেট পেমেন্ট ও স্ট্যাটাস এখানে দেখা যাবে।
       </p>
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-brand-500 p-5 shadow-lg shadow-brand-500/25">
+        <div>
+          <p className="text-sm text-white/80">বর্তমান ওয়ালেট ব্যালান্স</p>
+          <p className="mt-1 text-3xl font-black text-white">
+            {formatTaka(balance)}
+          </p>
+        </div>
+        <Link
+          href="/add-funds"
+          className="flex min-h-11 items-center rounded-full bg-white px-6 py-3 text-sm font-bold text-brand-600 shadow hover:bg-slate-50"
+        >
+          + অ্যাড মানি
+        </Link>
+      </div>
       {txs.length === 0 ? (
         <p className="mt-6 rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-6 text-center text-sm text-slate-500">
           এখনো কোনো ট্রানজাকশন নেই।{" "}

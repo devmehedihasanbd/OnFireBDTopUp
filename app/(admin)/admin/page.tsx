@@ -6,7 +6,7 @@ export default async function AdminDashboard() {
   const db = getDb();
   const configured = isDbConfigured();
 
-  let stats = { total: 0, pending: 0, completed: 0, customers: 0, revenue: 0 };
+  let stats = { total: 0, pending: 0, completed: 0, customers: 0, revenue: 0, pendingAddFunds: 0 };
   let recent: {
     id: string;
     orderNumber: string;
@@ -20,7 +20,7 @@ export default async function AdminDashboard() {
 
   if (db) {
     try {
-      const [total, pending, completed, customers, revenueAgg, recentRows] =
+      const [total, pending, completed, customers, revenueAgg, pendingAddFunds, recentRows] =
         await Promise.all([
           db.topUpOrder.count(),
           db.topUpOrder.count({ where: { status: "PENDING" } }),
@@ -30,6 +30,7 @@ export default async function AdminDashboard() {
             where: { status: "COMPLETED" },
             _sum: { price: true },
           }),
+          db.transaction.count({ where: { status: "PENDING" } }),
           db.topUpOrder.findMany({
             orderBy: { createdAt: "desc" },
             take: 8,
@@ -51,6 +52,7 @@ export default async function AdminDashboard() {
         completed,
         customers,
         revenue: revenueAgg._sum.price ?? 0,
+        pendingAddFunds,
       };
       recent = recentRows;
     } catch {
@@ -62,7 +64,7 @@ export default async function AdminDashboard() {
     <div>
       <h1 className="text-2xl font-black text-slate-900">Dashboard</h1>
       <p className="mt-1 text-sm text-slate-500">
-        On Fire স্টোরের সারসংক্ষেপ — অর্ডার, কাস্টমার ও আয়।
+        On Fire স্টোরের সারসংক্ষেপ — অর্ডার, কাস্টমার, অ্যাড ফান্ড ও আয়।
       </p>
 
       {!configured && (
@@ -72,21 +74,53 @@ export default async function AdminDashboard() {
         </div>
       )}
 
-      <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {[
-          { label: "মোট অর্ডার", value: stats.total },
-          { label: "অপেক্ষমাণ অর্ডার", value: stats.pending },
-          { label: "সম্পন্ন অর্ডার", value: stats.completed },
-          { label: "কাস্টমার", value: stats.customers },
-        ].map((c) => (
-          <div
-            key={c.label}
-            className="rounded-2xl border border-slate-200 bg-white p-5"
-          >
-            <p className="text-sm text-slate-500">{c.label}</p>
-            <p className="mt-1 text-3xl font-black text-slate-900">{c.value}</p>
-          </div>
-        ))}
+      <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        {(
+          [
+            { label: "মোট অর্ডার", value: stats.total },
+            { label: "অপেক্ষমাণ অর্ডার", value: stats.pending },
+            { label: "সম্পন্ন অর্ডার", value: stats.completed },
+            { label: "কাস্টমার", value: stats.customers },
+            {
+              label: "অপেক্ষমাণ অ্যাড ফান্ড",
+              value: stats.pendingAddFunds,
+              href: "/admin/payments",
+            },
+          ] as { label: string; value: number; href?: string }[]
+        ).map((c) => {
+          const body = (
+            <>
+              <p className="text-sm text-slate-500">{c.label}</p>
+              <p
+                className={`mt-1 text-3xl font-black ${
+                  c.href && c.value > 0 ? "text-brand-500" : "text-slate-900"
+                }`}
+              >
+                {c.value}
+              </p>
+            </>
+          );
+          const cardClass =
+            "rounded-2xl border border-slate-200 bg-white p-5";
+          // The Add-Funds card links to the approval queue so money
+          // waiting for confirmation is one tap away.
+          return c.href ? (
+            <Link
+              key={c.label}
+              href={c.href}
+              className={`${cardClass} transition hover:border-brand-500/50 hover:shadow-sm`}
+            >
+              {body}
+              <p className="mt-2 text-xs font-bold text-brand-500">
+                পেমেন্ট দেখুন →
+              </p>
+            </Link>
+          ) : (
+            <div key={c.label} className={cardClass}>
+              {body}
+            </div>
+          );
+        })}
       </div>
 
       <div className="mt-4 rounded-2xl border border-slate-200 bg-white p-5">
