@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import OrderForm from "@/components/OrderForm";
+import TrustStrip from "@/components/TrustStrip";
 import type { Pack } from "@/lib/packages";
 import type { StoreSettings } from "@/lib/settings";
 import { formatTaka, formatStock } from "@/lib/orders";
@@ -46,31 +47,58 @@ export default function CategoryTopupForm({
     return "";
   });
   const selected = packs.find((p) => p.slug === selectedSlug) ?? null;
+  // Step indicator state, derived from the buyer's progress —
+  // Step 1 is done once a pack is picked, Step 2 is active while
+  // the account form shows, Step 3 turns active once the buyer
+  // explicitly picks a payment choice (reported up from OrderForm).
+  const [paymentChosen, setPaymentChosen] = useState(false);
+  useEffect(() => {
+    setPaymentChosen(false);
+  }, [selectedSlug]);
+  const steps = [
+    { label: "প্যাকেজ বেছে নিন", done: !!selected, active: !selected },
+    {
+      label: "অ্যাকাউন্টের তথ্য",
+      done: paymentChosen,
+      active: !!selected && !paymentChosen,
+    },
+    { label: "পেমেন্ট মাধ্যম", done: false, active: paymentChosen },
+  ];
 
   if (packs.length === 0) return null;
 
   return (
     <div>
+      <TrustStrip />
+
       {/* ---------- Step indicator ---------- */}
-      <ol className="flex items-center gap-1 text-center text-[11px] font-bold sm:gap-2 sm:text-xs">
-        <li className="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-brand-500 px-2 py-2 text-white">
-          <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/25 text-[11px]">
-            1
-          </span>
-          Select Package
-        </li>
-        <li className="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-slate-100 px-2 py-2 text-slate-600">
-          <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-slate-200 text-[11px]">
-            2
-          </span>
-          Account Info
-        </li>
-        <li className="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-slate-100 px-2 py-2 text-slate-600">
-          <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-slate-200 text-[11px]">
-            3
-          </span>
-          Payment Method
-        </li>
+      <ol className="mt-4 flex items-center gap-1 text-center text-[11px] font-bold sm:gap-2 sm:text-xs">
+        {steps.map((step, i) => (
+          <li
+            key={step.label}
+            aria-current={step.active ? "step" : undefined}
+            className={`flex flex-1 items-center justify-center gap-1.5 rounded-full px-2 py-2 ${
+              step.active
+                ? "bg-brand-500 text-white"
+                : step.done
+                  ? "bg-brand-500/10 text-brand-700"
+                  : "bg-slate-100 text-slate-600"
+            }`}
+          >
+            <span
+              className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] ${
+                step.active
+                  ? "bg-white/25 text-white"
+                  : step.done
+                    ? "bg-brand-500 text-white"
+                    : "bg-slate-200 text-slate-600"
+              }`}
+            >
+              {step.done ? "✓" : i + 1}
+            </span>
+            {step.label}
+          </li>
+        ))}
       </ol>
 
       {/* ---------- Step 1: package selector ---------- */}
@@ -176,6 +204,7 @@ export default function CategoryTopupForm({
               isLoggedIn={isLoggedIn}
               walletBalance={walletBalance}
               uidWarning={uidWarning}
+              onPaymentChosen={() => setPaymentChosen(true)}
             />
           </div>
         </div>
@@ -191,7 +220,7 @@ export default function CategoryTopupForm({
               disabled
               className="shrink-0 cursor-not-allowed rounded-full bg-brand-500 px-6 py-3 text-sm font-bold text-white opacity-50"
             >
-              ⚡ Select a Package
+              ⚡ প্যাকেজ বেছে নিন
             </button>
           </div>
           <p className="mt-2 text-xs text-slate-400">

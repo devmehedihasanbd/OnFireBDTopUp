@@ -9,6 +9,7 @@ export const metadata: Metadata = {
 };
 import { getCurrentCustomer } from "@/lib/customer-session";
 import { getDb } from "@/lib/db";
+import { loginUrl } from "@/lib/redirect";
 
 const STATUS_LABELS: Record<string, { label: string; cls: string }> = {
   PENDING: { label: "অপেক্ষমাণ", cls: "bg-amber-500/15 text-amber-600" },
@@ -25,7 +26,7 @@ const METHOD_LABELS: Record<string, string> = {
 
 export default async function TransactionsPage() {
   const customer = await getCurrentCustomer();
-  if (!customer) redirect("/login");
+  if (!customer) redirect(loginUrl("/transactions"));
 
   const db = getDb();
   let txs: {

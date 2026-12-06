@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import AddFundsForm from "@/components/AddFundsForm";
 import { getCurrentCustomer } from "@/lib/customer-session";
+import { loginUrl } from "@/lib/redirect";
 
 export const metadata: Metadata = {
   title: "অ্যাড ফান্ড — On Fire",
@@ -12,7 +13,7 @@ import { getSettings, hasAnyPaymentNumber } from "@/lib/settings";
 
 export default async function AddFundsPage() {
   const customer = await getCurrentCustomer();
-  if (!customer) redirect("/login");
+  if (!customer) redirect(loginUrl("/add-funds"));
   const settings = await getSettings();
 
   return (

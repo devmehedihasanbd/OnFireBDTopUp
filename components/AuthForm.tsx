@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { safeNextPath } from "@/lib/redirect";
 
 /** Shared phone + password form for login and register. */
 export default function AuthForm({
@@ -84,7 +85,14 @@ export default function AuthForm({
       // Full page load so the freshly-set session cookie is sent with
       // the request: router.push() + router.refresh() raced and could
       // leave the user on /login even though login had succeeded.
-      window.location.href = "/account";
+      // Honor ?next= when present and safe (same-origin relative path);
+      // otherwise land on /account. Read from window.location so the
+      // login page stays statically prerenderable (no useSearchParams
+      // Suspense boundary needed).
+      const next = safeNextPath(
+        new URLSearchParams(window.location.search).get("next")
+      );
+      window.location.href = next ?? "/account";
     } catch {
       setError("নেটওয়ার্ক সমস্যা হয়েছে — আবার চেষ্টা করুন।");
     } finally {
@@ -172,6 +180,14 @@ export default function AuthForm({
       >
         {submitting ? "অপেক্ষা করুন…" : isLogin ? "লগইন করুন" : "অ্যাকাউন্ট তৈরি করুন"}
       </button>
+
+      {isLogin && (
+        <p className="text-center text-sm">
+          <Link href="/forgot-password" className="font-bold text-brand-500 hover:underline">
+            পাসওয়ার্ড ভুলে গেছেন?
+          </Link>
+        </p>
+      )}
 
       <p className="text-center text-sm text-slate-500">
         {isLogin ? (

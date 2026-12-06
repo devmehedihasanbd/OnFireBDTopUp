@@ -72,7 +72,13 @@ export async function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
-  return NextResponse.redirect(new URL("/admin/login", request.url));
+  // Unauthenticated: send to the admin login, remembering where the
+  // admin was headed so a successful login returns there (?next=).
+  // Only the path + query are kept — same-origin by construction.
+  const next = `${pathname}${request.nextUrl.search}`;
+  return NextResponse.redirect(
+    new URL(`/admin/login?next=${encodeURIComponent(next)}`, request.url)
+  );
 }
 
 export const config = {

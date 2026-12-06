@@ -37,7 +37,7 @@ export default function SupportFabClient({
   const [open, setOpen] = useState(false);
 
   return (
-    <div className="fixed bottom-24 right-4 z-40 flex flex-col items-end gap-3">
+    <div className="support-fab fixed right-4 z-40 flex flex-col items-end gap-3 [bottom:calc(6rem+env(safe-area-inset-bottom))]">
       {open && (
         <div className="w-64 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl">
           <p className="border-b border-slate-100 px-4 py-3 text-sm font-black text-slate-900">

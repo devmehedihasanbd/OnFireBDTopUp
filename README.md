@@ -29,6 +29,12 @@ npm run build
 The build passes with no database configured: pages prerender from the
 built-in pack list and `getDb()` returns null (NEXT_PHASE guard).
 
+The build runs `prisma migrate deploy` first, but only when
+`DATABASE_URL` is set (`scripts/migrate-deploy.mjs` skips cleanly
+otherwise), so a push that adds a migration applies it on deploy
+instead of going live against a stale schema. `npm run db:migrate`
+runs the same step on its own.
+
 ## Database
 
 ```bash
@@ -47,6 +53,17 @@ Never commit a real `DATABASE_URL` or `ADMIN_PASSWORD`.
 | --------------- | ------------------------------------------ |
 | `DATABASE_URL`  | Neon Postgres connection string (required for live data; optional for build/dev preview) |
 | `ADMIN_PASSWORD`| Admin panel password (required to log in at `/admin/login`) |
+
+## Backup & rollback
+
+See [docs/backup-rollback.md](docs/backup-rollback.md): how to back up
+the Neon database (`pg_dump`), how to roll back a bad deploy (Vercel →
+Deployments → Promote to Production, or `git revert` + push), how to
+fix a bad migration (new corrective migration only — never edit applied
+migrations), what to do if `DATABASE_URL` or `ADMIN_PASSWORD` is lost,
+and the pre-deploy checklist. Note the Neon free plan has no
+point-in-time recovery, so the `pg_dump` routine in that doc is the
+real database backup.
 
 ## Pages
 

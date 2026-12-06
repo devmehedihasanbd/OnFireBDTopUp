@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import Spinner from "@/components/Spinner";
 import type { Pack } from "@/lib/packages";
 import {
   PAYMENT_METHODS,
@@ -18,6 +19,24 @@ export const TRX_ID_PATTERN = /^[A-Z0-9]{8,20}$/;
 
 /** Simple email check for AI-pack delivery (access is emailed). */
 export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+/** Guest order numbers saved after a successful order, so the
+ *  /track page can offer them back as quick links. Last ~5,
+ *  newest first. Read by TrackForm — kept here (not lib/) because
+ *  the backend squad owns lib/ in this round. */
+export const RECENT_ORDERS_KEY = "onfire_recent_orders";
+
+/** Copy feedback that resets itself after ~2s ("✓ কপি হয়েছে"
+ *  must not stick forever). Returns [flag, trigger]. */
+function useCopyFeedback(): [boolean, () => void] {
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    if (!on) return;
+    const t = setTimeout(() => setOn(false), 2000);
+    return () => clearTimeout(t);
+  }, [on]);
+  return [on, () => setOn(true)];
+}
 
 function defaultMethod(settings: StoreSettings): PaymentMethodKey {
   // Prefer an active method that already has a number configured,
@@ -41,6 +60,10 @@ interface Props {
   /** Yellow warning shown above the UID field (First-Time Offer:
    *  one UID = one use). */
   uidWarning?: string;
+  /** Called when the buyer explicitly picks a payment choice
+   *  (wallet/instant or a bKash/Nagad/Rocket method) — lets the
+   *  category page advance its step indicator to Step 3. */
+  onPaymentChosen?: () => void;
 }
 
 export default function OrderForm({
@@ -50,6 +73,7 @@ export default function OrderForm({
   isLoggedIn,
   walletBalance,
   uidWarning,
+  onPaymentChosen,
 }: Props) {
   // AI packs are delivered by email, not by Free Fire UID — the form
   // asks for an email address instead of a UID (and no nickname).
@@ -68,7 +92,12 @@ export default function OrderForm({
     orderNumber: string;
     paidByWallet?: boolean;
   } | null>(null);
-  const [copied, setCopied] = useState(false);
+  const [copied, showCopied] = useCopyFeedback();
+  const [copiedNumber, showCopiedNumber] = useCopyFeedback();
+  // Sticky total bar (H1): hidden while the in-form total bar is
+  // in view, so the two never stack.
+  const totalBarRef = useRef<HTMLDivElement>(null);
+  const [totalInView, setTotalInView] = useState(false);
   // Coupon code — validated server-side; the discount is a percent of
   // the subtotal and is re-checked at order time. Empty until the
   // owner creates codes from /admin/promos.
@@ -95,6 +124,49 @@ export default function OrderForm({
     : 0;
   const total = subtotal - discount;
 
+  // Hide the sticky total bar once the in-form total bar scrolls
+  // into view (at least half visible).
+  useEffect(() => {
+    const el = totalBarRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setTotalInView(entry.isIntersecting),
+      { threshold: 0.5 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  // While a checkout form is on screen, its sticky total bar owns
+  // the bottom-right corner — hide the floating support button so
+  // it can never cover the order button (globals.css hides
+  // .support-fab under this attribute).
+  useEffect(() => {
+    document.body.dataset.checkout = "true";
+    return () => {
+      delete document.body.dataset.checkout;
+    };
+  }, []);
+
+  // Guest order-number persistence: after a successful order, keep
+  // the number on this device so /track can offer it back as a
+  // quick link. Local only — never sent anywhere.
+  useEffect(() => {
+    if (!done) return;
+    try {
+      const raw = localStorage.getItem(RECENT_ORDERS_KEY);
+      const list: string[] = raw ? JSON.parse(raw) : [];
+      const next = [
+        done.orderNumber,
+        ...list.filter((n) => n !== done.orderNumber),
+      ].slice(0, 5);
+      localStorage.setItem(RECENT_ORDERS_KEY, JSON.stringify(next));
+    } catch {
+      // Private mode / storage blocked — the number is still shown
+      // on screen, so nothing is lost.
+    }
+  }, [done]);
+
   async function applyCoupon() {
     const code = couponCode.trim().toUpperCase();
     if (!code) {
@@ -111,7 +183,17 @@ export default function OrderForm({
       });
       const data = await res.json();
       if (!res.ok) {
-        setCouponError(data.error ?? "কুপন কোডটি সঠিক নয়।");
+        const serverError: string =
+          data.error ?? "কুপন কোডটি সঠিক নয়।";
+        // "সঠিক নয়" means the code itself didn't match — nudge the
+        // buyer to check spelling/case before giving up. Other
+        // errors (expired / disabled / limit reached) explain
+        // themselves and get no hint.
+        setCouponError(
+          serverError.includes("সঠিক নয়")
+            ? `${serverError} বানান ও বড়-ছোট হাতের অক্ষর মিলিয়ে দেখুন।`
+            : serverError
+        );
         setAppliedPromo(null);
         return;
       }
@@ -137,9 +219,22 @@ export default function OrderForm({
     if (!done) return;
     try {
       await navigator.clipboard.writeText(done.orderNumber);
-      setCopied(true);
+      showCopied();
     } catch {
-      setCopied(false);
+      // Clipboard unavailable — the number stays visible on screen.
+    }
+  }
+
+  /** Copy the selected payment number (only rendered when a real
+   *  number is configured — never for the "শীঘ্রই আসছে"
+   *  placeholder). */
+  async function copyPaymentNumber() {
+    if (!selectedNumber) return;
+    try {
+      await navigator.clipboard.writeText(selectedNumber);
+      showCopiedNumber();
+    } catch {
+      // Clipboard unavailable — the number stays visible on screen.
     }
   }
 
@@ -253,6 +348,14 @@ export default function OrderForm({
                 ? "পেমেন্ট যাচাই শেষে লাইক আপনার প্রোফাইলে যাবে। অর্ডার নম্বরটি সংরক্ষণ করে রাখুন।"
                 : "পেমেন্ট যাচাই শেষে ডায়মন্ড পাঠানো হবে। অর্ডার নম্বরটি সংরক্ষণ করে রাখুন।"}
         </p>
+        <p className="mt-2 text-sm font-bold text-slate-700">
+          {pack.category === "OFFER"
+            ? "ডেলিভারি সাধারণত ৫–৩০ মিনিটে হয় (সর্বোচ্চ ২৪ ঘণ্টা)।"
+            : "ডেলিভারি সাধারণত ১–১০ মিনিটে হয় (সর্বোচ্চ ২৪ ঘণ্টা)।"}
+        </p>
+        <p className="mt-1 text-xs text-slate-400">
+          অর্ডার নম্বরটির স্ক্রিনশট নিয়ে রাখুন — পরে ট্র্যাক করতে লাগবে।
+        </p>
         <Link
           href={`/track?order=${encodeURIComponent(done.orderNumber)}`}
           className="mt-5 inline-block rounded-full bg-brand-500 px-6 py-3 text-sm font-bold text-white hover:bg-brand-600"
@@ -275,7 +378,8 @@ export default function OrderForm({
   }
 
   return (
-    <form onSubmit={submit} className="space-y-5">
+    <>
+    <form id="order-form" onSubmit={submit} className="space-y-5">
       {!paymentsReady && (
         <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm leading-relaxed text-amber-700">
           পেমেন্ট নম্বর এখনো যোগ করা হয়নি — অর্ডারটি অপেক্ষমাণ থাকবে।
@@ -296,6 +400,7 @@ export default function OrderForm({
             id="email"
             type="email"
             inputMode="email"
+            autoComplete="email"
             value={email}
             onChange={(e) => setEmail(e.target.value.trimStart())}
             placeholder="যেমন: you@example.com"
@@ -319,6 +424,7 @@ export default function OrderForm({
           <input
             id="uid"
             inputMode="numeric"
+            maxLength={12}
             value={uid}
             onChange={(e) => setUid(e.target.value.replace(/\D/g, ""))}
             placeholder="যেমন: 1234567890"
@@ -353,6 +459,8 @@ export default function OrderForm({
         <input
           id="phone"
           inputMode="tel"
+          autoComplete="tel"
+          maxLength={11}
           value={phone}
           onChange={(e) => setPhone(e.target.value.replace(/[^\d]/g, ""))}
           placeholder="01XXXXXXXXX"
@@ -422,7 +530,10 @@ export default function OrderForm({
           <button
             type="button"
             disabled={!walletEnough}
-            onClick={() => setPayChoice("wallet")}
+            onClick={() => {
+              setPayChoice("wallet");
+              onPaymentChosen?.();
+            }}
             className={`rounded-xl border p-3 text-left transition ${
               payChoice === "wallet"
                 ? "border-brand-500 bg-brand-500/10"
@@ -452,7 +563,10 @@ export default function OrderForm({
           {/* Instant payment — Send Money + TrxID, as before. */}
           <button
             type="button"
-            onClick={() => setPayChoice("instant")}
+            onClick={() => {
+              setPayChoice("instant");
+              onPaymentChosen?.();
+            }}
             className={`rounded-xl border p-3 text-left transition ${
               payChoice === "instant"
                 ? "border-brand-500 bg-brand-500/10"
@@ -518,7 +632,10 @@ export default function OrderForm({
                 key={m.key}
                 type="button"
                 disabled={disabled}
-                onClick={() => setMethod(m.key)}
+                onClick={() => {
+                  setMethod(m.key);
+                  onPaymentChosen?.();
+                }}
                 className={`rounded-xl border p-3 text-left transition ${
                   selected
                     ? "border-brand-500 bg-brand-500/10"
@@ -526,7 +643,7 @@ export default function OrderForm({
                 } ${disabled ? "cursor-not-allowed opacity-40" : ""}`}
               >
                 <span
-                  className="inline-block rounded-full px-2.5 py-0.5 text-xs font-black text-slate-900"
+                  className="inline-block rounded-full px-2.5 py-0.5 text-xs font-black text-white"
                   style={{ backgroundColor: m.color }}
                 >
                   {m.label}
@@ -542,21 +659,50 @@ export default function OrderForm({
           })}
         </div>
         {selectedNumber && (
-          <p className="mt-2 rounded-lg bg-slate-100 p-3 text-sm text-slate-600">
-            <span className="font-bold text-brand-500">{formatTaka(total)}</span>{" "}
-            পাঠান{" "}
-            <span className="font-bold text-slate-900">
-              {PAYMENT_METHODS.find((m) => m.key === method)?.label}
-            </span>{" "}
-            নম্বরে:{" "}
-            <span className="font-mono font-bold text-slate-900">{selectedNumber}</span>
-            {quantity > 1 && (
-              <span className="text-slate-500">
-                {" "}
-                ({formatTaka(pack.price)} × {quantity})
+          <div className="mt-2 rounded-lg bg-slate-100 p-3">
+            <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-slate-600">
+              <span>
+                <span className="font-bold text-brand-500">
+                  {formatTaka(total)}
+                </span>{" "}
+                পাঠান{" "}
+                <span className="font-bold text-slate-900">
+                  {PAYMENT_METHODS.find((m) => m.key === method)?.label}
+                </span>{" "}
+                নম্বরে:{" "}
+                <span className="font-mono font-bold text-slate-900">
+                  {selectedNumber}
+                </span>
+                {quantity > 1 && (
+                  <span className="text-slate-500">
+                    {" "}
+                    ({formatTaka(pack.price)} × {quantity})
+                  </span>
+                )}
               </span>
-            )}
-          </p>
+              <button
+                type="button"
+                onClick={copyPaymentNumber}
+                className="shrink-0 rounded-full border border-slate-300 bg-white px-3 py-1 text-xs font-bold text-slate-900 hover:bg-slate-50"
+              >
+                {copiedNumber ? "✓ কপি হয়েছে" : "নম্বর কপি করুন"}
+              </button>
+            </p>
+            {/* Send Money 3-step mini-guide — typing an 11-digit
+                number from memory is the most error-prone moment,
+                so spell out the flow with a realistic TrxID shape. */}
+            <ol className="mt-3 list-decimal space-y-1 pl-5 text-sm leading-relaxed text-slate-600">
+              <li>
+                উপরের নম্বরে {formatTaka(total)} Send Money করুন (রিচার্জ
+                নয়)।
+              </li>
+              <li>SMS বা অ্যাপ থেকে TrxID কপি করুন।</li>
+              <li>নিচের ঘরে TrxID বসিয়ে অর্ডার করুন।</li>
+            </ol>
+            <p className="mt-2 text-xs text-slate-400">
+              TrxID দেখতে যেমন: 9HX7K2M4Q1 (১০ অক্ষর)।
+            </p>
+          </div>
         )}
           </div>
         )}
@@ -573,6 +719,7 @@ export default function OrderForm({
           autoCapitalize="characters"
           autoComplete="off"
           spellCheck={false}
+          maxLength={20}
           onChange={(e) =>
             setTrxId(e.target.value.replace(/[^A-Za-z0-9]/g, "").toUpperCase())
           }
@@ -590,6 +737,9 @@ export default function OrderForm({
           is a percent of the subtotal. No codes are built in — the
           owner creates them from /admin/promos. ---------- */}
       <div>
+        <label htmlFor="coupon" className="sr-only">
+          কুপন কোড
+        </label>
         <div className="flex gap-2">
           <input
             id="coupon"
@@ -601,7 +751,7 @@ export default function OrderForm({
             onChange={(e) =>
               setCouponCode(e.target.value.replace(/[^A-Za-z0-9-]/g, "").toUpperCase())
             }
-            placeholder="HAVE A COUPON CODE?"
+            placeholder="কুপন কোড থাকলে লিখুন"
             className="min-w-0 flex-1 rounded-xl border border-dashed border-slate-300 bg-slate-100 px-4 py-3 font-mono uppercase text-slate-900 placeholder:text-slate-400 placeholder:normal-case focus:border-brand-500 focus:outline-none disabled:opacity-60"
           />
           {appliedPromo ? (
@@ -621,9 +771,15 @@ export default function OrderForm({
               type="button"
               onClick={applyCoupon}
               disabled={applyingCoupon}
-              className="shrink-0 rounded-xl bg-brand-500 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-brand-500/25 transition hover:bg-brand-600 disabled:opacity-50"
+              className="flex shrink-0 items-center gap-2 rounded-xl bg-brand-500 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-brand-500/25 transition hover:bg-brand-600 disabled:opacity-50"
             >
-              🎟 Apply
+              {applyingCoupon ? (
+                <>
+                  <Spinner /> যাচাই হচ্ছে…
+                </>
+              ) : (
+                "🎟 Apply"
+              )}
             </button>
           )}
         </div>
@@ -653,30 +809,98 @@ export default function OrderForm({
         </p>
       )}
 
-      <div className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-100 p-4">
-        <div>
-          <p className="text-sm text-slate-500">
+      {/* In-form total + order button. The 3-line breakdown always
+          renders (pack price × qty = subtotal / coupon / total) and
+          reuses the same subtotal/discount/total as the sticky bar
+          below — one source of truth, no duplicated math. */}
+      <div
+        ref={totalBarRef}
+        className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-100 p-4"
+      >
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm font-bold text-slate-900">
             {pack.name}
             {quantity > 1 && <span> × {quantity}</span>}
           </p>
-          {appliedPromo && (
-            <p className="text-sm text-slate-500">
-              <del>{formatTaka(subtotal)}</del>{" "}
-              <span className="font-bold text-emerald-600">
-                −{formatTaka(discount)} কুপন ছাড়
-              </span>
-            </p>
-          )}
-          <p className="text-xl font-black text-brand-500">{formatTaka(total)}</p>
+          <dl className="mt-1 space-y-0.5 text-sm text-slate-500">
+            <div className="flex justify-between gap-4">
+              <dt>
+                {formatTaka(pack.price)} × {quantity}
+              </dt>
+              <dd className="font-bold text-slate-700">
+                {formatTaka(subtotal)}
+              </dd>
+            </div>
+            <div className="flex justify-between gap-4">
+              <dt>কুপন ছাড়</dt>
+              <dd
+                className={
+                  appliedPromo ? "font-bold text-emerald-600" : "text-slate-500"
+                }
+              >
+                −{formatTaka(discount)}
+              </dd>
+            </div>
+            <div className="flex justify-between gap-4 border-t border-slate-200 pt-1">
+              <dt className="font-bold text-slate-900">মোট</dt>
+              <dd className="text-xl font-black text-brand-500">
+                {formatTaka(total)}
+              </dd>
+            </div>
+          </dl>
         </div>
         <button
           type="submit"
           disabled={submitting || (payChoice === "instant" && !anyMethodActive)}
-          className="shrink-0 rounded-full bg-brand-500 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-brand-500/25 transition hover:bg-brand-600 disabled:opacity-50"
+          className="flex shrink-0 items-center gap-2 rounded-full bg-brand-500 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-brand-500/25 transition hover:bg-brand-600 disabled:opacity-50"
         >
+          {submitting && <Spinner />}
           {submitting ? "অর্ডার হচ্ছে…" : "অর্ডার করুন"}
         </button>
       </div>
     </form>
+
+    {/* Sticky checkout bar (H1): fixed above the bottom nav while
+        the in-form total is off-screen, so the buyer always sees
+        the running total and the order button. Shares the same
+        subtotal/discount/total above. Hidden (unmounted) once the
+        in-form bar scrolls into view. */}
+    {!totalInView && (
+      <div
+        className="fixed inset-x-0 z-40"
+        style={{ bottom: "calc(82px + env(safe-area-inset-bottom))" }}
+      >
+        <div className="mx-auto max-w-3xl px-4">
+          <div className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white/95 p-3 shadow-xl backdrop-blur">
+            <div className="min-w-0">
+              <p className="truncate text-xs font-bold text-slate-900">
+                {pack.name}
+                {quantity > 1 && <span> × {quantity}</span>}
+              </p>
+              <p className="text-base font-black leading-tight text-brand-500">
+                {formatTaka(total)}{" "}
+                {appliedPromo && (
+                  <del className="text-xs font-normal text-slate-400">
+                    {formatTaka(subtotal)}
+                  </del>
+                )}
+              </p>
+            </div>
+            <button
+              type="submit"
+              form="order-form"
+              disabled={
+                submitting || (payChoice === "instant" && !anyMethodActive)
+              }
+              className="flex shrink-0 items-center gap-2 rounded-full bg-brand-500 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-brand-500/25 transition hover:bg-brand-600 disabled:opacity-50"
+            >
+              {submitting && <Spinner />}
+              {submitting ? "অর্ডার হচ্ছে…" : "অর্ডার করুন"}
+            </button>
+          </div>
+        </div>
+      </div>
+    )}
+    </>
   );
 }

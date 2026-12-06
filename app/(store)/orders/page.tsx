@@ -9,10 +9,11 @@ export const metadata: Metadata = {
 };
 import { getCurrentCustomer } from "@/lib/customer-session";
 import { getDb } from "@/lib/db";
+import { loginUrl } from "@/lib/redirect";
 
 export default async function MyOrdersPage() {
   const customer = await getCurrentCustomer();
-  if (!customer) redirect("/login");
+  if (!customer) redirect(loginUrl("/orders"));
 
   const db = getDb();
   let orders: {

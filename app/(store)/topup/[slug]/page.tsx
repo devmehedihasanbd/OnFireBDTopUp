@@ -332,6 +332,7 @@ export default async function TopupPage({
                     alt={other.title}
                     fill
                     unoptimized
+                    loading="lazy"
                     className="object-cover"
                     sizes="180px"
                   />

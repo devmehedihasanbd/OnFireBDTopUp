@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import FlameMark from "@/components/FlameMark";
+import { safeNextPath } from "@/lib/redirect";
 
 export default function AdminLoginPage() {
   const [password, setPassword] = useState("");
@@ -26,7 +27,12 @@ export default function AdminLoginPage() {
       // Full page load so the freshly-set admin session cookie is sent
       // with the request: router.push() + router.refresh() raced and
       // could leave the user on /admin/login after a successful login.
-      window.location.href = "/admin";
+      // Honor ?next= when present and safe (same-origin relative path);
+      // otherwise land on /admin.
+      const next = safeNextPath(
+        new URLSearchParams(window.location.search).get("next")
+      );
+      window.location.href = next ?? "/admin";
     } catch {
       setError("নেটওয়ার্ক সমস্যা হয়েছে — আবার চেষ্টা করুন।");
     } finally {

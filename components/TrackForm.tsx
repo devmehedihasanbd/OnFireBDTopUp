@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import Spinner from "@/components/Spinner";
+import { RECENT_ORDERS_KEY } from "@/components/OrderForm";
 import { formatTaka, formatDateTime, ORDER_STATUS_LABELS, PAYMENT_STATUS_LABELS } from "@/lib/orders";
 
 interface TrackedOrder {
@@ -32,6 +34,22 @@ export default function TrackForm() {
   const [error, setError] = useState("");
   const [order, setOrder] = useState<TrackedOrder | null>(null);
   const autoLookedUp = useRef(false);
+  // Order numbers this device placed (saved by OrderForm after a
+  // successful guest order) — offered back as quick links.
+  const [recentOrders, setRecentOrders] = useState<string[]>([]);
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(RECENT_ORDERS_KEY);
+      const list: unknown = raw ? JSON.parse(raw) : [];
+      if (Array.isArray(list)) {
+        setRecentOrders(
+          list.filter((n): n is string => typeof n === "string").slice(0, 5)
+        );
+      }
+    } catch {
+      setRecentOrders([]);
+    }
+  }, []);
 
   const lookupByNumber = useCallback(async (num: string) => {
     const clean = num.trim().toUpperCase();
@@ -76,7 +94,11 @@ export default function TrackForm() {
   return (
     <div>
       <form onSubmit={lookup} className="flex gap-2">
+        <label htmlFor="track-order-number" className="sr-only">
+          অর্ডার নম্বর
+        </label>
         <input
+          id="track-order-number"
           value={orderNumber}
           onChange={(e) => setOrderNumber(e.target.value.toUpperCase())}
           placeholder="যেমন: OF-ABCDEFGH"
@@ -85,11 +107,35 @@ export default function TrackForm() {
         <button
           type="submit"
           disabled={loading}
-          className="shrink-0 rounded-xl bg-brand-500 px-5 py-3 text-sm font-bold text-white hover:bg-brand-600 disabled:opacity-50"
+          className="flex shrink-0 items-center gap-2 rounded-xl bg-brand-500 px-5 py-3 text-sm font-bold text-white hover:bg-brand-600 disabled:opacity-50"
         >
+          {loading && <Spinner />}
           {loading ? "খুঁজছি…" : "খুঁজুন"}
         </button>
       </form>
+
+      {recentOrders.length > 0 && (
+        <div className="mt-4">
+          <p className="text-xs font-bold text-slate-500">
+            সাম্প্রতিক অর্ডার:
+          </p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {recentOrders.map((num) => (
+              <button
+                key={num}
+                type="button"
+                onClick={() => {
+                  setOrderNumber(num);
+                  lookupByNumber(num);
+                }}
+                className="rounded-full border border-brand-500/30 bg-brand-500/10 px-3 py-1.5 font-mono text-xs font-bold text-brand-700 hover:bg-brand-500/20"
+              >
+                {num}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
 
       {error && (
         <p className="mt-4 rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-600">

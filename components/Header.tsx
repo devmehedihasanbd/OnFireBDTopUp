@@ -31,9 +31,9 @@ function WalletGlyph({ className = "h-5 w-5" }: { className?: string }) {
  * header never overflows) — a logged-out visitor has no balance to
  * show, so the pill opens the login instead. On <sm the store
  * tagline hides and the logo/name shrink so logo + balance pill +
- * Login still fit a 360 px screen.
- * No Track link anywhere in the header — /track itself still works.
- * No hamburger on mobile — navigation is the bottom nav + quick chips.
+ * Login still fit a 360 px screen. The desktop nav also carries a
+ * ট্র্যাক link to /track. No hamburger on mobile — navigation is
+ * the bottom nav + quick chips.
  */
 export default async function Header() {
   const settings = await getSettings();
@@ -54,6 +54,7 @@ export default async function Header() {
             <img
               src={settings.logoImage}
               alt={settings.storeName}
+              decoding="async"
               className="h-9 w-9 shrink-0 rounded-xl object-cover sm:h-10 sm:w-10"
             />
           ) : (
@@ -81,6 +82,9 @@ export default async function Header() {
           </Link>
           <Link href="/orders" className="rounded-lg px-3 py-2 hover:bg-slate-100 hover:text-slate-900">
             My Orders
+          </Link>
+          <Link href="/track" className="rounded-lg px-3 py-2 hover:bg-slate-100 hover:text-slate-900">
+            ট্র্যাক
           </Link>
           <Link href="/add-funds" className="rounded-lg px-3 py-2 hover:bg-slate-100 hover:text-slate-900">
             Add Money

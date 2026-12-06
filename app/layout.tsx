@@ -32,7 +32,7 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://onfirebdtopup.com"),
   icons: {
     icon: "/icon.svg",
-    shortcut: "/favicon.ico",
+    shortcut: "/icon.svg",
     apple: "/icon.svg",
   },
   alternates: {

@@ -69,11 +69,19 @@ export default function BannerSlider({ slides }: { slides: BannerSlide[] }) {
           const active = i === index;
           const ctaLabel = slide.link === "#topup" ? "প্যাক দেখুন" : "এখনই দেখুন";
           const slideBody = slide.image ? (
-            /* Photo banner — the image alone, edge to edge. */
+            /* Photo banner — the image alone, edge to edge.
+               First slide is above the fold (fetch it eagerly);
+               later slides lazy-load. Images stay embedded
+               data-URIs until they can be served as files (see
+               report) — the loading attrs still help the browser
+               schedule them. */
             /* eslint-disable-next-line @next/next/no-img-element */
             <img
               src={slide.image}
               alt={slide.title}
+              loading={i === 0 ? "eager" : "lazy"}
+              decoding="async"
+              {...(i === 0 ? { fetchPriority: "high" } : {})}
               className="absolute inset-0 h-full w-full object-cover"
             />
           ) : (
@@ -171,7 +179,7 @@ export default function BannerSlider({ slides }: { slides: BannerSlide[] }) {
               type="button"
               onClick={goPrev}
               aria-label="আগের ব্যানার"
-              className="absolute left-3 top-1/2 z-10 flex h-[34px] w-[34px] -translate-y-1/2 items-center justify-center rounded-full bg-white/85 text-xl font-black text-slate-700 shadow-md transition hover:bg-brand-50 hover:text-brand-600 [@media(hover:hover)]:opacity-0 [@media(hover:none)]:hidden group-hover:opacity-100"
+              className="absolute left-3 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/85 text-xl font-black text-slate-700 shadow-md transition hover:bg-brand-50 hover:text-brand-600 [@media(hover:hover)]:opacity-0 [@media(hover:none)]:hidden group-hover:opacity-100"
             >
               ‹
             </button>
@@ -179,11 +187,11 @@ export default function BannerSlider({ slides }: { slides: BannerSlide[] }) {
               type="button"
               onClick={goNext}
               aria-label="পরের ব্যানার"
-              className="absolute right-3 top-1/2 z-10 flex h-[34px] w-[34px] -translate-y-1/2 items-center justify-center rounded-full bg-white/85 text-xl font-black text-slate-700 shadow-md transition hover:bg-brand-50 hover:text-brand-600 [@media(hover:hover)]:opacity-0 [@media(hover:none)]:hidden group-hover:opacity-100"
+              className="absolute right-3 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/85 text-xl font-black text-slate-700 shadow-md transition hover:bg-brand-50 hover:text-brand-600 [@media(hover:hover)]:opacity-0 [@media(hover:none)]:hidden group-hover:opacity-100"
             >
               ›
             </button>
-            <div className="absolute inset-x-0 bottom-3 z-10 flex items-center justify-center gap-2">
+            <div className="absolute inset-x-0 bottom-3 z-10 flex items-center justify-center gap-1">
               {slides.map((slide, i) => (
                 <button
                   key={slide.id}
@@ -191,12 +199,16 @@ export default function BannerSlider({ slides }: { slides: BannerSlide[] }) {
                   onClick={() => goTo(i)}
                   aria-label={`ব্যানার ${i + 1}`}
                   aria-current={i === index}
-                  className={`h-2.5 rounded-full transition-all ${
-                    i === index
-                      ? "w-[22px] bg-brand-500"
-                      : "w-2.5 bg-slate-300 hover:bg-slate-400"
-                  }`}
-                />
+                  className="flex h-6 w-6 items-center justify-center"
+                >
+                  <span
+                    className={`block h-2.5 rounded-full transition-all ${
+                      i === index
+                        ? "w-[22px] bg-brand-500"
+                        : "w-2.5 bg-slate-300 hover:bg-slate-400"
+                    }`}
+                  />
+                </button>
               ))}
             </div>
           </>

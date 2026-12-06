@@ -40,6 +40,23 @@ body {
   overflow-x: clip;
 }
 
+/* visible keyboard focus everywhere (M5) — never remove an
+ * outline without a replacement. Inputs keep their existing
+ * border-colour focus indicator on top of this; links and buttons
+ * get the ring. */
+:focus-visible {
+  outline: 2px solid var(--color-brand-500);
+  outline-offset: 2px;
+}
+
+/* While a checkout form is mounted, its sticky total bar owns the
+ * bottom-right corner — hide the floating support button so it
+ * never covers the order button. OrderForm sets
+ * body[data-checkout="true"] while it is on screen. */
+body[data-checkout="true"] .support-fab {
+  display: none;
+}
+
 /* remove the 300ms tap delay + double-tap zoom on interactive elements */
 a,
 button,

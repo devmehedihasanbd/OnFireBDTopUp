@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import BannerSlider from "@/components/BannerSlider";
+import TrustStrip from "@/components/TrustStrip";
 import FlashSaleSection from "@/components/FlashSaleSection";
 import ReviewsSection from "@/components/ReviewsSection";
 import { getBannerSlides } from "@/lib/banners";
@@ -10,7 +11,7 @@ import {
 } from "@/lib/packages";
 import { getDb } from "@/lib/db";
 import { getSettings } from "@/lib/settings";
-import { formatTaka, formatRelativeTime } from "@/lib/orders";
+import { formatTaka, formatRelativeTime, ORDER_STATUS_LABELS } from "@/lib/orders";
 
 import { UID_TOP_UP_IMAGE } from "@/lib/images/uid-top-up";
 import { LEVEL_UP_PASS_IMAGE } from "@/lib/images/level-up-pass";
@@ -236,6 +237,11 @@ export default async function HomePage() {
         </div>
       </section>
 
+      {/* ---------- Trust strip: delivery promise, up front ---------- */}
+      <section className="mx-auto max-w-6xl px-4 pt-4">
+        <TrustStrip />
+      </section>
+
       {/* ---------- FLASH SALE (hidden when no sale is configured) ---------- */}
       <FlashSaleSection packs={salePacks} endsAt={settings.flashSaleEndsAt} />
 
@@ -251,6 +257,7 @@ export default async function HomePage() {
                   alt={card.label}
                   fill
                   unoptimized
+                  loading="lazy"
                   className="object-cover"
                   sizes="(max-width: 640px) 33vw, 320px"
                 />
@@ -275,6 +282,7 @@ export default async function HomePage() {
                   alt={tile.label}
                   fill
                   unoptimized
+                  loading="lazy"
                   className="object-cover"
                   sizes="(max-width: 640px) 33vw, 200px"
                 />
@@ -302,7 +310,7 @@ export default async function HomePage() {
               </span>
               {recentOrders.length > 0 && (
                 <span className="hidden text-xs text-slate-400 sm:block">
-                  {formatRelativeTime(recentOrders[0].createdAt)}
+                  সর্বশেষ {recentOrders.length}টি অর্ডার
                 </span>
               )}
             </span>
@@ -321,6 +329,8 @@ export default async function HomePage() {
                       <img
                         src={o.customerAvatar}
                         alt={name}
+                        loading="lazy"
+                        decoding="async"
                         className="h-10 w-10 shrink-0 rounded-full object-cover ring-1 ring-slate-200"
                       />
                     ) : (
@@ -353,13 +363,21 @@ export default async function HomePage() {
                           : "bg-amber-500/10 text-amber-600"
                       }`}
                     >
-                      {o.status === "COMPLETED" ? "completed" : "processing"}
+                      {ORDER_STATUS_LABELS[o.status] ?? o.status}
                     </span>
                   </li>
                 );
               })}
             </ul>
           )}
+          <div className="border-t border-slate-100 px-4 py-3 text-center">
+            <Link
+              href="/track"
+              className="text-sm font-bold text-brand-600 hover:underline"
+            >
+              নিজের অর্ডার ট্র্যাক করুন →
+            </Link>
+          </div>
         </div>
       </section>
 

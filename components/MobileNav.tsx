@@ -54,7 +54,7 @@ function PlusIcon({ className = "h-[26px] w-[26px]" }: { className?: string }) {
  * viewport on every storefront page and every screen size: 5 items —
  * Home / My Orders / Add Money (raised purple + circle in the
  * centre) / Wallet / Profile. The current page's item is purple;
- * the rest are slate grey.
+ * the rest are slate grey. Active item also gets aria-current.
  */
 const ITEMS = [
   { href: "/", label: "Home", icon: HomeIcon, centre: false },
@@ -72,7 +72,7 @@ export default function MobileNav() {
   return (
     <nav
       aria-label="মোবাইল নেভিগেশন"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 backdrop-blur"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur"
     >
       <ul className="grid grid-cols-5">
         {ITEMS.map((item) =>
@@ -81,6 +81,7 @@ export default function MobileNav() {
               <Link
                 href={item.href}
                 aria-label={item.label}
+                aria-current={isActive(item.href) ? "page" : undefined}
                 className="-mt-6 flex h-14 w-14 items-center justify-center rounded-full bg-brand-500 text-white shadow-[0_0_0_4px_#fff,0_10px_15px_-3px_rgba(15,23,42,0.18)] transition hover:bg-brand-600 active:scale-95"
               >
                 <PlusIcon />
@@ -97,6 +98,7 @@ export default function MobileNav() {
             <li key={item.href}>
               <Link
                 href={item.href}
+                aria-current={isActive(item.href) ? "page" : undefined}
                 className={`flex flex-col items-center gap-0.5 py-2.5 text-[11px] font-bold transition ${
                   isActive(item.href)
                     ? "text-brand-600"

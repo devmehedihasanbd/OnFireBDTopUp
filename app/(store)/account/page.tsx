@@ -12,10 +12,11 @@ export const metadata: Metadata = {
 };
 import { getCurrentCustomer } from "@/lib/customer-session";
 import { getDb } from "@/lib/db";
+import { loginUrl } from "@/lib/redirect";
 
 export default async function AccountPage() {
   const customer = await getCurrentCustomer();
-  if (!customer) redirect("/login");
+  if (!customer) redirect(loginUrl("/account"));
 
   const db = getDb();
   let orderCount = 0;
