@@ -23,8 +23,39 @@ import { safeNextPath } from "@/lib/redirect";
  * means the phone was already registered: the API answer stays
  * the same generic 200 (no enumeration), and the user is sent to
  * /login with a notice instead of bouncing off /account.
+ *
+ * The /me probe is guarded (own try/catch + ~8s timeout): a probe
+ * failure after signup must never turn a successful signup into a
+ * "network problem" — the user is sent to /account and the server
+ * decides. After login the session is verified the same way before
+ * redirecting, so a cookie that did not stick shows a clear error
+ * instead of a silent bounce back to /login.
  */
 const AUTH_NOTICE_KEY = "onfire_auth_notice";
+
+/** Session probe with its own timeout. `ok: false` means the probe
+ *  itself failed (network/timeout/non-JSON/non-200) — callers must
+ *  NOT read that as "no session". `ok: true` with no customer means
+ *  the server answered and there is genuinely no session. */
+type MeResult = { ok: true; customer?: unknown } | { ok: false };
+
+async function fetchMe(): Promise<MeResult> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 8000);
+  try {
+    const res = await fetch("/api/auth/me", { signal: controller.signal });
+    if (!res.ok) return { ok: false };
+    const data = (await res.json().catch(() => null)) as {
+      customer?: unknown;
+    } | null;
+    if (!data || typeof data !== "object") return { ok: false };
+    return { ok: true, customer: data.customer ?? null };
+  } catch {
+    return { ok: false };
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 function readNext(): string | null {
   return safeNextPath(
@@ -130,9 +161,11 @@ export default function AuthForm({
           password,
         }),
       });
-      const data = await res.json();
+      const data = (await res.json().catch(() => null)) as {
+        error?: string;
+      } | null;
       if (!res.ok) {
-        setError(data.error ?? "কিছু একটা ভুল হয়েছে — আবার চেষ্টা করুন।");
+        setError(data?.error ?? "কিছু একটা ভুল হয়েছে — আবার চেষ্টা করুন।");
         return;
       }
       if (mode === "register") {
@@ -144,8 +177,15 @@ export default function AuthForm({
         // cookie (enumeration defence), so /me answers null and
         // the user is sent to /login with a clear notice instead
         // of bouncing off /account.
-        const me = await fetch("/api/auth/me").then((r) => r.json());
-        if (me?.customer) {
+        // Probe failure (network/timeout): never turn a successful
+        // signup into an error — send the user to /account and let
+        // the server decide (valid session loads the profile, no
+        // session bounces to /login).
+        const me = await fetchMe();
+        if (!me.ok) {
+          setSuccess("অ্যাকাউন্ট তৈরি হয়েছে — স্বাগতম!");
+          window.location.href = readNext() ?? "/account";
+        } else if (me.customer) {
           setSuccess("অ্যাকাউন্ট তৈরি হয়েছে — স্বাগতম!");
           window.location.href = readNext() ?? "/account";
         } else {
@@ -159,6 +199,14 @@ export default function AuthForm({
           }
           window.location.href = "/login";
         }
+        return;
+      }
+      // Verify the session before redirecting: if the cookie did
+      // not stick, /account would 307-bounce back to /login with
+      // no message. Show a clear error and stay here instead.
+      const me = await fetchMe();
+      if (!me.ok || !me.customer) {
+        setError("লগইন সম্পূর্ণ হয়নি — আবার চেষ্টা করুন।");
         return;
       }
       // Full page load so the freshly-set session cookie is sent with

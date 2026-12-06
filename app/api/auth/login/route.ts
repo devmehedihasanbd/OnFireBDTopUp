@@ -91,7 +91,8 @@ export async function POST(req: Request) {
       customerCookieOptions(remember ? CUSTOMER_SESSION_TTL_SECONDS : null)
     );
     return res;
-  } catch {
+  } catch (err) {
+    console.error("[auth/login] failed:", err instanceof Error ? err.message : err);
     return NextResponse.json(
       { error: "লগইন করা যায়নি — আবার চেষ্টা করুন।" },
       { status: 500 }

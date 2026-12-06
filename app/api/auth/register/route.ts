@@ -67,6 +67,12 @@ export async function POST(req: Request) {
   }
 
   try {
+    // Resolve the session secret BEFORE creating/updating the
+    // customer: a secret failure here leaves no half-created
+    // account behind, so a retry does not hit the
+    // already-registered branch with no cookie.
+    const secret = await getSessionSecret(db);
+
     const existing = await db.customer.findUnique({ where: { phone } });
     if (existing?.passwordHash) {
       // Already registered: same 200 + { ok: true } as a fresh
@@ -92,12 +98,12 @@ export async function POST(req: Request) {
       data: { customerId: customer.id },
     });
 
-    const secret = await getSessionSecret(db);
     const token = createCustomerSessionToken(customer.id, secret);
-    const res = NextResponse.json({ ok: true, name: customer.name });
+    const res = NextResponse.json({ ok: true });
     res.cookies.set("onfire_customer", token, customerCookieOptions());
     return res;
-  } catch {
+  } catch (err) {
+    console.error("[auth/register] failed:", err instanceof Error ? err.message : err);
     return NextResponse.json(
       { error: "অ্যাকাউন্ট তৈরি করা যায়নি — আবার চেষ্টা করুন।" },
       { status: 500 }

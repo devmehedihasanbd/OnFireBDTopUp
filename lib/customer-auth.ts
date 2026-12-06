@@ -91,17 +91,39 @@ export function passwordPolicyError(password: string): string | null {
   return null;
 }
 
-/** Read the session secret, creating it once if it does not exist yet. */
+/**
+ * Read the session secret, creating it once if it does not exist yet.
+ *
+ * DB first so existing sessions keep working; env fallback
+ * (CUSTOMER_SESSION_SECRET) unblocks auth if the Setting table is
+ * ever unavailable. The secret value itself is never logged.
+ */
 export async function getSessionSecret(db: PrismaClient): Promise<string> {
-  const row = await db.setting.findUnique({ where: { key: SESSION_SECRET_KEY } });
-  if (row) return row.value;
-  const secret = randomBytes(32).toString("hex");
-  const created = await db.setting.upsert({
-    where: { key: SESSION_SECRET_KEY },
-    update: {},
-    create: { key: SESSION_SECRET_KEY, value: secret },
-  });
-  return created.value;
+  try {
+    const row = await db.setting.findUnique({ where: { key: SESSION_SECRET_KEY } });
+    if (row) return row.value;
+    const secret = randomBytes(32).toString("hex");
+    const created = await db.setting.upsert({
+      where: { key: SESSION_SECRET_KEY },
+      update: {},
+      create: { key: SESSION_SECRET_KEY, value: secret },
+    });
+    return created.value;
+  } catch (err) {
+    const envSecret = process.env.CUSTOMER_SESSION_SECRET;
+    if (envSecret) {
+      console.error(
+        "[customer-auth] Setting table read failed, falling back to CUSTOMER_SESSION_SECRET:",
+        err instanceof Error ? err.message : err
+      );
+      return envSecret;
+    }
+    console.error(
+      "[customer-auth] Failed to read session secret and no CUSTOMER_SESSION_SECRET fallback is set:",
+      err instanceof Error ? err.message : err
+    );
+    throw err;
+  }
 }
 
 function signPayload(customerId: string, expiry: number, secret: string): string {
